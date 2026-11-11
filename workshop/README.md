@@ -4,7 +4,7 @@ Interactive one-hour AI workshop presentation, with separate Arabic and English 
 
 ## Open
 
-https://dyia-alqaisi.github.io/ALQAI-ai-explorer/workshop/
+https://dyia-alqaisi.github.io/ALQAI/workshop/
 
 Use the language selector at the top. Supports configurable image, audio and pose activities. Training happens in Teachable Machine; the presentation simulations do not train models.
 

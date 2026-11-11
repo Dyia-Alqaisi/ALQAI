@@ -1,28 +1,28 @@
-# ALQAI AI Explorer
+# ALQAI
 
-A bilingual Arabic/English interactive AI discovery website for students and the ALQAI booth.
+Explore. Learn. Build. Interactive AI and electronics material for students, in Arabic and English.
 
-## Included
+Live site: https://dyia-alqaisi.github.io/ALQAI/
 
-- Interactive animated AI network with reduced-motion controls.
-- AI fields and a simplified learning simulation.
-- Six-round real-photograph vs AI-generated image challenge with source reveals.
-- ALQAI CAM component explorer (educational diagram, not a live hardware connection).
-- Career exploration, interest questions and beginner learning resources.
-- Mobile layouts, keyboard-operable tabs and a visitor reset.
+## Structure
 
-## Run
+| Folder | What it is | Link |
+|---|---|---|
+| `/` | Home page linking to each section | [/ALQAI/](https://dyia-alqaisi.github.io/ALQAI/) |
+| `schools/` | School workshops proposal: four-workshop path, first two free | [/ALQAI/schools/](https://dyia-alqaisi.github.io/ALQAI/schools/) |
+| `workshop/` | One-hour AI workshop presentation (Teachable Machine) | [/ALQAI/workshop/](https://dyia-alqaisi.github.io/ALQAI/workshop/) |
+| `explorer/` | AI Explorer booth website | [/ALQAI/explorer/](https://dyia-alqaisi.github.io/ALQAI/explorer/) |
 
-Open `index.html` in a modern browser, or serve this directory with a local static web server. No build, package installation, API key or backend is required.
+## Run locally
 
-## Publish with GitHub Pages
+No build step. Serve the repository root with any static server, for example `python -m http.server`, and open `http://localhost:8000/`.
 
-In this repository: Settings > Pages > Build and deployment > Source: Deploy from a branch > Branch: main > Folder: / (root) > Save.
+`schools/index.html` is self-contained (fonts and images embedded), so it also works opened directly from disk without internet. Its links to the workshop and Teachable Machine need a connection.
 
-The QR code currently opens the original live site: https://alqai-ai-explorer.minions-bodies.chatgpt.site
+## Publish
 
-## Content and assets
+Settings → Pages → Deploy from a branch → `main` / root.
 
-Educational references and image credits are available inside the website under Sources & image credits. Photographs are credited to Martin Pedersen, fady haff and Annie Spratt on Unsplash. Three quiz images were generated using OpenAI. Image labels document provenance rather than a detector result.
+## Credits
 
-The learning sequence is a preset educational simulation, not in-browser model training. Interest results suggest areas to explore, not a degree or aptitude decision. Only the language preference is stored locally.
+Explorer photographs are credited inside the Explorer site (Sources & image credits). School-workshop photos are from ALQAI's own workshops.
