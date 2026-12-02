@@ -63,6 +63,12 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
   box-shadow:0 30px 60px rgba(11,31,75,.25);padding:40px;display:flex;flex-direction:column;justify-content:space-between}
 .hero .kw{background:#fff;border-radius:22px;padding:14px}.hero .kw img{width:100%;height:340px;object-fit:contain;display:block}
 .hero .tg{color:#fff;font-size:28px;font-weight:700}.hero .tg span{display:block;color:var(--baby);font-size:20px;letter-spacing:.14em;margin-bottom:6px}
+.foot .src{color:var(--navy2);font-weight:700;letter-spacing:.04em}
+.refs{columns:2;column-gap:60px;margin-top:26px;font-size:18.5px;line-height:1.42;color:var(--body)}
+.refs li{break-inside:avoid;margin:0 0 9px 0;list-style:none}
+.refs b{color:var(--navy)}
+.refs i{color:var(--mute)}
+.bench td:first-child{white-space:nowrap}
 </style></head><body>
 
 <!-- 1 COVER -->
@@ -75,6 +81,24 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
   <div style="margin-top:40px"><span class="pill">3 HOURS · 4 LABS · NO EXPERIENCE NEEDED</span></div>
   <div class="hero"><div class="kw"><img src="../../assets/kit2.jpg" alt="ESP32-S3 kit"></div><div class="tg"><span>TODAY'S GOAL</span>Sense → Think → Act</div></div>
   <div class="foot"><span>ALQ-AI × IEEE RAS UJ · Trainer: Dyia Alqaisi</span><span class="pn"></span></div>
+</section>
+
+
+<!-- BENCHMARK -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">About this course</span></div>
+  <div class="kicker">Built on the best</div>
+  <h2>How this course <span>was designed</span></h2>
+  <table class="t bench" style="margin-top:26px">
+    <tr><th style="width:470px">We studied lesson 1 of…</th><th>It starts with…</th><th style="width:500px">We took</th></tr>
+    <tr><td><b>Harvard</b> CS249r / HarvardX TinyML</td><td>What TinyML is, real applications, challenges, responsible AI</td><td>Start with <b>why</b>, and responsibility from day one</td></tr>
+    <tr><td><b>Stanford</b> EE292D</td><td>Intro to edge ML + Lab 0: set up the board, first embedded project</td><td>A <b>hardware lab</b> in the first session</td></tr>
+    <tr><td><b>MIT</b> 6.5940 (Prof. Song Han)</td><td>Models grow faster than device memory: efficiency matters</td><td>The <b>small memory → small model</b> trade-off</td></tr>
+    <tr><td><b>Coursera</b> · Edge Impulse</td><td>What ML is, its limits and ethics, ML on embedded devices</td><td>Clear definitions and the <b>limits</b> of AI</td></tr>
+    <tr><td><b>Harvard Data Science Review</b></td><td>TinyML widens access through low-cost hardware</td><td><b>One low-cost board</b> for all six days</td></tr>
+  </table>
+  <div class="banner">Every term in these slides comes from an official source: datasheets, vendor docs and university courses. Look for <b>Sources [n]</b> at the bottom of each slide; the full list is at the end.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [6] [7] [8] [9] [10]</span><span class="pn"></span></div>
 </section>
 
 <!-- 2 PLAN -->
@@ -104,7 +128,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
     <div class="card ok"><div class="num">2</div><h3>AI (machine learning)</h3><p>We give <b>examples</b>, the computer finds the rules itself.</p><p style="margin-top:12px">1,000 photos labelled "cat" or "dog" → a <b>model</b> that recognises new photos.</p></div>
   </div>
   <div class="banner"><b>Model</b> = the "rules" the computer learned from examples. It is a file of numbers we can copy into a device.</div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [1] [6]</span><span class="pn"></span></div>
 </section>
 
 <!-- 4 CLOUD VS EDGE -->
@@ -117,7 +141,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
     <div class="card ok"><h3>⚡ Edge AI</h3><p>The model runs <b>inside the device itself</b>, next to the sensor. No server needed.</p><p style="margin-top:14px"><span class="tagc g">Example</span>"Hey Siri" wake word, Face ID</p></div>
   </div>
   <div class="banner"><b>"Edge"</b> = the edge of the network: the small devices at the end, close to the real world. <b>TinyML</b> = machine learning on very small chips.</div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [2] [3] [4] [7]</span><span class="pn"></span></div>
 </section>
 
 <!-- 5 WHY EDGE -->
@@ -126,13 +150,28 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
   <div class="kicker">Why put AI on a small chip?</div>
   <h2>Four reasons for <span>Edge AI</span></h2>
   <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:36px">
-    <div class="card"><div class="num">1</div><h3>Fast</h3><p>No trip to a server and back. The answer can come in milliseconds.</p></div>
+    <div class="card"><div class="num">1</div><h3>Fast</h3><p>No trip to a server and back. Example: a person-detection model runs in 54 ms on our chip.</p></div>
     <div class="card"><div class="num">2</div><h3>Private</h3><p>Camera and microphone data can stay on the device.</p></div>
     <div class="card"><div class="num">3</div><h3>Offline</h3><p>Works on a farm, in a car, or when the Wi-Fi is down.</p></div>
     <div class="card"><div class="num">4</div><h3>Low power & cost</h3><p>A chip that costs a few dinars can run for months on a battery.</p></div>
   </div>
   <div class="card warn" style="margin-top:28px"><h3>The trade-off</h3><p>Small chips have little memory. Models must be <b>small</b>, so they are less powerful than cloud AI. That is the engineering challenge of this course.</p></div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [2] [5] [15]</span><span class="pn"></span></div>
+</section>
+
+
+<!-- LIMITS -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 1 · The idea</span></div>
+  <div class="kicker">Engineers also ask: what can go wrong?</div>
+  <h2>The limits of AI, and <span>our responsibility</span></h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card warn"><div class="num">1</div><h3>It makes mistakes</h3><p>A model predicts from patterns. It is never 100% right, so a device must handle wrong answers safely.</p></div>
+    <div class="card warn"><div class="num">2</div><h3>It copies its data</h3><p>If the training examples are unfair or incomplete, the model is too. Bad data in, bad model out.</p></div>
+    <div class="card warn"><div class="num">3</div><h3>It touches people</h3><p>Cameras and microphones collect personal data. Ask for consent and keep data on the device when you can.</p></div>
+  </div>
+  <div class="banner">Harvard and Coursera both teach this in <b>lesson 1</b>. In this course, every build ends with one question: <b>who could this harm, and how do we prevent it?</b></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [1] [6] [8]</span><span class="pn"></span></div>
 </section>
 
 <!-- 6 AROUND YOU -->
@@ -146,7 +185,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
     <div class="card"><h3>📷 Vision</h3><p>Phones unlock with your face. Factory cameras spot broken products.</p><p class="note">→ Day 5 of this course</p></div>
   </div>
   <div class="banner">By Day 6 you will build one of these yourself, on a <b>~10 JOD board</b>.</div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [2] [7]</span><span class="pn"></span></div>
 </section>
 
 <!-- 7 SENSE THINK ACT -->
@@ -162,7 +201,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
     <div class="step"><div class="big">ACT</div><p>An output does something<br>(LED, buzzer, motor, message)</p></div>
   </div>
   <div class="banner" style="margin-top:40px"><b>Today's build:</b> ultrasonic sensor (sense) → <code style="background:#fff">if</code> rule (think) → buzzer + LED (act). A parking sensor, like in a car.</div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [29]</span><span class="pn"></span></div>
 </section>
 
 <!-- 8 MICROCONTROLLER -->
@@ -175,7 +214,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
     <div class="card ok"><h3>🔲 A microcontroller (MCU)</h3><ul><li>Runs <b>one</b> program, forever, from power-on</li><li>No operating system needed</li><li>Needs less than 1 watt</li><li>Has <b>pins</b> to talk to sensors and outputs</li></ul></div>
   </div>
   <div class="banner">A microcontroller is a <b>tiny computer on one chip</b>: processor + memory + pins. It is inside washing machines, cars, toys and remote controls.</div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [11] [27]</span><span class="pn"></span></div>
 </section>
 
 <!-- 9 ESP32-S3 -->
@@ -187,16 +226,16 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
     <div class="box" style="display:flex;align-items:center"><img src="../../assets/kit2.jpg" style="width:100%;border-radius:12px" alt="kit"></div>
     <table class="t">
       <tr><th style="width:280px">Part</th><th>What it means</th></tr>
-      <tr><td><b>CPU</b> 2 cores, 240 MHz</td><td>The "thinker". 240 million steps per second.</td></tr>
-      <tr><td><b>AI instructions</b></td><td>Special math instructions that make neural networks faster.</td></tr>
-      <tr><td><b>RAM</b> 512 KB</td><td>Fast working memory (like a desk). Lost when power is off.</td></tr>
+      <tr><td><b>CPU</b> Xtensa LX7, 2 cores</td><td>The "thinker". Up to 240 MHz = 240 million clock cycles per second.</td></tr>
+      <tr><td><b>Vector (AI) instructions</b></td><td>128-bit math in one step. With ESP-NN, person detection: 2,300 ms → 54 ms.</td></tr>
+      <tr><td><b>SRAM</b> 512 KB</td><td>Fast working memory (like a desk). Lost when power is off.</td></tr>
       <tr><td><b>PSRAM</b> 8 MB</td><td>Extra working memory. Needed for camera images and AI models.</td></tr>
       <tr><td><b>Flash</b> 8–16 MB</td><td>Storage for your program (like a hard disk). Kept when power is off.</td></tr>
-      <tr><td><b>Wi-Fi + Bluetooth</b></td><td>Can send results to a phone or the internet.</td></tr>
+      <tr><td><b>Wi-Fi 4 + Bluetooth 5 LE</b></td><td>802.11 b/g/n and Bluetooth Low Energy: send results to a phone or the internet.</td></tr>
       <tr><td><b>Camera + SD slot</b></td><td>For Vision AI on Day 5.</td></tr>
     </table>
   </div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [11] [12] [14] [15]</span><span class="pn"></span></div>
 </section>
 
 <!-- 10 PINS -->
@@ -219,8 +258,8 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
       <tr><td><b>GPIO 48</b></td><td>Ultrasonic ECHO (through divider)</td></tr>
     </table>
   </div>
-  <div class="card warn" style="margin-top:26px"><h3>Do not use</h3><p>The camera pins (4–13, 15–18), SD card pins (38–40), USB pins (19, 20). They are already busy. GPIO pins accept <b>max 3.3 V</b>.</p></div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="card warn" style="margin-top:26px"><h3>Do not use</h3><p>Camera pins (4–13, 15–18), SD card (38–40), USB (19, 20), flash/PSRAM (26–37). Strapping pins 0, 3, 45, 46 are read at power-up: avoid them. Inputs are rated up to <b>VDD + 0.3 V ≈ 3.6 V</b>: never connect 5 V.</p></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [11] [13] [30]</span><span class="pn"></span></div>
 </section>
 
 <!-- 11 ELECTRICITY -->
@@ -235,7 +274,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
   </div>
   <div class="banner"><b>Rule:</b> every LED needs a resistor in series (220 Ω). <b>Circuit</b> = a closed loop: from the pin → through the parts → back to GND. No loop, no light.</div>
   <div class="card" style="margin-top:24px"><p><b>LED has a direction.</b> Long leg = <b>+</b> (anode), goes to the pin side. Short leg = <b>−</b> (cathode), goes to GND. Backwards = no light (but no damage).</p></div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [20] [21]</span><span class="pn"></span></div>
 </section>
 
 <!-- 12 BREADBOARD -->
@@ -265,7 +304,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
       <li>Put 5V on the + rail and GND on the − rail. Then every part can reach them.</li>
       <li>Some breadboards split the rails in the middle. Check with a jumper.</li></ul></div>
   </div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [22]</span><span class="pn"></span></div>
 </section>
 
 <!-- 13 SETUP -->
@@ -289,7 +328,7 @@ code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);pad
     </table>
   </div>
   <div class="note">Why version 2.0.17? The Edge Impulse library we use from Day 3 is tested on 2.0.x. Newer 3.x versions can fail to compile it.</div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [19] [28] [30]</span><span class="pn"></span></div>
 </section>
 
 <!-- 14 CODE ANATOMY -->
@@ -320,7 +359,7 @@ void loop() {
       <li><b>;</b> ends every instruction. Missing <b>;</b> = the most common error.</li>
       <li><b>Upload</b> (→ button) = compile the code and send it to the board.</li></ul></div>
   </div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [16]</span><span class="pn"></span></div>
 </section>
 
 <!-- 15 LAB 1 BLINK -->
@@ -351,7 +390,7 @@ void loop() {
   delay(500);
 }</pre>
   </div>
-  <div class="foot"><span>Day 1 · code/01_blink</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · code/01_blink</span><span class="src">Sources [16] [21]</span><span class="pn"></span></div>
 </section>
 
 <!-- 16 SERIAL -->
@@ -368,7 +407,7 @@ void loop() {
     <div class="card"><h3>Serial Plotter</h3><p>Tools → Serial Plotter draws numbers as a live graph. Print <code>name:value</code> and it labels the line. We use it all course long: for distance, motion and sound.</p></div>
     <div class="card warn"><h3>Garbage text like ÿ¿ÿ?</h3><p>The speed in the monitor does not match <code>Serial.begin</code>. Set both to 115200. Nothing at all? See the troubleshooting slide.</p></div>
   </div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [16] [18]</span><span class="pn"></span></div>
 </section>
 
 <!-- 17 LAB 2 BUTTON -->
@@ -381,7 +420,7 @@ void loop() {
       <li>Keep the LED from Lab 1</li>
       <li>Button across the middle gap</li>
       <li>One leg → GPIO 1, opposite leg → GND</li></ul>
-      <h3 style="margin-top:18px">The "upside-down" logic</h3><p><b>INPUT_PULLUP</b> keeps the pin at HIGH by itself. Pressing the button connects it to GND, so it reads <b>LOW</b>.</p>
+      <h3 style="margin-top:18px">The "upside-down" logic</h3><p><b>INPUT_PULLUP</b> turns on a built-in ~45 kΩ resistor that keeps the pin HIGH. Pressing the button connects it to GND, so it reads <b>LOW</b>.</p>
       <p style="margin-top:10px"><span class="tagc b">Pressed</span>= LOW &nbsp; <span class="tagc b">Released</span>= HIGH</p></div>
 <pre>const int LED_PIN = 21;
 const int BUTTON_PIN = 1;
@@ -402,7 +441,7 @@ void loop() {
   delay(50);
 }</pre>
   </div>
-  <div class="foot"><span>Day 1 · code/02_button</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · code/02_button</span><span class="src">Sources [11] [16] [17]</span><span class="pn"></span></div>
 </section>
 
 <!-- 18 HC-SR04 -->
@@ -432,9 +471,9 @@ void loop() {
       <li>We measure that time in µs (microseconds).</li>
       <li>Sound moves <b>0.0343 cm per µs</b>.</li></ol>
       <p style="margin-top:12px;font-weight:700;color:#0B1F4B">distance = time × 0.0343 ÷ 2</p>
-      <p class="note">÷ 2 because the sound went there <b>and</b> back. Range ≈ 2 cm – 4 m.</p></div>
+      <p class="note">÷ 2 because the sound went there <b>and</b> back. Datasheet shortcut: µs ÷ 58 = cm. Range 2–400 cm, 15° cone.</p></div>
   </div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [16] [25] [26]</span><span class="pn"></span></div>
 </section>
 
 <!-- 19 DIVIDER -->
@@ -459,7 +498,7 @@ void loop() {
       <text x="165" y="450" font-size="24" font-weight="700" fill="#0B1F4B">GND</text>
     </svg>
   </div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [11] [23] [25]</span><span class="pn"></span></div>
 </section>
 
 <!-- 20 LAB 3 -->
@@ -491,7 +530,7 @@ void loop() {
   delay(100);                   <span class="c">// 10 times a second</span>
 }</pre>
   </div>
-  <div class="foot"><span>Day 1 · code/03_distance</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · code/03_distance</span><span class="src">Sources [16] [18] [25]</span><span class="pn"></span></div>
 </section>
 
 <!-- 21 LAB 4 -->
@@ -517,9 +556,10 @@ void loop() {
 }
 
 <span class="c">// map(x, 10, 40, 60, 600) turns 10..40 cm</span>
-<span class="c">// into a 60..600 ms pause: closer = faster</span></pre>
+<span class="c">// into a 60..600 ms pause: closer = faster</span>
+<span class="c">// map() uses whole numbers only (no decimals)</span></pre>
   </div>
-  <div class="foot"><span>Day 1 · code/04_distance_alarm</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · code/04_distance_alarm</span><span class="src">Sources [16] [24]</span><span class="pn"></span></div>
 </section>
 
 <!-- 22 RULES VS LEARNING -->
@@ -532,7 +572,7 @@ void loop() {
     <div class="card warn"><h3>A rule fails when…</h3><p>…the data is <b>complex</b>. Try writing an <code>if</code> for:</p><ul><li>"Is this hand movement a wave or a circle?"</li><li>"Did someone say <b>yes</b>?"</li><li>"Is there a person in this photo?"</li></ul></div>
   </div>
   <div class="banner">Thousands of numbers per second, different for every person. Nobody can write those rules by hand. So we let the machine <b>learn them from examples</b>. That is Day 2.</div>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [1] [6]</span><span class="pn"></span></div>
 </section>
 
 <!-- 23 TROUBLESHOOTING -->
@@ -551,7 +591,7 @@ void loop() {
     <tr><td><b>Distance always -1 / 0</b></td><td>VCC must be <b>5V</b>, not 3V3. TRIG/ECHO swapped. Check the divider.</td></tr>
     <tr><td><b>Compile error</b></td><td>Read the <b>first</b> red line. Usually a missing <b>;</b> or a typo in a name (case matters).</td></tr>
   </table>
-  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="src">Sources [13] [16] [19]</span><span class="pn"></span></div>
 </section>
 
 <!-- 24 QUIZ -->
@@ -583,6 +623,57 @@ void loop() {
     <div class="card"><h3>Try at home</h3><p>Change the alarm distances. Add a second LED.</p></div>
   </div>
   <div class="foot"><span>ALQ-AI · 0786959679</span><span class="pn"></span></div>
+</section>
+
+
+<!-- REFERENCES 1 -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">References</span></div>
+  <div class="kicker">Sources (1/2)</div>
+  <h2 style="font-size:52px">References</h2>
+  <ul class="refs">
+<li><b>[1]</b> Google for Developers — <i>Machine Learning Glossary</i>. <span style="color:#2B94EF">developers.google.com/machine-learning/glossary</span></li>
+<li><b>[2]</b> IBM — <i>What is edge AI?</i> <span style="color:#2B94EF">www.ibm.com/think/topics/edge-ai</span></li>
+<li><b>[3]</b> IBM — <i>What is edge computing?</i> <span style="color:#2B94EF">www.ibm.com/think/topics/edge-computing</span></li>
+<li><b>[4]</b> IBM — <i>What is cloud computing?</i> <span style="color:#2B94EF">www.ibm.com/think/topics/cloud-computing</span></li>
+<li><b>[5]</b> IBM — <i>What is latency?</i> <span style="color:#2B94EF">www.ibm.com/think/topics/latency</span></li>
+<li><b>[6]</b> Edge Impulse (Coursera) — <i>Introduction to Embedded Machine Learning</i>, S. Hymel & A. Fred-Ojala. <span style="color:#2B94EF">www.coursera.org/learn/introduction-to-embedded-machine-learning</span></li>
+<li><b>[7]</b> V. J. Reddi et al. — <i>Widening Access to Applied Machine Learning with TinyML</i>, Harvard Data Science Review, 2022. <span style="color:#2B94EF">arxiv.org/abs/2106.04008</span></li>
+<li><b>[8]</b> Harvard CS249r — <i>Tiny Machine Learning syllabus</i>. <span style="color:#2B94EF">harvard-edge.github.io/cs249r_book_dev/instructors/tinyml-syllabus.html</span></li>
+<li><b>[9]</b> Stanford EE292D — <i>Machine Learning on Embedded Systems</i>. <span style="color:#2B94EF">ee292d.github.io</span></li>
+<li><b>[10]</b> MIT 6.5940 — <i>TinyML and Efficient Deep Learning Computing</i>, Prof. Song Han. <span style="color:#2B94EF">hanlab.mit.edu/courses/2024-fall-65940</span></li>
+<li><b>[11]</b> Espressif — <i>ESP32-S3 Series Datasheet</i>, v2.2. <span style="color:#2B94EF">www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf</span></li>
+<li><b>[12]</b> Espressif — <i>ESP32-S3-WROOM-1 / WROOM-1U Datasheet</i>, v1.8. <span style="color:#2B94EF">www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf</span></li>
+<li><b>[13]</b> Espressif — <i>ESP-IDF: GPIO (ESP32-S3)</i>. <span style="color:#2B94EF">docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/gpio.html</span></li>
+<li><b>[14]</b> Espressif — <i>ESP-IDF: Support for External RAM (ESP32-S3)</i>. <span style="color:#2B94EF">docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/external-ram.html</span></li>
+<li><b>[15]</b> Espressif — <i>ESP-NN</i>. <span style="color:#2B94EF">github.com/espressif/esp-nn</span></li>
+  </ul>
+  <div class="foot"><span>Day 1 · Full glossary: course/day1/sources.md</span><span class="pn"></span></div>
+</section>
+
+<!-- REFERENCES 2 -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">References</span></div>
+  <div class="kicker">Sources (2/2)</div>
+  <h2 style="font-size:52px">References</h2>
+  <ul class="refs">
+<li><b>[16]</b> Arduino — <i>Language Reference</i> (setup, loop, pinMode, digitalWrite, digitalRead, delay, Serial.begin, pulseIn, map). <span style="color:#2B94EF">docs.arduino.cc/language-reference/</span></li>
+<li><b>[17]</b> Arduino — <i>Digital Pins</i>. <span style="color:#2B94EF">docs.arduino.cc/learn/microcontrollers/digital-pins/</span></li>
+<li><b>[18]</b> Arduino — <i>Using the Serial Plotter Tool (IDE 2)</i>. <span style="color:#2B94EF">docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-plotter/</span></li>
+<li><b>[19]</b> Espressif — <i>Arduino-ESP32: Installing</i>. <span style="color:#2B94EF">docs.espressif.com/projects/arduino-esp32/en/latest/installing.html</span></li>
+<li><b>[20]</b> T. Kuphaldt — <i>Lessons in Electric Circuits, Vol. I, ch. 2</i> (All About Circuits). <span style="color:#2B94EF">www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate/</span></li>
+<li><b>[21]</b> Adafruit Learn — <i>All About LEDs</i>. <span style="color:#2B94EF">learn.adafruit.com/all-about-leds</span></li>
+<li><b>[22]</b> Adafruit Learn — <i>Breadboards for Beginners</i>. <span style="color:#2B94EF">learn.adafruit.com/breadboards-for-beginners</span></li>
+<li><b>[23]</b> T. Kuphaldt — <i>Lessons in Electric Circuits, Vol. I, ch. 6: Voltage Divider Circuits</i>. <span style="color:#2B94EF">www.allaboutcircuits.com/textbook/direct-current/chpt-6/voltage-divider-circuits/</span></li>
+<li><b>[24]</b> Makeability Lab, University of Washington — <i>Physical Computing: Playing Tones (ESP32)</i>. <span style="color:#2B94EF">makeabilitylab.github.io/physcomp/esp32/tone.html</span></li>
+<li><b>[25]</b> Elecfreaks — <i>HC-SR04 Ultrasonic Ranging Module datasheet</i>. <span style="color:#2B94EF">cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf</span></li>
+<li><b>[26]</b> HyperPhysics, Georgia State University — <i>Speed of Sound in Air</i>. <span style="color:#2B94EF">hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe.html</span></li>
+<li><b>[27]</b> <i>Microcontroller</i> (overview). <span style="color:#2B94EF">en.wikipedia.org/wiki/Microcontroller</span></li>
+<li><b>[28]</b> USB Implementers Forum — <i>Class Definitions for Communication Devices 1.2</i>. <span style="color:#2B94EF">www.usb.org/document-library/class-definitions-communication-devices-12</span></li>
+<li><b>[29]</b> R. R. Murphy — <i>Introduction to AI Robotics</i>, 2nd ed., MIT Press, 2019 (hierarchical sense–plan–act paradigm).</li>
+<li><b>[30]</b> Freenove — <i>ESP32-S3 WROOM Board</i> (pinout, USB/UART ports). <span style="color:#2B94EF">github.com/Freenove/Freenove_ESP32_S3_WROOM_Board</span></li>
+  </ul>
+  <div class="foot"><span>Day 1 · Full glossary: course/day1/sources.md</span><span class="pn"></span></div>
 </section>
 
 <script>
