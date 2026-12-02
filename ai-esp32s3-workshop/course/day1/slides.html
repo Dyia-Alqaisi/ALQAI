@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Day 1 — Edge AI + your first microcontroller</title>
+<style>
+@font-face{font-family:Plex;src:url(../../assets/IBMPlexSans-Regular.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(../../assets/IBMPlexSans-Medium.ttf);font-weight:500}
+@font-face{font-family:Plex;src:url(../../assets/IBMPlexSans-Bold.ttf);font-weight:700}
+:root{--navy:#0B1F4B;--navy2:#16337A;--cyan:#2B94EF;--baby:#A8D8F7;--ice:#E6F2FC;--ink:#0B1F4B;--body:#3B4B6B;--mute:#5E6F92;--line:#D3E4F5;--red:#D64545;--green:#1E9E6A;--amber:#D98E04}
+@page{size:1920px 1080px;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:Plex,Arial,sans-serif;color:var(--ink)}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;page-break-after:always;padding:60px 110px;
+  background:radial-gradient(ellipse 820px 620px at 92% 8%,rgba(168,216,247,.5),transparent 70%),
+  radial-gradient(ellipse 700px 520px at 0% 100%,rgba(43,148,239,.09),transparent 70%),
+  repeating-linear-gradient(0deg,rgba(11,31,75,.035) 0 1px,transparent 1px 48px),
+  repeating-linear-gradient(90deg,rgba(11,31,75,.035) 0 1px,transparent 1px 48px),
+  linear-gradient(135deg,#FCFDFF 0%,#F1F7FD 55%,#E6F0FA 100%)}
+.slide:before{content:"";position:absolute;left:0;top:0;right:0;height:10px;background:linear-gradient(90deg,var(--navy),var(--navy2) 45%,var(--cyan) 80%,var(--baby))}
+.top{display:flex;justify-content:space-between;align-items:center;height:64px}
+.top img{height:58px}
+.top .tag{font-size:20px;font-weight:700;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.foot{position:absolute;left:110px;right:110px;bottom:40px;display:flex;justify-content:space-between;color:var(--mute);font-size:19px;letter-spacing:.06em;border-top:1.5px solid rgba(11,31,75,.12);padding-top:16px}
+.kicker{color:var(--cyan);font-weight:700;font-size:23px;letter-spacing:.16em;text-transform:uppercase;margin-top:30px}
+h1{font-size:100px;line-height:1.03;font-weight:700;letter-spacing:-.02em}
+h2{font-size:62px;line-height:1.1;font-weight:700;letter-spacing:-.015em;margin-top:10px}
+h1 span,h2 span{color:var(--cyan)}
+.bar{width:150px;height:7px;border-radius:4px;background:linear-gradient(90deg,var(--navy),var(--cyan),var(--baby));margin:28px 0}
+.lead{font-size:31px;line-height:1.45;color:var(--body);max-width:1400px}
+.grid{display:grid;gap:28px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:30px 34px;box-shadow:0 14px 34px rgba(11,31,75,.08);position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:linear-gradient(90deg,var(--cyan),var(--baby))}
+.card h3{font-size:32px;font-weight:700;margin-bottom:12px}
+.card p,.card li{font-size:25px;line-height:1.45;color:var(--body)}
+.card ul,.card ol{list-style:none}
+.card li{padding-left:30px;position:relative;margin:7px 0}
+.card li:before{content:"";position:absolute;left:4px;top:13px;width:11px;height:11px;border-radius:3px;background:var(--cyan);transform:rotate(45deg)}
+.card.warn:after{background:linear-gradient(90deg,var(--red),#F2A0A0)}
+.card.ok:after{background:linear-gradient(90deg,var(--green),#9BE0C3)}
+.num{display:inline-flex;width:54px;height:54px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:25px;background:var(--navy);color:#fff;margin-bottom:14px;box-shadow:0 0 0 6px var(--ice)}
+.big{font-size:44px;font-weight:700;color:var(--navy)}
+.pill{display:inline-block;background:var(--navy);color:var(--baby);border-radius:40px;padding:11px 26px;font-size:23px;font-weight:700;letter-spacing:.06em}
+.banner{margin-top:26px;border-radius:18px;padding:20px 34px;font-size:27px;line-height:1.4;background:linear-gradient(100deg,var(--navy),var(--navy2) 70%,#1E4FA8);color:#fff;box-shadow:0 14px 30px rgba(11,31,75,.18)}
+.banner b{color:var(--baby)}
+pre{background:#0B1F4B;color:#E8F1FB;border-radius:20px;padding:26px 32px;font-family:Consolas,'Courier New',monospace;font-size:23px;line-height:1.45;box-shadow:0 14px 34px rgba(11,31,75,.18);white-space:pre}
+pre .c{color:#8FC6F2}
+pre .k{color:#FFD479}
+table.t{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(11,31,75,.08);border:1.5px solid var(--line)}
+.t th{background:var(--navy);color:#fff;font-size:23px;text-align:left;padding:14px 22px}
+.t td{font-size:23px;line-height:1.35;padding:12px 22px;border-top:1.5px solid var(--line);color:var(--body);vertical-align:top}
+.t td b{color:var(--navy)}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 14px 34px rgba(11,31,75,.08)}
+.flow{display:flex;align-items:center;gap:22px;margin-top:36px}
+.step{flex:1;border-radius:24px;padding:34px 30px;text-align:center;color:#fff;background:linear-gradient(150deg,var(--navy),var(--navy2) 65%,#1E4FA8);box-shadow:0 16px 34px rgba(11,31,75,.2)}
+.step .big{color:#fff;font-size:52px}
+.step p{font-size:25px;color:var(--baby);margin-top:8px;line-height:1.4}
+.arrow{font-size:60px;color:var(--cyan);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:30px}
+.note{font-size:21px;color:var(--mute);margin-top:16px;line-height:1.5}
+.tagc{display:inline-block;border-radius:10px;padding:3px 12px;font-size:21px;font-weight:700;margin-right:6px}
+.r{background:#FDE7E7;color:var(--red)}.g{background:#E3F6EE;color:var(--green)}.b{background:var(--ice);color:var(--navy2)}
+code{font-family:Consolas,monospace;background:var(--ice);color:var(--navy2);padding:1px 8px;border-radius:6px;font-size:.92em}
+.hero{position:absolute;right:110px;top:230px;width:600px;height:620px;border-radius:36px;
+  background:radial-gradient(circle at 70% 20%,rgba(168,216,247,.45),transparent 60%),linear-gradient(150deg,var(--navy),var(--navy2) 60%,#1E4FA8);
+  box-shadow:0 30px 60px rgba(11,31,75,.25);padding:40px;display:flex;flex-direction:column;justify-content:space-between}
+.hero .kw{background:#fff;border-radius:22px;padding:14px}.hero .kw img{width:100%;height:340px;object-fit:contain;display:block}
+.hero .tg{color:#fff;font-size:28px;font-weight:700}.hero .tg span{display:block;color:var(--baby);font-size:20px;letter-spacing:.14em;margin-bottom:6px}
+</style></head><body>
+
+<!-- 1 COVER -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt="ALQ-AI"><img src="../../assets/ras-ieee-lockup.png" style="height:56px" alt="IEEE RAS and IEEE"></div>
+  <div class="kicker" style="margin-top:80px">Edge AI on the ESP32-S3 · Day 1 of 6</div>
+  <h1 style="margin-top:24px;max-width:1050px">Edge AI +<br>your first <span>micro&shy;controller</span></h1>
+  <div class="bar"></div>
+  <p class="lead" style="max-width:980px">Today you learn what Edge AI is, meet the ESP32-S3 board, and build a distance alarm, step by step, from zero.</p>
+  <div style="margin-top:40px"><span class="pill">3 HOURS · 4 LABS · NO EXPERIENCE NEEDED</span></div>
+  <div class="hero"><div class="kw"><img src="../../assets/kit2.jpg" alt="ESP32-S3 kit"></div><div class="tg"><span>TODAY'S GOAL</span>Sense → Think → Act</div></div>
+  <div class="foot"><span>ALQ-AI × IEEE RAS UJ · Trainer: Dyia Alqaisi</span><span class="pn"></span></div>
+</section>
+
+<!-- 2 PLAN -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Day 1 · Plan</span></div>
+  <div class="kicker">Today in 3 hours</div>
+  <h2>The <span>plan</span> for today</h2>
+  <table class="t" style="margin-top:34px;max-width:1500px">
+    <tr><th style="width:220px">Time</th><th>What we do</th><th style="width:420px">You will have</th></tr>
+    <tr><td><b>0:00 – 0:25</b></td><td>Idea: what is AI, what is Edge AI, Sense → Think → Act</td><td>The big picture</td></tr>
+    <tr><td><b>0:25 – 0:50</b></td><td>Meet the board, pins, electricity basics, breadboard, setup</td><td>A working Arduino IDE</td></tr>
+    <tr><td><b>0:50 – 1:30</b></td><td>Lab 1 Blink · Lab 2 Button → LED</td><td>Your first output and input</td></tr>
+    <tr><td><b>1:30 – 1:45</b></td><td>Break</td><td>Coffee ☕</td></tr>
+    <tr><td><b>1:45 – 2:40</b></td><td>Lab 3 Measure distance · Lab 4 Parking alarm</td><td>A complete Sense → Think → Act device</td></tr>
+    <tr><td><b>2:40 – 3:00</b></td><td>Rules vs learning, quiz, what comes on Day 2</td><td>Why we need AI</td></tr>
+  </table>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 3 WHAT IS AI -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 1 · The idea</span></div>
+  <div class="kicker">Start simple</div>
+  <h2>What is <span>AI</span>?</h2>
+  <div class="two">
+    <div class="card"><div class="num">1</div><h3>Normal program</h3><p>A human writes the <b>rules</b>.</p><p style="margin-top:12px"><code>if distance &lt; 10 → beep</code></p><p style="margin-top:12px">Works only for what the human thought of.</p></div>
+    <div class="card ok"><div class="num">2</div><h3>AI (machine learning)</h3><p>We give <b>examples</b>, the computer finds the rules itself.</p><p style="margin-top:12px">1,000 photos labelled "cat" or "dog" → a <b>model</b> that recognises new photos.</p></div>
+  </div>
+  <div class="banner"><b>Model</b> = the "rules" the computer learned from examples. It is a file of numbers we can copy into a device.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 4 CLOUD VS EDGE -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 1 · The idea</span></div>
+  <div class="kicker">Where does the thinking happen?</div>
+  <h2>Cloud AI vs <span>Edge AI</span></h2>
+  <div class="two">
+    <div class="card"><h3>☁ Cloud AI</h3><p>The device sends data over the internet to a big server. The server thinks and sends the answer back.</p><p style="margin-top:14px"><span class="tagc b">Example</span>ChatGPT, Google Photos search</p></div>
+    <div class="card ok"><h3>⚡ Edge AI</h3><p>The model runs <b>inside the device itself</b>, next to the sensor. No server needed.</p><p style="margin-top:14px"><span class="tagc g">Example</span>"Hey Siri" wake word, Face ID</p></div>
+  </div>
+  <div class="banner"><b>"Edge"</b> = the edge of the network: the small devices at the end, close to the real world. <b>TinyML</b> = machine learning on very small chips.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 5 WHY EDGE -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 1 · The idea</span></div>
+  <div class="kicker">Why put AI on a small chip?</div>
+  <h2>Four reasons for <span>Edge AI</span></h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:36px">
+    <div class="card"><div class="num">1</div><h3>Fast</h3><p>No trip to a server and back. The answer can come in milliseconds.</p></div>
+    <div class="card"><div class="num">2</div><h3>Private</h3><p>Camera and microphone data can stay on the device.</p></div>
+    <div class="card"><div class="num">3</div><h3>Offline</h3><p>Works on a farm, in a car, or when the Wi-Fi is down.</p></div>
+    <div class="card"><div class="num">4</div><h3>Low power & cost</h3><p>A chip that costs a few dinars can run for months on a battery.</p></div>
+  </div>
+  <div class="card warn" style="margin-top:28px"><h3>The trade-off</h3><p>Small chips have little memory. Models must be <b>small</b>, so they are less powerful than cloud AI. That is the engineering challenge of this course.</p></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 6 AROUND YOU -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 1 · The idea</span></div>
+  <div class="kicker">You already use it every day</div>
+  <h2>Edge AI <span>around you</span></h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:36px">
+    <div class="card"><h3>🎙 Sound</h3><p>Smart speakers listen for one word ("Alexa") on a tiny chip. Only after the word do they connect to the cloud.</p><p class="note">→ Day 4 of this course</p></div>
+    <div class="card"><h3>🏃 Motion</h3><p>Smart watches detect a fall or count steps from a motion sensor.</p><p class="note">→ Day 3 of this course</p></div>
+    <div class="card"><h3>📷 Vision</h3><p>Phones unlock with your face. Factory cameras spot broken products.</p><p class="note">→ Day 5 of this course</p></div>
+  </div>
+  <div class="banner">By Day 6 you will build one of these yourself, on a <b>~10 JOD board</b>.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 7 SENSE THINK ACT -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 1 · The idea</span></div>
+  <div class="kicker">The pattern of the whole course</div>
+  <h2>Every smart device does <span>three things</span></h2>
+  <div class="flow">
+    <div class="step"><div class="big">SENSE</div><p>A sensor measures the world<br>(distance, motion, sound, image)</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="big">THINK</div><p>The chip decides<br>Today: a rule we write<br>Day 2+: a model that learned</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="big">ACT</div><p>An output does something<br>(LED, buzzer, motor, message)</p></div>
+  </div>
+  <div class="banner" style="margin-top:40px"><b>Today's build:</b> ultrasonic sensor (sense) → <code style="background:#fff">if</code> rule (think) → buzzer + LED (act). A parking sensor, like in a car.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 8 MICROCONTROLLER -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 2 · The board</span></div>
+  <div class="kicker">The brain of the device</div>
+  <h2>What is a <span>microcontroller</span>?</h2>
+  <div class="two">
+    <div class="card"><h3>💻 Your laptop</h3><ul><li>Runs many programs at once</li><li>Has an operating system (Windows)</li><li>Needs 50–100 watts</li><li>Costs hundreds of dinars</li></ul></div>
+    <div class="card ok"><h3>🔲 A microcontroller (MCU)</h3><ul><li>Runs <b>one</b> program, forever, from power-on</li><li>No operating system needed</li><li>Needs less than 1 watt</li><li>Has <b>pins</b> to talk to sensors and outputs</li></ul></div>
+  </div>
+  <div class="banner">A microcontroller is a <b>tiny computer on one chip</b>: processor + memory + pins. It is inside washing machines, cars, toys and remote controls.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 9 ESP32-S3 -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 2 · The board</span></div>
+  <div class="kicker">Our board</div>
+  <h2>Meet the <span>ESP32-S3</span> camera board</h2>
+  <div style="display:grid;grid-template-columns:560px 1fr;gap:34px;margin-top:28px">
+    <div class="box" style="display:flex;align-items:center"><img src="../../assets/kit2.jpg" style="width:100%;border-radius:12px" alt="kit"></div>
+    <table class="t">
+      <tr><th style="width:280px">Part</th><th>What it means</th></tr>
+      <tr><td><b>CPU</b> 2 cores, 240 MHz</td><td>The "thinker". 240 million steps per second.</td></tr>
+      <tr><td><b>AI instructions</b></td><td>Special math instructions that make neural networks faster.</td></tr>
+      <tr><td><b>RAM</b> 512 KB</td><td>Fast working memory (like a desk). Lost when power is off.</td></tr>
+      <tr><td><b>PSRAM</b> 8 MB</td><td>Extra working memory. Needed for camera images and AI models.</td></tr>
+      <tr><td><b>Flash</b> 8–16 MB</td><td>Storage for your program (like a hard disk). Kept when power is off.</td></tr>
+      <tr><td><b>Wi-Fi + Bluetooth</b></td><td>Can send results to a phone or the internet.</td></tr>
+      <tr><td><b>Camera + SD slot</b></td><td>For Vision AI on Day 5.</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 10 PINS -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 2 · The board</span></div>
+  <div class="kicker">How the board touches the world</div>
+  <h2>Pins: <span>GPIO</span>, power and ground</h2>
+  <div class="two" style="grid-template-columns:1fr 1.15fr">
+    <div class="card"><h3>Pin types</h3><ul>
+      <li><b>GPIO</b> = General Purpose Input/Output. A pin your code controls. Each has a number (GPIO 21).</li>
+      <li><b>3V3</b> = 3.3 volts out. Power for small sensors.</li>
+      <li><b>5V</b> = 5 volts out (from USB). Power for the ultrasonic sensor.</li>
+      <li><b>GND</b> = ground, 0 V. Every circuit must return here.</li></ul></div>
+    <table class="t">
+      <tr><th>Today we use</th><th>Connected to</th></tr>
+      <tr><td><b>GPIO 21</b></td><td>LED (through 220 Ω)</td></tr>
+      <tr><td><b>GPIO 1</b></td><td>Push button</td></tr>
+      <tr><td><b>GPIO 14</b></td><td>Buzzer</td></tr>
+      <tr><td><b>GPIO 47</b></td><td>Ultrasonic TRIG</td></tr>
+      <tr><td><b>GPIO 48</b></td><td>Ultrasonic ECHO (through divider)</td></tr>
+    </table>
+  </div>
+  <div class="card warn" style="margin-top:26px"><h3>Do not use</h3><p>The camera pins (4–13, 15–18), SD card pins (38–40), USB pins (19, 20). They are already busy. GPIO pins accept <b>max 3.3 V</b>.</p></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 11 ELECTRICITY -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 2 · The board</span></div>
+  <div class="kicker">Electricity in one slide</div>
+  <h2>Voltage, current, <span>resistor</span></h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card"><div class="num">V</div><h3>Voltage (volts)</h3><p>The "push" that moves electricity. Like water pressure in a pipe. Our pins: 3.3 V.</p></div>
+    <div class="card"><div class="num">I</div><h3>Current (amps)</h3><p>How much electricity flows. Like the amount of water. Too much burns the LED.</p></div>
+    <div class="card"><div class="num">R</div><h3>Resistor (ohms, Ω)</h3><p>Limits the current. Like a narrow part of the pipe. Colour bands show its value.</p></div>
+  </div>
+  <div class="banner"><b>Rule:</b> every LED needs a resistor in series (220 Ω). <b>Circuit</b> = a closed loop: from the pin → through the parts → back to GND. No loop, no light.</div>
+  <div class="card" style="margin-top:24px"><p><b>LED has a direction.</b> Long leg = <b>+</b> (anode), goes to the pin side. Short leg = <b>−</b> (cathode), goes to GND. Backwards = no light (but no damage).</p></div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 12 BREADBOARD -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 2 · The board</span></div>
+  <div class="kicker">Build without soldering</div>
+  <h2>How a <span>breadboard</span> connects</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:30px">
+    <svg class="dia box" viewBox="0 0 760 440" style="width:100%;height:auto">
+      <rect x="20" y="20" width="720" height="400" rx="18" fill="#F6F9FD" stroke="#D3E4F5" stroke-width="3"/>
+      <line x1="60" y1="55" x2="700" y2="55" stroke="#D64545" stroke-width="5"/><text x="30" y="62" font-size="24" fill="#D64545" font-weight="700">+</text>
+      <line x1="60" y1="90" x2="700" y2="90" stroke="#2B94EF" stroke-width="5"/><text x="32" y="98" font-size="26" fill="#2B94EF" font-weight="700">−</text>
+      <g fill="#0B1F4B" opacity=".55">
+        <circle cx="100" cy="150" r="6"/><circle cx="100" cy="180" r="6"/><circle cx="100" cy="210" r="6"/><circle cx="100" cy="240" r="6"/><circle cx="100" cy="270" r="6"/>
+        <circle cx="160" cy="150" r="6"/><circle cx="160" cy="180" r="6"/><circle cx="160" cy="210" r="6"/><circle cx="160" cy="240" r="6"/><circle cx="160" cy="270" r="6"/>
+        <circle cx="220" cy="150" r="6"/><circle cx="220" cy="180" r="6"/><circle cx="220" cy="210" r="6"/><circle cx="220" cy="240" r="6"/><circle cx="220" cy="270" r="6"/>
+      </g>
+      <rect x="86" y="136" width="28" height="148" rx="12" fill="none" stroke="#1E9E6A" stroke-width="4"/>
+      <rect x="20" y="300" width="720" height="18" fill="#E6F2FC"/><text x="330" y="314" font-size="16" fill="#5E6F92">middle gap</text>
+      <text x="60" y="370" font-size="22" fill="#0B1F4B">Green box: 5 holes in a column = connected</text>
+      <text x="60" y="400" font-size="22" fill="#0B1F4B">Red/blue lines: long power rails = connected</text>
+    </svg>
+    <div class="card"><h3>Remember</h3><ul>
+      <li>Holes in the same <b>short column of 5</b> are connected inside.</li>
+      <li>The long <b>+ and − rails</b> at the edge are connected along the whole length.</li>
+      <li>The <b>middle gap</b> separates the two halves.</li>
+      <li>Put 5V on the + rail and GND on the − rail. Then every part can reach them.</li>
+      <li>Some breadboards split the rails in the middle. Check with a jumper.</li></ul></div>
+  </div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 13 SETUP -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 2 · Setup</span></div>
+  <div class="kicker">Do this once</div>
+  <h2>Set up the <span>Arduino IDE</span></h2>
+  <div class="two" style="grid-template-columns:1.05fr 1fr">
+    <div class="card"><h3>Install</h3><ol style="list-style:none">
+      <li>Install <b>Arduino IDE 2</b> (arduino.cc/en/software).</li>
+      <li>File → Preferences → <b>Additional boards URLs</b>, paste:<br><code style="font-size:19px">https://espressif.github.io/arduino-esp32/package_esp32_index.json</code></li>
+      <li>Tools → Board → Boards Manager → search <b>esp32</b> (by Espressif) → choose version <b>2.0.17</b> → Install.</li>
+      <li>Plug in the board with a <b>data</b> USB cable.</li></ol></div>
+    <table class="t">
+      <tr><th>Tools menu</th><th>Set to</th></tr>
+      <tr><td><b>Board</b></td><td>ESP32S3 Dev Module</td></tr>
+      <tr><td><b>Port</b></td><td>The COM port that appears when you plug in</td></tr>
+      <tr><td><b>PSRAM</b></td><td>OPI PSRAM</td></tr>
+      <tr><td><b>Flash Size</b></td><td>16MB (or 8MB: check the chip label N16R8 / N8R8)</td></tr>
+      <tr><td><b>USB CDC On Boot</b></td><td>Enabled if you use the USB port marked "USB"</td></tr>
+    </table>
+  </div>
+  <div class="note">Why version 2.0.17? The Edge Impulse library we use from Day 3 is tested on 2.0.x. Newer 3.x versions can fail to compile it.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 14 CODE ANATOMY -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 3 · Code</span></div>
+  <div class="kicker">Every Arduino program looks like this</div>
+  <h2>Anatomy of a <span>sketch</span></h2>
+  <div class="two" style="grid-template-columns:1.1fr 1fr">
+<pre>// A comment: notes for humans, ignored by the chip
+
+const int LED_PIN = 21;   // a named number
+
+void setup() {
+  // runs ONCE when the board powers on
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  // runs AGAIN and AGAIN, forever
+  digitalWrite(LED_PIN, HIGH);
+  delay(500);
+}</pre>
+    <div class="card"><h3>Words to know</h3><ul>
+      <li><b>Sketch</b> = an Arduino program.</li>
+      <li><b>setup()</b> = start-up instructions, run once.</li>
+      <li><b>loop()</b> = the main job, repeated forever.</li>
+      <li><b>Variable</b> = a named box that holds a value (<code>LED_PIN</code> holds 21).</li>
+      <li><b>;</b> ends every instruction. Missing <b>;</b> = the most common error.</li>
+      <li><b>Upload</b> (→ button) = compile the code and send it to the board.</li></ul></div>
+  </div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 15 LAB 1 BLINK -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Lab 1 · 15 min</span></div>
+  <div class="kicker">Lab 1 · Output</div>
+  <h2>Blink: <span>your first circuit</span></h2>
+  <div class="two" style="grid-template-columns:1fr 1.1fr">
+    <div class="card"><h3>Wire it</h3><ul>
+      <li>GPIO 21 → 220 Ω resistor</li>
+      <li>Resistor → LED long leg (+)</li>
+      <li>LED short leg (−) → GND</li></ul>
+      <h3 style="margin-top:20px">Expected result</h3><p>LED on for half a second, off for half a second. Serial Monitor prints <code>LED ON</code> / <code>LED OFF</code>.</p>
+      <p class="note">Try: change 500 to 100. What happens?</p></div>
+<pre>const int LED_PIN = 21;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH); <span class="c">// on</span>
+  Serial.println("LED ON");
+  delay(500);                  <span class="c">// wait 0.5 s</span>
+  digitalWrite(LED_PIN, LOW);  <span class="c">// off</span>
+  Serial.println("LED OFF");
+  delay(500);
+}</pre>
+  </div>
+  <div class="foot"><span>Day 1 · code/01_blink</span><span class="pn"></span></div>
+</section>
+
+<!-- 16 SERIAL -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 3 · Code</span></div>
+  <div class="kicker">Your most important debugging tool</div>
+  <h2>Serial Monitor: <span>the board talks</span></h2>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:34px">
+    <div class="card"><div class="num">1</div><h3>Serial.begin(115200)</h3><p>Opens a text channel over the USB cable. 115200 = the speed (bits per second).</p></div>
+    <div class="card"><div class="num">2</div><h3>Serial.println("hi")</h3><p>Sends a line of text from the board to your laptop.</p></div>
+    <div class="card"><div class="num">3</div><h3>Open the monitor</h3><p>Tools → Serial Monitor. Set the speed box at the bottom to <b>115200</b>.</p></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Serial Plotter</h3><p>Tools → Serial Plotter draws numbers as a live graph. Print <code>name:value</code> and it labels the line. We use it all course long: for distance, motion and sound.</p></div>
+    <div class="card warn"><h3>Garbage text like ÿ¿ÿ?</h3><p>The speed in the monitor does not match <code>Serial.begin</code>. Set both to 115200. Nothing at all? See the troubleshooting slide.</p></div>
+  </div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 17 LAB 2 BUTTON -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Lab 2 · 20 min</span></div>
+  <div class="kicker">Lab 2 · Input → decision → output</div>
+  <h2>Button controls <span>the LED</span></h2>
+  <div class="two" style="grid-template-columns:1fr 1.15fr">
+    <div class="card"><h3>Wire it</h3><ul>
+      <li>Keep the LED from Lab 1</li>
+      <li>Button across the middle gap</li>
+      <li>One leg → GPIO 1, opposite leg → GND</li></ul>
+      <h3 style="margin-top:18px">The "upside-down" logic</h3><p><b>INPUT_PULLUP</b> keeps the pin at HIGH by itself. Pressing the button connects it to GND, so it reads <b>LOW</b>.</p>
+      <p style="margin-top:10px"><span class="tagc b">Pressed</span>= LOW &nbsp; <span class="tagc b">Released</span>= HIGH</p></div>
+<pre>const int LED_PIN = 21;
+const int BUTTON_PIN = 1;
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+}
+
+void loop() {
+  int state = digitalRead(BUTTON_PIN);
+  if (state == LOW) {          <span class="c">// pressed</span>
+    digitalWrite(LED_PIN, HIGH);
+  } else {                     <span class="c">// released</span>
+    digitalWrite(LED_PIN, LOW);
+  }
+  delay(50);
+}</pre>
+  </div>
+  <div class="foot"><span>Day 1 · code/02_button</span><span class="pn"></span></div>
+</section>
+
+<!-- 18 HC-SR04 -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 4 · Sensor</span></div>
+  <div class="kicker">Our first real sensor</div>
+  <h2>How sound <span>measures distance</span></h2>
+  <div class="two" style="grid-template-columns:1.1fr 1fr">
+    <svg class="dia box" viewBox="0 0 780 420" style="width:100%;height:auto">
+      <rect x="40" y="140" width="190" height="110" rx="14" fill="#0B1F4B"/>
+      <circle cx="95" cy="195" r="34" fill="#16337A" stroke="#A8D8F7" stroke-width="4"/><circle cx="175" cy="195" r="34" fill="#16337A" stroke="#A8D8F7" stroke-width="4"/>
+      <text x="62" y="285" font-size="20" fill="#0B1F4B" font-weight="700">HC-SR04</text>
+      <text x="60" y="130" font-size="18" fill="#5E6F92">speaker   mic</text>
+      <path d="M260 175 q20 20 0 40 M285 160 q30 35 0 70 M310 145 q40 50 0 100" stroke="#2B94EF" stroke-width="4" fill="none"/>
+      <line x1="330" y1="180" x2="640" y2="180" stroke="#2B94EF" stroke-width="4" marker-end="url(#ah)"/>
+      <line x1="640" y1="215" x2="330" y2="215" stroke="#1E9E6A" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#ahg)"/>
+      <rect x="660" y="90" width="60" height="230" rx="8" fill="#A8D8F7"/><text x="640" y="350" font-size="20" fill="#0B1F4B" font-weight="700">object</text>
+      <text x="400" y="165" font-size="20" fill="#2B94EF" font-weight="700">sound goes</text><text x="400" y="248" font-size="20" fill="#1E9E6A" font-weight="700">echo returns</text>
+      <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#2B94EF"/></marker>
+      <marker id="ahg" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#1E9E6A"/></marker></defs>
+      <text x="40" y="395" font-size="21" fill="#3B4B6B">Ultrasonic = sound too high for humans (40 kHz)</text>
+    </svg>
+    <div class="card"><h3>Step by step</h3><ol style="list-style:none">
+      <li><b>TRIG</b> pin: we send a 10 µs pulse = "shout now".</li>
+      <li>The sensor sends 8 sound waves.</li>
+      <li><b>ECHO</b> pin stays HIGH until the echo comes back.</li>
+      <li>We measure that time in µs (microseconds).</li>
+      <li>Sound moves <b>0.0343 cm per µs</b>.</li></ol>
+      <p style="margin-top:12px;font-weight:700;color:#0B1F4B">distance = time × 0.0343 ÷ 2</p>
+      <p class="note">÷ 2 because the sound went there <b>and</b> back. Range ≈ 2 cm – 4 m.</p></div>
+  </div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 19 DIVIDER -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 4 · Sensor</span></div>
+  <div class="kicker">Protect the board</div>
+  <h2>The <span>voltage divider</span></h2>
+  <div class="two" style="grid-template-columns:1fr 1fr">
+    <div class="card warn"><h3>The problem</h3><p>The HC-SR04 needs <b>5 V</b> to work, so its ECHO pin also outputs <b>5 V</b>. The ESP32 pins accept <b>max 3.3 V</b>. 5 V straight in can damage the pin over time.</p>
+      <h3 style="margin-top:20px">The fix: two resistors</h3><p>They split the voltage. 5 V × 2k ÷ (1k + 2k) = <b>3.3 V</b>. Safe.</p>
+      <p class="note">No 2 kΩ? Use two 1 kΩ in series = 2 kΩ.</p></div>
+    <svg class="dia box" viewBox="0 0 640 480" style="width:100%;height:auto">
+      <text x="40" y="60" font-size="24" font-weight="700" fill="#0B1F4B">ECHO (5 V)</text>
+      <line x1="120" y1="75" x2="120" y2="120" stroke="#0B1F4B" stroke-width="4"/>
+      <rect x="95" y="120" width="50" height="100" rx="8" fill="#A8D8F7" stroke="#0B1F4B" stroke-width="3"/><text x="160" y="178" font-size="24" fill="#0B1F4B" font-weight="700">1 kΩ</text>
+      <line x1="120" y1="220" x2="120" y2="270" stroke="#0B1F4B" stroke-width="4"/>
+      <circle cx="120" cy="270" r="9" fill="#1E9E6A"/><line x1="120" y1="270" x2="360" y2="270" stroke="#1E9E6A" stroke-width="4"/>
+      <text x="375" y="262" font-size="24" font-weight="700" fill="#1E9E6A">GPIO 48</text><text x="375" y="294" font-size="22" fill="#1E9E6A">≈ 3.3 V ✓</text>
+      <line x1="120" y1="270" x2="120" y2="310" stroke="#0B1F4B" stroke-width="4"/>
+      <rect x="95" y="310" width="50" height="100" rx="8" fill="#A8D8F7" stroke="#0B1F4B" stroke-width="3"/><text x="160" y="368" font-size="24" fill="#0B1F4B" font-weight="700">2 kΩ</text>
+      <line x1="120" y1="410" x2="120" y2="440" stroke="#0B1F4B" stroke-width="4"/><line x1="90" y1="440" x2="150" y2="440" stroke="#0B1F4B" stroke-width="4"/>
+      <text x="165" y="450" font-size="24" font-weight="700" fill="#0B1F4B">GND</text>
+    </svg>
+  </div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 20 LAB 3 -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Lab 3 · 25 min</span></div>
+  <div class="kicker">Lab 3 · Sense</div>
+  <h2>Measure <span>distance</span></h2>
+  <div class="two" style="grid-template-columns:.85fr 1.25fr">
+    <div class="card"><h3>Wire it</h3><table class="t" style="box-shadow:none">
+      <tr><th>HC-SR04</th><th>Board</th></tr>
+      <tr><td><b>VCC</b></td><td>5V</td></tr><tr><td><b>GND</b></td><td>GND</td></tr>
+      <tr><td><b>TRIG</b></td><td>GPIO 47</td></tr><tr><td><b>ECHO</b></td><td>divider → GPIO 48</td></tr></table>
+      <p style="margin-top:14px">Open <b>Serial Plotter</b>. Move your hand: the line goes up and down.</p></div>
+<pre style="font-size:21px">float readDistanceCm() {
+  digitalWrite(TRIG_PIN, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);  <span class="c">// 10 µs "shout"</span>
+
+  <span class="c">// how long ECHO stays HIGH (max 30 ms)</span>
+  unsigned long t = pulseIn(ECHO_PIN, HIGH, 30000);
+  if (t == 0) return -1;        <span class="c">// no echo</span>
+  return t * 0.0343 / 2.0;      <span class="c">// cm</span>
+}
+
+void loop() {
+  float cm = readDistanceCm();
+  Serial.print("distance_cm:");
+  Serial.println(cm);
+  delay(100);                   <span class="c">// 10 times a second</span>
+}</pre>
+  </div>
+  <div class="foot"><span>Day 1 · code/03_distance</span><span class="pn"></span></div>
+</section>
+
+<!-- 21 LAB 4 -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Lab 4 · 30 min</span></div>
+  <div class="kicker">Lab 4 · Sense → Think → Act</div>
+  <h2>Parking alarm: <span>a rule we write</span></h2>
+  <div class="two" style="grid-template-columns:.9fr 1.2fr">
+    <div class="card"><h3>Add the buzzer</h3><ul><li>Active buzzer <b>+</b> → GPIO 14</li><li>Buzzer <b>−</b> → GND</li></ul>
+      <h3 style="margin-top:18px">Our 3 rules</h3>
+      <p><span class="tagc r">&lt; 10 cm</span> beep non-stop</p>
+      <p style="margin-top:8px"><span class="tagc b">10–40 cm</span> beep, faster when closer</p>
+      <p style="margin-top:8px"><span class="tagc g">&gt; 40 cm</span> quiet</p>
+      <p class="note">Challenge: change the numbers. Add a second LED for "warning".</p></div>
+<pre style="font-size:21px">if (cm > 0 && cm < 10) {             <span class="c">// RULE 1</span>
+  digitalWrite(BUZZER_PIN, HIGH);
+} else if (cm > 0 && cm < 40) {      <span class="c">// RULE 2</span>
+  int pauseMs = map(cm, 10, 40, 60, 600);
+  digitalWrite(BUZZER_PIN, HIGH); delay(60);
+  digitalWrite(BUZZER_PIN, LOW);  delay(pauseMs);
+} else {                             <span class="c">// RULE 3</span>
+  digitalWrite(BUZZER_PIN, LOW);
+}
+
+<span class="c">// map(x, 10, 40, 60, 600) turns 10..40 cm</span>
+<span class="c">// into a 60..600 ms pause: closer = faster</span></pre>
+  </div>
+  <div class="foot"><span>Day 1 · code/04_distance_alarm</span><span class="pn"></span></div>
+</section>
+
+<!-- 22 RULES VS LEARNING -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Part 5 · Why AI</span></div>
+  <div class="kicker">The bridge to Day 2</div>
+  <h2>When <span>rules are not enough</span></h2>
+  <div class="two">
+    <div class="card ok"><h3>A rule works when…</h3><p>…the problem is <b>one number</b> and the answer is clear.</p><p style="margin-top:12px"><code>distance &lt; 10 cm → alarm</code></p></div>
+    <div class="card warn"><h3>A rule fails when…</h3><p>…the data is <b>complex</b>. Try writing an <code>if</code> for:</p><ul><li>"Is this hand movement a wave or a circle?"</li><li>"Did someone say <b>yes</b>?"</li><li>"Is there a person in this photo?"</li></ul></div>
+  </div>
+  <div class="banner">Thousands of numbers per second, different for every person. Nobody can write those rules by hand. So we let the machine <b>learn them from examples</b>. That is Day 2.</div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 23 TROUBLESHOOTING -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Help</span></div>
+  <div class="kicker">Before you ask the trainer</div>
+  <h2>Top 8 <span>problems</span> and fixes</h2>
+  <table class="t" style="margin-top:24px">
+    <tr><th style="width:560px">Problem</th><th>Fix</th></tr>
+    <tr><td><b>No COM port appears</b></td><td>Cable is charge-only: use another. Try the other USB-C port on the board.</td></tr>
+    <tr><td><b>"Failed to connect" when uploading</b></td><td>Hold <b>BOOT</b>, press <b>RST</b>, release BOOT, upload again.</td></tr>
+    <tr><td><b>Serial Monitor is empty</b></td><td>Speed 115200. Toggle <b>USB CDC On Boot</b>. Press RST after opening the monitor.</td></tr>
+    <tr><td><b>Strange symbols in the monitor</b></td><td>Speed in the monitor ≠ <code>Serial.begin</code>. Set both to 115200.</td></tr>
+    <tr><td><b>LED does not light</b></td><td>LED backwards (long leg to pin side). Wrong pin number. Missing GND.</td></tr>
+    <tr><td><b>Button always "pressed"/never</b></td><td>Button not across the middle gap. Use the two <b>diagonal</b> legs.</td></tr>
+    <tr><td><b>Distance always -1 / 0</b></td><td>VCC must be <b>5V</b>, not 3V3. TRIG/ECHO swapped. Check the divider.</td></tr>
+    <tr><td><b>Compile error</b></td><td>Read the <b>first</b> red line. Usually a missing <b>;</b> or a typo in a name (case matters).</td></tr>
+  </table>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 24 QUIZ -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><span class="tag">Recap</span></div>
+  <div class="kicker">5-minute quiz</div>
+  <h2>What did we <span>learn</span>?</h2>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:30px">
+    <div class="card"><div class="num">1</div><p>What is the difference between Cloud AI and Edge AI?</p></div>
+    <div class="card"><div class="num">2</div><p>Name the three steps every smart device does.</p></div>
+    <div class="card"><div class="num">3</div><p>What runs once, and what runs forever, in an Arduino sketch?</p></div>
+    <div class="card"><div class="num">4</div><p>With <code>INPUT_PULLUP</code>, what does the pin read when the button is pressed?</p></div>
+    <div class="card"><div class="num">5</div><p>Why do we need a voltage divider on the ECHO pin?</p></div>
+    <div class="card ok"><div class="num">★</div><p><b>Bonus:</b> give one problem that an <code>if</code> rule cannot solve.</p></div>
+  </div>
+  <div class="foot"><span>Day 1 · Edge AI + your first microcontroller</span><span class="pn"></span></div>
+</section>
+
+<!-- 25 NEXT -->
+<section class="slide">
+  <div class="top"><img src="../../assets/ALQAI-Full-Light-Surface.png" alt=""><img src="../../assets/ras-ieee-lockup.png" style="height:56px" alt="IEEE RAS and IEEE"></div>
+  <div class="kicker" style="margin-top:70px">Next session · Day 2</div>
+  <h1 style="margin-top:20px">How <span>machines learn</span></h1>
+  <div class="bar"></div>
+  <p class="lead" style="max-width:1200px">Data, training and testing, without heavy maths. You will train your first model in the browser, then break it on purpose to see why good data matters.</p>
+  <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:40px;max-width:1400px">
+    <div class="card"><h3>Bring</h3><p>Your laptop + charger. Phone for photos.</p></div>
+    <div class="card"><h3>Keep</h3><p>Your wiring from today. Kits stay with the team.</p></div>
+    <div class="card"><h3>Try at home</h3><p>Change the alarm distances. Add a second LED.</p></div>
+  </div>
+  <div class="foot"><span>ALQ-AI · 0786959679</span><span class="pn"></span></div>
+</section>
+
+<script>
+const s=document.querySelectorAll('.slide');s.forEach((x,i)=>{const p=x.querySelector('.pn');if(p)p.textContent=String(i+1).padStart(2,'0')+' / '+s.length});
+document.querySelectorAll('pre').forEach(p=>{p.innerHTML=p.innerHTML.replace(/(^|\n)(\s*\/\/[^\n]*)/g,'$1<span class="c">$2</span>')});
+</script>
+</body></html>
