@@ -1,12 +1,14 @@
 // Day 1 - Lab 1: Blink
 // Goal: prove the board, cable and Arduino IDE work.
-// Wiring: GPIO 21 -> 220 ohm resistor -> LED long leg (+). LED short leg (-) -> GND.
+// Wiring (POWER OFF while wiring):
+//   GPIO 2 -> 220 ohm resistor -> LED long leg (+, anode). LED short leg (-, cathode) -> GND.
+// GPIO 2 also drives the small on-board LED, so it blinks too (useful upload check).
 
-const int LED_PIN = 21;          // the pin that drives the LED
+const int LED_PIN = 2;           // named constant: the pin that drives the LED
 
 void setup() {
-  Serial.begin(115200);          // open the text channel to the laptop (115200 bits per second)
-  pinMode(LED_PIN, OUTPUT);      // this pin will SEND voltage out
+  Serial.begin(115200);          // open the serial channel to the laptop
+  pinMode(LED_PIN, OUTPUT);      // this pin will drive voltage out
   Serial.println("Hello from the ESP32-S3!");
 }
 

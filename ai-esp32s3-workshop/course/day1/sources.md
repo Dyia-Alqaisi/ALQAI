@@ -34,14 +34,17 @@ Our Day 1 = Harvard's *why* + Stanford's *Lab 0* + Coursera's *limits* + MIT's *
 | Edge computing | Computing done close to where data is created (devices, sensors) instead of a far data centre. | [3] |
 | Edge AI | Running AI models directly on local edge devices, such as sensors or IoT devices, for real-time processing. | [2] |
 | TinyML / embedded ML | Deploying ML models to microcontrollers: very small, low-power, low-cost devices. | [6], [7] |
+| Cloud AI | A model runs on remote servers; the device sends input over the internet. | [31] |
+| Hybrid AI | AI work distributed between cloud and edge devices; e.g. on-device first, cloud for larger models. | [32], [33] |
+| Gateway | A nearby computer that connects local devices to the network; edge AI can also run there. | [31] |
 | Latency | The delay in a system: the time between a request and its answer. | [5] |
-| Sense → Think → Act | Our name for robotics' classic **sense–plan–act** cycle: sense the world, decide, then act. | [29] |
-| Responsible AI | Building AI that is fair, private and safe; covered in lesson 1 by Harvard and Coursera. | [6], [8] |
+| Sense → Think → Act | Adapted from robotics' **sense–plan–act** cycle. In Day 1 the "think" step is a simple threshold rule, not a planner. | [29] |
+| Responsible AI | Designing AI that handles mistakes, uneven data and people's privacy safely. | [6], [8] |
 
 ### Part 2 — The board
 | Term | Meaning | Source |
 |---|---|---|
-| Microcontroller (MCU) | A small computer on one integrated circuit: processor core(s), memory and programmable input/output. | [27] |
+| Microcontroller (MCU) | A small computer on a single chip: processor, memory and input/output; usually runs dedicated firmware. | [27] |
 | ESP32-S3 | Espressif's chip: Xtensa LX7 dual-core, up to 240 MHz, 512 KB SRAM, 384 KB ROM, 45 programmable GPIOs, Wi-Fi 802.11 b/g/n, Bluetooth 5 (LE). | [11] |
 | ESP32-S3-WROOM-1 | The shielded module that carries the chip, flash and PSRAM. N16R8 = 16 MB flash + 8 MB PSRAM. | [12] |
 | CPU core | One processor inside the chip; the S3 has two. | [11] |
@@ -50,12 +53,13 @@ Our Day 1 = Harvard's *why* + Stanford's *Lab 0* + Coursera's *limits* + MIT's *
 | PSRAM | Extra external RAM (8 MB here) for big buffers such as camera images and AI models; octal (8-line) on our board. | [14] |
 | Flash | Permanent storage for the program; keeps data without power. | [12] |
 | Vector instructions | 128-bit instructions that do several math operations at once; they accelerate neural networks and signal processing. | [11] |
-| ESP-NN | Espressif's optimised neural-network library. On ESP32-S3 a person-detection model drops from 2,300 ms to 54 ms. | [15] |
+| ESP-NN | Espressif's optimised neural-network library. Benchmark: person-detection model invoke() on ESP32-S3 at 240 MHz, 2,300 ms → 54 ms (model only, no camera capture). | [15] |
 | GPIO | General-purpose input/output pin controlled by your code. | [13], [17] |
 | Strapping pins | GPIO0, 3, 45, 46: read at power-up to choose boot mode. Avoid them for buttons. | [11] |
 | Pins used inside the module | GPIO26–32 (flash/PSRAM), GPIO33–37 (octal PSRAM), GPIO19/20 (USB). Do not use. | [13] |
-| GPIO input voltage | Rated up to VDD + 0.3 V (≈3.6 V at 3.3 V). 5 V is outside the rating. | [11] |
-| GPIO drive current | Default drive strength 20 mA for most pins. | [11] |
+| GPIO input voltage | Rated up to VDD + 0.3 V (≈3.6 V at 3.3 V). Classroom rule: never connect 5 V to a GPIO. | [11] |
+| Freenove board pins | GPIO2 = on-board LED, GPIO48 = on-board WS2812 RGB LED, 43/44 = UART0, 38–40 = SD, camera on 4–13, 15–18. Day 1 uses 1, 2, 14, 21, 47. | [30], [34] |
+| GPIO drive strength | Default setting 20 mA for most pins. It is a drive setting, not a current limiter. | [11] |
 | Voltage (V) | Electrical "push" between two points. | [20] |
 | Current (A) | The flow of charge: 1 A = 1 coulomb per second. | [20] |
 | Resistance (Ω) / Ohm's law | Opposition to current; V = I × R. | [20] |
@@ -117,8 +121,12 @@ Our Day 1 = Harvard's *why* + Stanford's *Lab 0* + Coursera's *limits* + MIT's *
 24. Makeability Lab, University of Washington — *Physical Computing: Playing Tones (ESP32)*. https://makeabilitylab.github.io/physcomp/esp32/tone.html
 25. Elecfreaks — *HC-SR04 Ultrasonic Ranging Module datasheet*. https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
 26. HyperPhysics, Georgia State University — *Speed of Sound in Air*. http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe.html
-27. *Microcontroller* (overview). https://en.wikipedia.org/wiki/Microcontroller
+27. IBM — *What is a microcontroller?* https://www.ibm.com/think/topics/microcontroller
 28. USB Implementers Forum — *Class Definitions for Communication Devices 1.2*. https://www.usb.org/document-library/class-definitions-communication-devices-12
 29. R. R. Murphy — *Introduction to AI Robotics*, 2nd ed., MIT Press, 2019 (hierarchical sense–plan–act paradigm).
 30. Freenove — *ESP32-S3 WROOM Board* (pinout, USB/UART ports). https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board
-
+31. IBM — *Edge AI versus cloud AI: What's the difference?* https://www.ibm.com/think/topics/edge-vs-cloud-ai
+32. Apple Security Research — *Private Cloud Compute: A new frontier for AI privacy in the cloud* (2024). https://security.apple.com/blog/private-cloud-compute/
+33. Qualcomm — *How on-device AI is enabling generative AI to scale* (hybrid AI, 2023). https://www.qualcomm.com/news/onq/2023/05/how-on-device-ai-is-enabling-generative-ai-to-scale
+34. Freenove — *ESP32-S3 WROOM tutorial: Preface / Notes for GPIO* (CH343 upload, camera, SD, strapping pins). https://docs.freenove.com/projects/fnk0085/en/latest/fnk0085/codes/C/Preface.html
+35. Espressif — *Arduino core for ESP32* (setup/loop run as a FreeRTOS task). https://github.com/espressif/arduino-esp32

@@ -1,17 +1,22 @@
-// Day 1 - Lab 4 (challenge): Parking-sensor alarm  = Sense -> Think (a RULE) -> Act
-// The closer the object, the faster the buzzer beeps. Under 10 cm it beeps non-stop.
+// Day 1 - Lab 4: Parking-sensor alarm = Sense -> Think (a threshold RULE) -> Act
+//   0 < cm < 10   : alarm on (continuous)
+//   10 <= cm < 40 : beep, faster when closer
+//   cm >= 40      : quiet
+//   no echo       : SENSOR ERROR -> LED blinks fast, buzzer OFF
+//                   (no echo does NOT prove the path is clear!)
 //
-// Wiring = Lab 2 LED + Lab 3 sensor, plus:
-//   Active buzzer (+) -> GPIO 14, buzzer (-) -> GND
-//   (active buzzer = the one with a sealed top / sticker; it beeps when it simply gets HIGH)
+// Wiring = Lab 1 LED + Lab 3 sensor, plus the buzzer:
+//   Buzzer (+) -> GPIO 14, buzzer (-) -> GND
+//   Direct drive ONLY for an active buzzer/module rated for 3.3 V control and <= 20 mA.
+//   Otherwise use a transistor driver. The trainer confirms the kit buzzer before class.
 
-const int LED_PIN = 21;
+const int LED_PIN = 2;
 const int BUZZER_PIN = 14;
 const int TRIG_PIN = 47;
-const int ECHO_PIN = 48;
+const int ECHO_PIN = 21;
 
-const float NEAR_CM = 10.0;    // closer than this: continuous alarm
-const float WARN_CM = 40.0;    // closer than this: beeping starts
+const int NEAR_CM = 10;
+const int WARN_CM = 40;
 
 float readDistanceCm() {
   digitalWrite(TRIG_PIN, LOW);  delayMicroseconds(2);
@@ -20,6 +25,11 @@ float readDistanceCm() {
   unsigned long duration = pulseIn(ECHO_PIN, HIGH, 30000);
   if (duration == 0) return -1;
   return duration * 0.0343 / 2.0;
+}
+
+void setOutputs(bool on) {
+  digitalWrite(LED_PIN, on ? HIGH : LOW);
+  digitalWrite(BUZZER_PIN, on ? HIGH : LOW);
 }
 
 void setup() {
@@ -32,24 +42,27 @@ void setup() {
 
 void loop() {
   float cm = readDistanceCm();
+
+  if (cm < 0) {                                  // INVALID READING
+    Serial.println("SENSOR ERROR: no echo");
+    digitalWrite(BUZZER_PIN, LOW);
+    digitalWrite(LED_PIN, HIGH); delay(50);      // fast LED blink = fault
+    digitalWrite(LED_PIN, LOW);  delay(50);
+    return;
+  }
+
   Serial.print("distance_cm:");
   Serial.println(cm);
 
-  if (cm > 0 && cm < NEAR_CM) {                  // RULE 1: very close -> always on
-    digitalWrite(LED_PIN, HIGH);
-    digitalWrite(BUZZER_PIN, HIGH);
+  if (cm < NEAR_CM) {                            // RULE 1: 0 < cm < 10
+    setOutputs(true);
     delay(100);
-  } else if (cm > 0 && cm < WARN_CM) {           // RULE 2: close -> beep; pause grows with distance
-    int pauseMs = map((int)cm, (int)NEAR_CM, (int)WARN_CM, 60, 600);
-    digitalWrite(LED_PIN, HIGH);
-    digitalWrite(BUZZER_PIN, HIGH);
-    delay(60);
-    digitalWrite(LED_PIN, LOW);
-    digitalWrite(BUZZER_PIN, LOW);
-    delay(pauseMs);
-  } else {                                        // RULE 3: far or no echo -> quiet
-    digitalWrite(LED_PIN, LOW);
-    digitalWrite(BUZZER_PIN, LOW);
+  } else if (cm < WARN_CM) {                     // RULE 2: 10 <= cm < 40
+    int pauseMs = map((int)cm, NEAR_CM, WARN_CM, 60, 600);   // map() uses whole numbers
+    setOutputs(true);  delay(60);
+    setOutputs(false); delay(pauseMs);
+  } else {                                       // RULE 3: cm >= 40
+    setOutputs(false);
     delay(100);
   }
 }
