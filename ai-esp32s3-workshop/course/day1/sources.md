@@ -6,9 +6,9 @@ Checked: 2026-12-03.
 
 ## How the course was designed (benchmark)
 
-We studied the first lesson of five leading courses and combined their best parts.
+These courses and research informed the workshop. It is ALQ-AI's own course, not endorsed by these institutions.
 
-| Course | What its first lesson does | What we took |
+| Source | What it covers | What we took |
 |---|---|---|
 | Harvard CS249r / HarvardX TinyML [8] | "Welcome to TinyML": what TinyML is, applications, challenges, responsible AI | Start with *why*. Responsible AI from day one |
 | Stanford EE292D [9] | Intro to edge ML + Lab 0: set up the board, "first embedded project" | A hands-on hardware lab in the first session |
@@ -63,7 +63,7 @@ Our Day 1 = Harvard's *why* + Stanford's *Lab 0* + Coursera's *limits* + MIT's *
 | Voltage (V) | Electrical "push" between two points. | [20] |
 | Current (A) | The flow of charge: 1 A = 1 coulomb per second. | [20] |
 | Resistance (Ω) / Ohm's law | Opposition to current; V = I × R. | [20] |
-| LED, anode, cathode | Light-emitting diode; conducts one way. Long lead = anode (+). Backwards = no light, no damage. | [21] |
+| LED, anode, cathode | Light-emitting diode; conducts one way. Long lead = anode (+). Backwards = it does not light: unplug and turn it around. | [21] |
 | Current-limiting resistor | The resistor in series with an LED that keeps current safe (we use 220 Ω). | [20], [21] |
 | Breadboard | Solderless board: each short row of 5 holes is connected; long red/blue rails carry power. | [22] |
 

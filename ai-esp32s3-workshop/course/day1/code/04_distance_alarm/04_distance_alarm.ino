@@ -7,8 +7,9 @@
 //
 // Wiring = Lab 1 LED + Lab 3 sensor, plus the buzzer:
 //   Buzzer (+) -> GPIO 14, buzzer (-) -> GND
-//   Direct drive ONLY for an active buzzer/module rated for 3.3 V control and <= 20 mA.
-//   Otherwise use a transistor driver. The trainer confirms the kit buzzer before class.
+//   This sketch drives the buzzer with a steady HIGH, so it needs an ACTIVE buzzer.
+//   Wire it exactly as the trainer shows for your kit's part: the trainer checks the
+//   part's datasheet before class, and adds a transistor driver if the part needs one.
 
 const int LED_PIN = 2;
 const int BUZZER_PIN = 14;

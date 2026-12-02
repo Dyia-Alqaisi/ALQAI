@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 1 · Edge AI and your first microcontroller</title>
+<!-- ALQ-AI Deck Engine. Edit slides below: one <section class="slide"> each.
+     Keys: → next · ← back · O overview · P presenter notes · A show all · M motion · ? help -->
+<meta name="deck-footer" content="Day 1 · Edge AI + your first microcontroller">
+<meta name="deck-logo" content="../../assets/ALQAI-Full-Light-Surface.png">
+<link rel="stylesheet" href="../../../deck-engine/deck.css">
+<style>
+/* Day-1-only pieces: interactive buttons, distance zones */
+.toggle{font:700 26px Plex,Arial;padding:16px 28px;border-radius:16px;border:none;cursor:pointer;background:var(--navy);color:#fff;box-shadow:0 10px 24px rgba(11,31,75,.2);min-width:260px;position:relative;z-index:12}
+.toggle[aria-pressed=false],.toggle.down{background:var(--red)}
+.off-col{opacity:.35;text-decoration:line-through}
+.ok-col{background:#CFEFE0!important;color:var(--green)!important;font-weight:700}
+#ai-table td,#ai-table th{transition:opacity .4s,background .4s}
+tr.lit td{background:#E3F6EE;color:var(--green);font-weight:700}
+.zones{display:grid;grid-template-columns:8fr 30fr 20fr;gap:8px}
+.z{border-radius:14px;padding:16px;text-align:center;font:700 26px/1.3 Plex,Arial;background:rgba(11,31,75,.06);color:var(--mute);transition:all .3s}
+.z small{font-weight:400;font-size:21px}
+.z.on.z1{background:var(--red);color:#fff}.z.on.z2{background:var(--amber);color:#fff}.z.on.z3{background:var(--green);color:#fff}
+#dist{width:100%;margin-top:22px;accent-color:var(--cyan);height:34px;position:relative;z-index:12}
+.help-link{position:absolute;right:100px;top:132px;font:700 21px Plex,Arial;color:var(--cyan);text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:6px 14px;background:#fff;z-index:12}
+#back-btn{position:fixed;left:20px;bottom:20px;z-index:30;display:none;font:700 18px Plex,Arial;padding:12px 18px;border-radius:12px;border:none;background:var(--cyan);color:#fff;cursor:pointer}
+.fitsvg svg.dia{height:var(--h);width:100%}
+.cardsvg svg.dia{height:190px}
+@media print{.help-link,#back-btn,.toggle,#dist{display:none!important}}
+</style>
+</head>
+<body>
+<main class="deck">
+<!-- ===================== PART 1 · THE IDEA ===================== -->
+
+<section class="slide dark" id="cover" data-part="Day 1 of 6" data-title="Cover">
+  <div class="kicker" data-anim="fade">Edge AI on the ESP32-S3 · IEEE RAS UJ × ALQ-AI</div>
+  <h1 data-anim="up" data-delay=".1" style="margin-top:18px">Edge AI and your<br><em>first microcontroller</em></h1>
+  <div class="bar" data-anim="left" data-delay=".3"></div>
+  <p class="lead" data-anim="up" data-delay=".4" style="max-width:900px">How can a small device notice something around it, decide, and respond, with no internet?</p>
+  <div data-anim="zoom" data-delay=".6" style="position:absolute;right:100px;top:300px;width:760px">
+    <svg class="dia" viewBox="0 0 760 420" aria-label="Input goes into the board, the board decides, an output responds">
+      <g font-weight="700" text-anchor="middle">
+        <circle cx="110" cy="210" r="78" fill="rgba(168,216,247,.15)" stroke="#A8D8F7" stroke-width="3"/>
+        <path d="M80 210 q15 -40 30 0 t30 0" fill="none" stroke="#A8D8F7" stroke-width="5" stroke-linecap="round"/>
+        <text x="110" y="330" font-size="24" fill="#A8D8F7">SENSE</text>
+        <rect x="290" y="120" width="180" height="180" rx="22" fill="#fff"/><rect x="335" y="165" width="90" height="90" rx="10" fill="#2B94EF"/>
+        <text x="380" y="217" font-size="22" fill="#fff">chip</text>
+        <text x="380" y="340" font-size="24" fill="#A8D8F7">THINK</text>
+        <circle cx="650" cy="210" r="78" fill="rgba(168,216,247,.15)" stroke="#A8D8F7" stroke-width="3"/>
+        <circle cx="650" cy="210" r="26" fill="#FFC978"/>
+        <text x="650" y="330" font-size="24" fill="#A8D8F7">ACT</text>
+      </g>
+      <path d="M190 210 H290 M470 210 H570" stroke="#A8D8F7" stroke-width="4" stroke-dasharray="8 10"/>
+    </svg>
+  </div>
+  <div class="row" data-anim="up" data-delay=".8" style="position:absolute;left:100px;bottom:150px;gap:14px">
+    <span class="pill">3 HOURS</span><span class="pill">4 LABS</span><span class="pill">NO EXPERIENCE NEEDED</span>
+  </div>
+  <img src="../../assets/ras-ieee-lockup.png" alt="IEEE RAS" data-anim="fade" data-delay="1" style="position:absolute;right:100px;bottom:140px;height:70px;filter:brightness(0) invert(1);opacity:.9">
+  <aside class="notes"><b>Say:</b> "In 6 days you will build devices that sense motion, sound and images, with the AI running on this small board. Today we start from zero."<br><b>Ask the room:</b> "How could a small device recognise something happening around it?" Collect 2–3 answers. Do not explain yet: the next slide starts the answer.</aside>
+</section>
+
+<section class="slide" id="what-is-ai" data-part="Part 1 · The idea" data-src="[1] [6]" data-title="What is AI?">
+  <div class="kicker" data-anim="fade">To answer that, start with one word</div>
+  <h2 data-anim="up">What is <em>artificial intelligence</em>?</h2>
+  <p class="lead mt" data-anim="up" data-delay=".2"><b>AI</b> = a computer program or model that can do a complex task, for example recognising a spoken word, a gesture or a face.</p>
+  <div class="box mt2" data-anim="zoom" data-delay=".35">
+    <svg class="dia" viewBox="0 0 1700 330" aria-label="A spoken sound goes into an AI model, which predicts the word yes">
+      <g font-weight="700" text-anchor="middle">
+        <text x="230" y="300" font-size="28" fill="#5E6F92">input: a sound</text>
+        <text x="850" y="300" font-size="28" fill="#5E6F92">AI does the task</text>
+        <text x="1470" y="300" font-size="28" fill="#5E6F92">output: an answer</text>
+        <rect x="700" y="60" width="300" height="180" rx="26" fill="#0B1F4B"/>
+        <text x="850" y="165" font-size="44" fill="#fff">AI model</text>
+        <rect x="1330" y="90" width="280" height="120" rx="60" fill="#E3F6EE" stroke="#1E9E6A" stroke-width="4"/>
+        <text x="1470" y="166" font-size="46" fill="#1E9E6A">"yes"</text>
+      </g>
+      <g fill="none" stroke="#2B94EF" stroke-width="7" stroke-linecap="round">
+        <path d="M80 150 L110 150 L125 100 L145 200 L165 70 L185 230 L205 110 L225 190 L245 130 L265 170 L285 150 L380 150"></path>
+      </g>
+      <path d="M420 150 H690 M1010 150 H1320" stroke="#A8D8F7" stroke-width="5" stroke-dasharray="10 12"/>
+      <circle r="12" fill="#2B94EF"><animateMotion dur="2.5s" repeatCount="indefinite" path="M420 150 H690"/></circle>
+      <circle r="12" fill="#1E9E6A"><animateMotion dur="2.5s" begin="-1.25s" repeatCount="indefinite" path="M1010 150 H1320"/></circle>
+    </svg>
+  </div>
+  <p class="note step" data-anim="fade">Question for the next slide: <b>how do we give a computer the ability to do that?</b></p>
+  <aside class="notes"><b>Say:</b> "AI is a program or model that solves a complex task. Here: it hears a sound and answers which word it was." Definition from the Google ML Glossary [1].<br><b>Bridge:</b> "So how do we give a computer that ability? There are two ways." → next slide.</aside>
+</section>
+
+<section class="slide" id="rules-vs-learning" data-part="Part 1 · The idea" data-src="[1] [6]" data-title="Rules vs learning">
+  <div class="kicker" data-anim="fade">Two ways to make a computer decide</div>
+  <h2 data-anim="up">Rules we write, <em>patterns a model learns</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2">
+      <h3>1 · A rule we write</h3>
+      <p>A person writes the decision directly.</p>
+      <pre style="margin-top:16px;font-size:28px"><span class="k">if</span> (distance &lt; 10) alarm();</pre>
+      <p class="small">Works for the cases the person thought of. <b>Today's alarm is built this way.</b></p>
+    </div>
+    <div class="card step" data-anim="right">
+      <h3>2 · A model that learns</h3>
+      <svg class="dia" viewBox="0 0 700 170" aria-label="Labelled examples go into training, which produces a model">
+        <g font-weight="700" text-anchor="middle" font-size="22">
+          <rect x="10" y="30" width="190" height="110" rx="14" fill="#E6F2FC" stroke="#2B94EF" stroke-width="3"/>
+          <text x="105" y="75" fill="#0B1F4B">examples</text><text x="105" y="108" fill="#5E6F92" font-size="18">"yes" "no" "yes"</text>
+          <rect x="260" y="30" width="180" height="110" rx="14" fill="#16337A"/><text x="350" y="92" fill="#fff">training</text>
+          <rect x="500" y="30" width="190" height="110" rx="55" fill="#0B1F4B"/><text x="595" y="92" fill="#A8D8F7">model</text>
+        </g>
+        <path d="M200 85 H260 M440 85 H500" stroke="#2B94EF" stroke-width="5"/>
+        <circle r="8" fill="#2B94EF"><animateMotion dur="2s" repeatCount="indefinite" path="M200 85 H260"/></circle>
+        <circle r="8" fill="#A8D8F7"><animateMotion dur="2s" begin="-1s" repeatCount="indefinite" path="M440 85 H500"/></circle>
+      </svg>
+      <p>People choose <b>examples</b>; <b>training</b> adjusts a <b>model</b> so it can predict on new inputs. This is <b>machine learning (ML)</b>.</p>
+    </div>
+  </div>
+  <div class="banner step" data-anim="up">Machine learning is <b>one approach to AI</b>.</div>
+  <aside class="notes"><b>Say:</b> "Way 1: a person writes the rule. Way 2: we show examples and training builds a model." Press → to reveal way 2, then the banner.<br><b>Words:</b> example = one piece of data; label = its correct answer ("yes"); model = the numbers training produces [1].<br><b>If asked about deep learning:</b> one kind of machine learning that uses neural networks with many layers; we meet it later.<br><b>Bridge:</b> "What exactly happens between the examples and the answer?"</aside>
+</section>
+
+<section class="slide" id="training-inference" data-part="Part 1 · The idea" data-src="[1] [6]" data-title="Training and inference">
+  <div class="kicker" data-anim="fade">Two stages of machine learning</div>
+  <h2 data-anim="up">Training creates a model. <em>Inference uses it.</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="up" data-delay=".2">
+      <h3>Stage 1 · Training</h3>
+      <svg class="dia" viewBox="0 0 700 220" aria-label="Many labelled examples build a model">
+        <g font-weight="700" font-size="20" text-anchor="middle">
+          <g fill="#E6F2FC" stroke="#2B94EF" stroke-width="3">
+            <rect x="10" y="20" width="160" height="50" rx="10"/><rect x="10" y="85" width="160" height="50" rx="10"/><rect x="10" y="150" width="160" height="50" rx="10"/>
+          </g>
+          <text x="90" y="52" fill="#0B1F4B">🔊 → "yes"</text><text x="90" y="117" fill="#0B1F4B">🔊 → "no"</text><text x="90" y="182" fill="#0B1F4B">🔊 → "yes"</text>
+          <rect x="460" y="55" width="220" height="110" rx="55" fill="#0B1F4B" class="pulse loop"/><text x="570" y="117" fill="#A8D8F7">model</text>
+        </g>
+        <path d="M170 45 C300 45 330 110 460 110 M170 110 H460 M170 175 C300 175 330 110 460 110" fill="none" stroke="#A8D8F7" stroke-width="4"/>
+        <circle r="7" fill="#2B94EF"><animateMotion dur="2s" repeatCount="indefinite" path="M170 45 C300 45 330 110 460 110"/></circle>
+        <circle r="7" fill="#2B94EF"><animateMotion dur="2s" begin="-.6s" repeatCount="indefinite" path="M170 175 C300 175 330 110 460 110"/></circle>
+      </svg>
+      <p><b>Labelled examples</b> (input + correct answer) adjust the model. Needs a lot of computing: often done in the <b>cloud</b> (remote servers reached over the internet).</p>
+    </div>
+    <div class="card ok step" data-anim="up">
+      <h3>Stage 2 · Inference</h3>
+      <svg class="dia" viewBox="0 0 700 220" aria-label="A new input goes into the trained model and a prediction comes out">
+        <g font-weight="700" font-size="20" text-anchor="middle">
+          <rect x="10" y="85" width="160" height="50" rx="10" fill="#fff" stroke="#2B94EF" stroke-width="3"/><text x="90" y="117" fill="#0B1F4B">new 🔊</text>
+          <rect x="250" y="55" width="200" height="110" rx="55" fill="#0B1F4B"/><text x="350" y="117" fill="#A8D8F7">model</text>
+          <rect x="530" y="80" width="160" height="60" rx="30" fill="#E3F6EE" stroke="#1E9E6A" stroke-width="3"/><text x="610" y="118" fill="#1E9E6A">"yes"</text>
+        </g>
+        <path d="M170 110 H250 M450 110 H530" stroke="#1E9E6A" stroke-width="4"/>
+        <circle r="8" fill="#2B94EF"><animateMotion dur="1.8s" repeatCount="indefinite" path="M170 110 H250"/></circle>
+        <circle r="8" fill="#1E9E6A"><animateMotion dur="1.8s" begin="-.9s" repeatCount="indefinite" path="M450 110 H530"/></circle>
+      </svg>
+      <p>The trained model gets a <b>new input</b> and gives a <b>prediction</b>. This is what runs on our board.</p>
+    </div>
+  </div>
+  <aside class="notes"><b>Say:</b> "Training = learning from labelled examples. Inference = using the trained model on something new." [1]<br><b>Check:</b> "When your phone recognises your voice right now, is that training or inference?" → inference.<br><b>Bridge:</b> "Once we have a trained model, where can we run it?"</aside>
+</section>
+
+<section class="slide" id="where-ai-runs" data-part="Part 1 · The idea" data-src="[2] [7] [31] [32] [33]" data-title="Cloud, Edge, Hybrid AI">
+  <div class="kicker" data-anim="fade">Once we have a model, where does inference happen?</div>
+  <h2 data-anim="up">Cloud, Edge and <em>Hybrid AI</em></h2>
+  <div class="cols-3 mt cardsvg">
+    <div class="card" data-anim="up" data-delay=".2">
+      <svg class="dia" viewBox="0 0 480 270" aria-label="Device sends data over the internet to a cloud model, which sends the result back">
+  <path d="M170 78a40 40 0 0 1 72-30a46 46 0 0 1 84 18a30 30 0 0 1-6 60H178a32 32 0 0 1-8-48z" fill="#E6F2FC" stroke="#2B94EF" stroke-width="4"/>
+  <text x="250" y="100" text-anchor="middle" font-size="20" font-weight="700" fill="#0B1F4B">Cloud model</text>
+  <rect x="200" y="200" width="100" height="56" rx="10" fill="#0B1F4B"/><rect x="232" y="214" width="36" height="28" rx="4" fill="#2B94EF"/>
+  <text x="320" y="234" font-size="18" fill="#5E6F92" font-weight="700">device</text>
+  <path id="cu" d="M250 200 V128" stroke="#A8D8F7" stroke-width="4" stroke-dasharray="8 8"/>
+  <text x="262" y="170" font-size="16" fill="#5E6F92">internet</text>
+  <circle r="9" fill="#2B94EF"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.45;1" calcMode="linear" path="M250 200 V128"/></circle>
+  <circle r="9" fill="#1E9E6A"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="1;1;0;0" keyTimes="0;.5;.95;1" calcMode="linear" path="M250 200 V128"/><animate attributeName="opacity" dur="3s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.49;.5;.95;1"/></circle>
+</svg>
+      <h3>Cloud AI</h3>
+      <p>The model runs on a <b>remote server</b>. The device sends its input over the internet and waits for the answer.</p>
+      <p class="small"><b>Example:</b> a photo is uploaded to a server to be classified.</p>
+    </div>
+    <div class="card ok step" data-anim="up">
+      <svg class="dia" viewBox="0 0 480 270" aria-label="Sensor data goes to a model on the device and the result comes out locally">
+  <rect x="110" y="70" width="260" height="150" rx="18" fill="#0B1F4B"/>
+  <rect x="200" y="110" width="80" height="70" rx="8" fill="#2B94EF"/><text x="240" y="152" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">model</text>
+  <text x="240" y="245" text-anchor="middle" font-size="18" fill="#5E6F92" font-weight="700">everything on the device</text>
+  <text x="130" y="100" font-size="16" fill="#A8D8F7">sensor</text><text x="300" y="100" font-size="16" fill="#A8D8F7">result</text>
+  <path d="M145 145 H200 M280 145 H340" stroke="#A8D8F7" stroke-width="4" stroke-dasharray="6 6"/>
+  <circle r="8" fill="#A8D8F7"><animateMotion dur="1.6s" repeatCount="indefinite" path="M140 145 H200"/></circle>
+  <circle r="8" fill="#1E9E6A"><animateMotion dur="1.6s" begin="-.8s" repeatCount="indefinite" path="M280 145 H345"/></circle>
+  <circle cx="240" cy="145" r="44" fill="none" stroke="#A8D8F7" stroke-width="3" opacity=".5"><animate attributeName="r" values="40;52;40" dur="1.6s" repeatCount="indefinite"/></circle>
+</svg>
+      <h3>Edge AI</h3>
+      <p>The model runs <b>near the data</b>: on the device itself, or on a nearby computer (a <i>gateway</i>).</p>
+      <p class="small"><b>Our goal:</b> a trained model running on the ESP32-S3.</p>
+    </div>
+    <div class="card amber step" data-anim="up">
+      <svg class="dia" viewBox="0 0 480 270" aria-label="Most requests are handled on the device; bigger requests go to the cloud">
+  <path d="M290 62a30 30 0 0 1 54-22a34 34 0 0 1 62 14a22 22 0 0 1-4 44h-106a24 24 0 0 1-6-36z" fill="#E6F2FC" stroke="#2B94EF" stroke-width="4"/>
+  <text x="350" y="80" text-anchor="middle" font-size="17" font-weight="700" fill="#0B1F4B">cloud</text>
+  <rect x="60" y="140" width="200" height="100" rx="16" fill="#0B1F4B"/>
+  <rect x="120" y="165" width="80" height="50" rx="8" fill="#2B94EF"/><text x="160" y="196" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">on-device</text>
+  <path d="M200 165 C 250 120, 300 120, 340 100" fill="none" stroke="#A8D8F7" stroke-width="4" stroke-dasharray="8 8"/>
+  <text x="300" y="190" font-size="16" fill="#5E6F92">small task → local</text><text x="300" y="214" font-size="16" fill="#5E6F92">big task → cloud</text>
+  <circle r="7" fill="#1E9E6A"><animateMotion dur="1.2s" repeatCount="indefinite" path="M85 190 H120"/></circle>
+  <circle r="10" fill="#B87503"><animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.5;.85;1" calcMode="linear" path="M200 165 C 250 120, 300 120, 340 100"/><animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.49;.5;.85;1"/></circle>
+</svg>
+      <h3>Hybrid AI</h3>
+      <p>Work is <b>shared</b>: the device handles what it can, and sends to the cloud only the tasks it cannot do well.</p>
+      <p class="small"><b>Example:</b> Apple Intelligence runs on-device, and uses Private Cloud Compute for larger requests.</p>
+    </div>
+  </div>
+  <div class="banner step" data-anim="up"><b>TinyML</b> = machine learning on very small, low-power devices such as <b>microcontrollers</b> (tiny computers on one chip, explained soon). It is one form of Edge AI.</div>
+  <aside class="notes"><b>Say:</b> one card per → press. Cloud [31]: remote servers. Edge [2][31]: on the device or a nearby gateway. Hybrid [33]: Qualcomm: AI work is distributed between cloud and devices; the cloud is used for tasks the device cannot do well. Apple [32]: on-device first, Private Cloud Compute for larger models. <b>Not every request uses both.</b><br>TinyML [7]: a phone running AI locally is Edge AI but not TinyML.<br><b>Spoken example:</b> smart speakers detect the wake word on the device, then send the request to the cloud: hybrid.<br><b>Bridge:</b> "So why would we choose one over another?"</aside>
+</section>
+
+<section class="slide" id="why-edge" data-part="Part 1 · The idea" data-src="[3] [4] [5] [31] [32] [33]" data-title="Why choose the edge?">
+  <div class="kicker" data-anim="fade">Different tasks, different needs</div>
+  <h2 data-anim="up">Why choose <em>one place over another</em>?</h2>
+  <table class="t mt" id="ai-table" data-anim="up" data-delay=".2">
+    <tr><th style="width:24%">Question</th><th>Cloud AI</th><th>Edge AI</th><th>Hybrid AI</th></tr>
+    <tr><td><b>Needs internet while running?</b></td><td class="c-cloud">Yes</td><td>No, can work offline</td><td class="c-hyb">Only for the cloud part</td></tr>
+    <tr><td><b>Where does the data go?</b></td><td>To a server</td><td>Can stay on the device</td><td>Depends on the task</td></tr>
+    <tr><td><b>Computing power</b></td><td>Usually much more</td><td>Limited by the device's hardware</td><td>Some of each</td></tr>
+    <tr><td><b>Response delay</b></td><td>Adds network travel time</td><td>No network round trip</td><td>Depends on the route</td></tr>
+    <tr><td><b>Costs</b></td><td>Server and data use</td><td>Device hardware</td><td>Both, in some split</td></tr>
+  </table>
+  <div class="row mt" style="align-items:center" data-anim="up" data-delay=".4">
+    <button class="toggle" id="net-btn" aria-pressed="true">Internet: ON</button>
+    <p class="lead" id="net-msg" style="font-size:28px">Press to switch the internet off. What still works?</p>
+  </div>
+  <span class="step demo" data-demo="net-off"></span>
+  <div class="flow mt step" data-anim="up"><span class="k">OUR COURSE</span><span>Collect examples</span>→<span>Train in the cloud</span>→<span>Test</span>→<span>Copy model to the board</span>→<span class="on">Inference on the ESP32-S3</span></div>
+  <p class="note step" data-anim="fade">Training happens in the cloud, but after that every prediction runs on the chip, with no internet. So our <b>inference is Edge AI</b>, not hybrid.</p>
+  <aside class="notes"><b>Say:</b> read the table row by row. "No answer is always best; engineers choose per task." IBM [31]: edge AI reduces latency and can function offline; cloud AI is more scalable. Keep the words qualified ("usually", "can").<br><b>Interactive:</b> click the button (or ask a student). Internet OFF → cloud stops, edge keeps working, hybrid keeps its local part.<br><b>Bridge:</b> "Even when we choose the right place, is the answer always correct?"</aside>
+</section>
+
+<section class="slide" id="ai-can-fail" data-part="Part 1 · The idea" data-src="[1] [6] [8]" data-title="A prediction can be wrong">
+  <div class="kicker" data-anim="fade">Wherever it runs</div>
+  <h2 data-anim="up">A prediction <em>can be wrong</em></h2>
+  <div class="cols-3 mt">
+    <div class="card warn" data-anim="up" data-delay=".2"><h3>Mistakes</h3><p>A model can give a wrong answer, especially for inputs unlike its training examples.</p></div>
+    <div class="card warn step" data-anim="up"><h3>Data</h3><p>Missing or <b>unrepresentative</b> examples can make a model work better for some people than for others.</p></div>
+    <div class="card warn step" data-anim="up"><h3>People</h3><p>Collect only the data you need. Explain how it is used and ask <b>permission</b>.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Good engineers ask: <b>"What should my device do when it is wrong or unsure?"</b> We will answer this with our own sensor today.</div>
+  <aside class="notes"><b>Example:</b> a fall detector trained only on young adults may miss falls of older people.<br><b>Words:</b> unrepresentative data = examples that don't cover the people or situations the model will meet. Consent = permission from the person whose data you collect.<br><b>Bridge:</b> "Now you know what AI is and its limits. How will this course teach you to build it?"</aside>
+</section>
+
+<section class="slide" id="journey" data-part="Part 1 · The idea" data-title="Six-day journey">
+  <div class="kicker" data-anim="fade">Now: what we will learn</div>
+  <h2 data-anim="up">Your <em>six-day journey</em></h2>
+  <svg class="dia mt" viewBox="0 0 1720 470" aria-label="Six days from a written rule to sensor fusion">
+    <g data-anim="draw"><path d="M110 250 H1610" stroke="#A8D8F7" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+    <g font-weight="700" text-anchor="middle">
+      <g data-anim="pop" data-delay=".3"><circle cx="110" cy="250" r="46" fill="#2B94EF"/><text x="110" y="262" font-size="32" fill="#fff">1</text><text x="110" y="345" font-size="27" fill="#0B1F4B">A rule</text><text x="110" y="380" font-size="21" fill="#5E6F92" font-weight="400">board + distance</text><text x="110" y="412" font-size="21" fill="#5E6F92" font-weight="400">alarm</text><text x="110" y="170" font-size="22" fill="#2B94EF">TODAY</text></g>
+      <g data-anim="pop" data-delay=".5"><circle cx="410" cy="250" r="46" fill="#0B1F4B"/><text x="410" y="262" font-size="32" fill="#fff">2</text><text x="410" y="345" font-size="27" fill="#0B1F4B">Learning</text><text x="410" y="380" font-size="21" fill="#5E6F92" font-weight="400">data, training,</text><text x="410" y="412" font-size="21" fill="#5E6F92" font-weight="400">testing</text></g>
+      <g data-anim="pop" data-delay=".7"><circle cx="710" cy="250" r="46" fill="#0B1F4B"/><text x="710" y="262" font-size="32" fill="#fff">3</text><text x="710" y="345" font-size="27" fill="#0B1F4B">Motion AI</text><text x="710" y="380" font-size="21" fill="#5E6F92" font-weight="400">recognise</text><text x="710" y="412" font-size="21" fill="#5E6F92" font-weight="400">gestures</text></g>
+      <g data-anim="pop" data-delay=".9"><circle cx="1010" cy="250" r="46" fill="#0B1F4B"/><text x="1010" y="262" font-size="32" fill="#fff">4</text><text x="1010" y="345" font-size="27" fill="#0B1F4B">Sound AI</text><text x="1010" y="380" font-size="21" fill="#5E6F92" font-weight="400">recognise a</text><text x="1010" y="412" font-size="21" fill="#5E6F92" font-weight="400">spoken word</text></g>
+      <g data-anim="pop" data-delay="1.1"><circle cx="1310" cy="250" r="46" fill="#0B1F4B"/><text x="1310" y="262" font-size="32" fill="#fff">5</text><text x="1310" y="345" font-size="27" fill="#0B1F4B">Vision AI</text><text x="1310" y="380" font-size="21" fill="#5E6F92" font-weight="400">classify what</text><text x="1310" y="412" font-size="21" fill="#5E6F92" font-weight="400">the camera sees</text></g>
+      <g data-anim="pop" data-delay="1.3"><circle cx="1610" cy="250" r="46" fill="#1E9E6A"/><text x="1610" y="262" font-size="32" fill="#fff">6</text><text x="1610" y="345" font-size="27" fill="#0B1F4B">Your project</text><text x="1610" y="380" font-size="21" fill="#5E6F92" font-weight="400">add a second</text><text x="1610" y="412" font-size="21" fill="#5E6F92" font-weight="400">sensor, present</text></g>
+      <circle cx="110" cy="250" r="60" fill="none" stroke="#2B94EF" stroke-width="4" class="pulse loop"/>
+    </g>
+  </svg>
+  <div class="banner" data-anim="up" data-delay="1.5">Everything runs on <b>this one board</b>, as educational prototypes. Day 1 starts with a <b>written rule</b>, so later you can see what learning adds.</div>
+  <aside class="notes"><b>Say:</b> "Today: a rule. Day 2: how models learn. Days 3–5: motion, sound and vision models on the chip. Day 6: your own project."<br>The course design was informed by Harvard, Stanford, MIT and Coursera material (appendix slide). Not endorsed by them.<br><b>Bridge:</b> "What do we need to learn first, today?"</aside>
+</section>
+
+<section class="slide" id="today" data-part="Part 1 · The idea" data-src="[16] [25]" data-title="Today's plan">
+  <div class="kicker" data-anim="fade">Day 1 in 3 hours</div>
+  <h2 data-anim="up">Today: <em>four building blocks</em></h2>
+  <div class="cols-4 mt">
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">1</div><h3 style="margin-top:14px">Blink</h3><p>Upload a program and control an output.</p></div>
+    <div class="card" data-anim="up" data-delay=".35"><div class="num">2</div><h3 style="margin-top:14px">Button</h3><p>Read an input and decide.</p></div>
+    <div class="card" data-anim="up" data-delay=".5"><div class="num">3</div><h3 style="margin-top:14px">Distance</h3><p>Measure with a real sensor.</p></div>
+    <div class="card ok" data-anim="up" data-delay=".65"><div class="num">4</div><h3 style="margin-top:14px">Alarm</h3><p>Combine them with a rule, and explain why it is <b>not AI</b>.</p></div>
+  </div>
+  <div class="map mt2" data-anim="fade" data-delay=".9">
+    <span class="here">0:00 Ideas</span><span>0:28 Board + code</span><span>0:55 Labs 1–2</span><span>1:30 Break</span><span>1:40 Lab 3</span><span>2:15 Lab 4</span><span>2:40 Catch-up</span><span>2:50 Wrap-up</span>
+  </div>
+  <aside class="notes"><b>Say:</b> "Each block keeps what the previous one built. By block 4 you have a working parking alarm."<br>Catch-up (2:40) is real debugging time. Behind schedule → Lab 4 becomes a trainer demo.<br><b>Bridge:</b> "All four builds share one pattern."</aside>
+</section>
+
+<!-- ===================== PART 2 · THE BOARD ===================== -->
+
+<section class="slide" id="sense-think-act" data-part="Part 2 · The board" data-src="[29]" data-title="Sense, Think, Act">
+  <div class="kicker" data-anim="fade">The pattern of every build</div>
+  <h2 data-anim="up">Sense → <em>Think</em> → Act</h2>
+  <svg class="dia mt" viewBox="0 0 1720 360" aria-label="Sense, think, act">
+    <g font-weight="700" text-anchor="middle">
+      <g data-anim="up" data-delay=".2"><rect x="20" y="40" width="460" height="260" rx="30" fill="#16337A"/><text x="250" y="130" font-size="52" fill="#fff">SENSE</text><text x="250" y="190" font-size="27" fill="#A8D8F7" font-weight="400">a sensor measures</text><text x="250" y="230" font-size="27" fill="#A8D8F7" font-weight="400">the world</text></g>
+      <g data-anim="up" data-delay=".4"><rect x="630" y="40" width="460" height="260" rx="30" fill="#0B1F4B"/><text x="860" y="130" font-size="52" fill="#fff">THINK</text><text x="860" y="190" font-size="27" fill="#A8D8F7" font-weight="400">today: a rule</text><text x="860" y="230" font-size="27" fill="#A8D8F7" font-weight="400">later: a trained model</text></g>
+      <g data-anim="up" data-delay=".6"><rect x="1240" y="40" width="460" height="260" rx="30" fill="#1E4FA8"/><text x="1470" y="130" font-size="52" fill="#fff">ACT</text><text x="1470" y="190" font-size="27" fill="#A8D8F7" font-weight="400">an output responds:</text><text x="1470" y="230" font-size="27" fill="#A8D8F7" font-weight="400">LED, buzzer, message</text></g>
+    </g>
+    <path d="M480 170 H630 M1090 170 H1240" stroke="#2B94EF" stroke-width="8"/>
+    <circle r="14" fill="#2B94EF"><animateMotion dur="3s" repeatCount="indefinite" path="M250 170 H1470"/></circle>
+  </svg>
+  <div class="banner" data-anim="up" data-delay=".8">Adapted from robotics' classic <b>Sense–Plan–Act</b> cycle. Today's "think" step is a simple threshold rule, not a full planner.</div>
+  <aside class="notes"><b>Words:</b> sensor = measures the world; threshold = a fixed limit (10 cm); actuator/output = does something.<br><b>Bridge:</b> "Which part of the board does the thinking? A microcontroller."</aside>
+</section>
+
+<section class="slide" id="microcontroller" data-part="Part 2 · The board" data-src="[27]" data-title="What is a microcontroller?">
+  <div class="kicker" data-anim="fade">What does the thinking?</div>
+  <h2 data-anim="up">A <em>microcontroller</em>: a small computer on one chip</h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".2"><h3>Processor</h3><p>Runs our program, one instruction after another.</p></div>
+    <div class="card" data-anim="up" data-delay=".35"><h3>Memory</h3><p>Stores the program and the numbers it is working on.</p></div>
+    <div class="card" data-anim="up" data-delay=".5"><h3>Input / output pins</h3><p>Read sensors and drive outputs.</p></div>
+  </div>
+  <div class="cols-2 mt step" data-anim="up">
+    <div class="card"><h3>A laptop</h3><ul class="dots"><li>Runs many programs</li><li>Needs an operating system</li></ul></div>
+    <div class="card ok"><h3>A microcontroller (MCU)</h3><ul class="dots"><li>Usually runs one dedicated program, <b>firmware</b>, from power-on</li><li>Inside appliances, cars and toys</li></ul></div>
+  </div>
+  <aside class="notes"><b>Say:</b> "A small computer on a single chip [27]: processor, memory, input/output."<br><b>If asked "does the ESP32 have an OS?"</b> → in our Arduino setup, setup() and loop() run as a task of FreeRTOS, a tiny real-time OS inside the core [35]. You don't manage it.<br><b>Bridge:</b> "Where are these parts on the board in your kit?"</aside>
+</section>
+
+<section class="slide" id="board" data-part="Part 2 · The board" data-src="[11] [12] [30] [34]" data-title="Meet the board">
+  <div class="kicker" data-anim="fade">The board in your kit</div>
+  <h2 data-anim="up">Meet the <em>ESP32-S3</em> camera board</h2>
+  <div class="row mt" style="gap:40px">
+    <div class="box" style="flex:1.1" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 820 560"><rect x="250" y="20" width="260" height="520" rx="16" fill="#0B1F4B"/>
+<rect x="285" y="45" width="190" height="200" rx="8" fill="#9AA5B1"/><text x="380" y="150" text-anchor="middle" fill="#0B1F4B" font-size="20" font-weight="700">ESP32-S3 module</text>
+<rect x="320" y="275" width="120" height="70" rx="6" fill="#1F2937" stroke="#A8D8F7" stroke-width="2"/><text x="380" y="317" text-anchor="middle" fill="#fff" font-size="17">camera</text>
+<rect x="268" y="370" width="26" height="26" rx="4" fill="#E5E7EB"/><rect x="466" y="370" width="26" height="26" rx="4" fill="#E5E7EB"/>
+<circle cx="400" cy="400" r="9" fill="#FFD479"/><circle cx="430" cy="400" r="9" fill="#F472B6"/>
+<rect x="282" y="470" width="70" height="60" rx="8" fill="#C0C7D0"/><rect x="408" y="470" width="70" height="60" rx="8" fill="#C0C7D0"/>
+<g font-size="19" font-weight="700" fill="#0B1F4B">
+<line x1="285" y1="140" x2="160" y2="80" stroke="#2B94EF" stroke-width="2"/><text x="10" y="70">Module: chip,</text><text x="10" y="94">16 MB flash, 8 MB PSRAM</text>
+<line x1="320" y1="310" x2="160" y2="250" stroke="#2B94EF" stroke-width="2"/><text x="40" y="244">Camera connector</text>
+<line x1="268" y1="383" x2="160" y2="383" stroke="#2B94EF" stroke-width="2"/><text x="60" y="390">RST button</text>
+<line x1="282" y1="500" x2="160" y2="500" stroke="#2B94EF" stroke-width="2"/><text x="30" y="494">USB-C "UART"</text><text x="30" y="518">(CH343: class default)</text>
+<line x1="492" y1="383" x2="600" y2="330" stroke="#2B94EF" stroke-width="2"/><text x="606" y="336">BOOT button</text>
+<line x1="400" y1="400" x2="600" y2="410" stroke="#2B94EF" stroke-width="2"/><text x="606" y="404">LED (GPIO 2)</text><text x="606" y="428">RGB LED (GPIO 48)</text>
+<line x1="478" y1="500" x2="600" y2="500" stroke="#2B94EF" stroke-width="2"/><text x="606" y="494">USB-C "USB"</text><text x="606" y="518">(native, fallback)</text>
+<line x1="510" y1="160" x2="600" y2="160" stroke="#2B94EF" stroke-width="2"/><text x="606" y="155">SD card slot</text><text x="606" y="179">(underside)</text></g></svg></div>
+    <div style="flex:1">
+      <ul class="dots">
+        <li data-anim="right" data-delay=".3"><b>ESP32-S3 module</b> (metal shield): the chip + 16 MB flash + 8 MB extra memory</li>
+        <li class="step" data-anim="right"><b>Camera</b>: for vision AI on Day 5</li>
+        <li class="step" data-anim="right"><b>Two USB-C ports</b>: "UART" (we use this one) and "USB"</li>
+        <li class="step" data-anim="right"><b>BOOT and RST</b> buttons: RST restarts the board</li>
+        <li class="step" data-anim="right"><b>LEDs</b>: a small LED on GPIO 2, and an RGB LED</li>
+      </ul>
+      <p class="note step" data-anim="fade">Chip = the ESP32-S3 itself · Module = chip + memory in a metal shield · Development board = module + USB + buttons + pins.</p>
+    </div>
+  </div>
+  <aside class="notes"><b>Say:</b> hold up the board in the same orientation as the drawing. Press → to name one part at a time.<br><b>For curious students</b> [11][12][14][15]: 2 Xtensa LX7 cores up to 240 MHz · 512 KB SRAM (fast working memory) · 8 MB PSRAM (extra memory for camera frames) · 16 MB flash (stores the program) · Wi-Fi 4 + Bluetooth 5 LE · vector instructions speed up neural networks: Espressif's ESP-NN person-detection benchmark went from 2,300 ms to 54 ms per inference at 240 MHz (model only).<br><b>Bridge:</b> "How does this board connect to an LED or a sensor? Through its pins."</aside>
+</section>
+
+<section class="slide" id="pins" data-part="Part 2 · The board" data-src="[11] [13] [30] [34]" data-title="Pins">
+  <div class="kicker" data-anim="fade">How the board touches the world</div>
+  <h2 data-anim="up">Pins connect <em>code to the world</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="up" data-delay=".2"><h3>Pin types</h3><ul class="dots">
+      <li><b>GPIO</b> = general-purpose input/output: a pin your code controls</li>
+      <li><b>Input</b>: the pin reads a voltage · <b>Output</b>: the pin drives a voltage</li>
+      <li><b>3V3</b> = 3.3 V power out · <b>5V</b> = 5 V from USB</li>
+      <li><b>GND</b> = ground, 0 V: every circuit returns here</li></ul></div>
+    <div>
+      <div class="card ok" data-anim="up" data-delay=".35"><h3>First lab: GPIO 2 + GND</h3><p>Our code calls the pin by its number: <code>2</code>. Other pins come with their labs.</p></div>
+      <div class="card warn mt step" data-anim="up"><h3>Leave these alone</h3><p style="font-size:25px">Camera 4–13, 15–18 · SD card 38–40 · USB 19, 20 · memory 35–37 · RGB LED 48 · boot pins 0, 3, 45, 46.</p></div>
+    </div>
+  </div>
+  <div class="banner" data-anim="up" data-delay=".5">Our GPIO pins work at <b>3.3 V</b>. Never connect 5 V to a GPIO pin.</div>
+  <aside class="notes"><b>Exact detail (trainer only):</b> datasheet rates inputs up to VDD + 0.3 V ≈ 3.6 V [11]; 5 V is outside the rating.<br>Pins used today: 2 LED · 1 button · 14 buzzer · 47 TRIG · 21 ECHO (via divider). Free on the Freenove board [30][34].<br><b>Bridge:</b> "What actually flows through that wire from GPIO 2?"</aside>
+</section>
+
+<section class="slide" id="electricity" data-part="Part 2 · The board" data-src="[20] [21]" data-title="Voltage, current, resistance">
+  <div class="kicker" data-anim="fade">What flows through the connection?</div>
+  <h2 data-anim="up">Voltage, current, <em>resistance</em></h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".2"><h3>Voltage (V)</h3><p>The electrical "push". Our pins: <b>3.3 V</b>.</p></div>
+    <div class="card" data-anim="up" data-delay=".35"><h3>Current (A)</h3><p>How much charge flows. Too much can damage an LED or a pin.</p></div>
+    <div class="card" data-anim="up" data-delay=".5"><h3>Resistance (Ω)</h3><p>Limits current. <b>V = I × R</b></p></div>
+  </div>
+  <div class="box mt step fitsvg" data-anim="zoom" style="padding:10px 30px;--h:300px"><svg class="dia" viewBox="0 0 900 320" aria-label="Current flows from the GPIO pin through the resistor and LED to ground">
+  <path id="loop1" d="M120 80 H760 V240 H120 Z" fill="none" stroke="#0B1F4B" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="60" y="50" width="120" height="220" rx="14" fill="#0B1F4B"/><text x="120" y="150" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">GPIO 2</text><text x="120" y="180" text-anchor="middle" font-size="18" fill="#A8D8F7">3.3 V</text>
+  <rect x="300" y="62" width="130" height="36" rx="8" fill="#F3E3C3" stroke="#0B1F4B" stroke-width="3"/><text x="365" y="130" text-anchor="middle" font-size="20" font-weight="700" fill="#0B1F4B">220 Ω limits current</text>
+  <circle cx="600" cy="80" r="28" fill="#D64545" class="pulse loop"/><text x="600" y="135" text-anchor="middle" font-size="20" font-weight="700" fill="#0B1F4B">LED</text>
+  <text x="440" y="290" text-anchor="middle" font-size="20" font-weight="700" fill="#5E6F92">back to GND (0 V)</text>
+  <g fill="#2B94EF">
+    <circle r="7"><animateMotion dur="4s" repeatCount="indefinite" path="M180 80 H760 V240 H180"/></circle>
+    <circle r="7"><animateMotion dur="4s" begin="-1s" repeatCount="indefinite" path="M180 80 H760 V240 H180"/></circle>
+    <circle r="7"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite" path="M180 80 H760 V240 H180"/></circle>
+    <circle r="7"><animateMotion dur="4s" begin="-3s" repeatCount="indefinite" path="M180 80 H760 V240 H180"/></circle>
+  </g>
+</svg></div>
+  <p class="note step" data-anim="fade">A circuit must be a <b>closed loop</b>. The LED's long leg (+) goes toward the pin. The <b>220 Ω resistor</b> in the same path ("in series") keeps the current safe.</p>
+  <aside class="notes"><b>Say:</b> "Voltage pushes, current flows, resistance limits [20]." Press → to show the loop: current leaves GPIO 2, passes the resistor and the LED, returns to GND.<br><b>Worked example:</b> (3.3 V − ≈2 V LED) ÷ 220 Ω ≈ 6 mA.<br><b>Note:</b> the GPIO's drive strength is a setting, not a current limiter [11]. The resistor limits the current.<br><b>Bridge:</b> "Before we touch any wire: how do we avoid damage?"</aside>
+</section>
+
+<section class="slide" id="safety" data-part="Part 2 · The board" data-src="[11]" data-title="Safety">
+  <div class="kicker" data-anim="fade">Before touching a wire</div>
+  <h2 data-anim="up">Five <em>safety rules</em> for every lab</h2>
+  <div class="cols-4 mt" style="grid-template-columns:repeat(5,1fr)">
+    <div class="card warn" data-anim="up" data-delay=".2"><div class="num">1</div><h3 style="margin-top:12px">Unplug</h3><p>USB out before changing any wire.</p></div>
+    <div class="card warn" data-anim="up" data-delay=".3"><div class="num">2</div><h3 style="margin-top:12px">Check</h3><p>No wires touching that should not (short circuit).</p></div>
+    <div class="card warn" data-anim="up" data-delay=".4"><div class="num">3</div><h3 style="margin-top:12px">3.3 V only</h3><p>Never 5 V into a GPIO pin.</p></div>
+    <div class="card warn" data-anim="up" data-delay=".5"><div class="num">4</div><h3 style="margin-top:12px">Divider</h3><p>Sensor ECHO always goes through the divider.</p></div>
+    <div class="card warn" data-anim="up" data-delay=".6"><div class="num">5</div><h3 style="margin-top:12px">Ask</h3><p>Not sure? Trainer checks before power-on.</p></div>
+  </div>
+  <div class="flow mt2" data-anim="up" data-delay=".8"><span class="k">EVERY TIME</span><span>Unplug</span>→<span>Wire</span>→<span>Check</span>→<span class="on">Plug in</span></div>
+  <div class="banner" data-anim="up" data-delay=".9">Something hot or smells? <b>Unplug the USB cable immediately</b> and call the trainer.</div>
+  <aside class="notes">Read all five, then ask a student to repeat them. Enforce "unplug before rewiring" all day.<br><b>Short circuit</b> = an unintended low-resistance path, e.g. 5V touching GND.<br><b>Bridge:</b> "Where do we make connections without soldering? On a breadboard."</aside>
+</section>
+
+<section class="slide" id="breadboard" data-part="Part 2 · The board" data-src="[22]" data-title="Breadboard">
+  <div class="kicker" data-anim="fade">Build without soldering</div>
+  <h2 data-anim="up">How a <em>breadboard</em> connects</h2>
+  <div class="row mt" style="gap:40px">
+    <div class="box" style="flex:1.4" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" font-family="Plex,Arial"><rect x="20" y="20" width="960" height="500" rx="18" fill="#F6F9FD" stroke="#D3E4F5" stroke-width="3"/><line x1="80" y1="52" x2="940" y2="52" stroke="#D64545" stroke-width="4" opacity=".7"/><text x="46" y="60" font-size="24" fill="#D64545" font-weight="700" text-anchor="start">+</text><line x1="80" y1="80" x2="940" y2="80" stroke="#2B94EF" stroke-width="4" opacity=".7"/><text x="46" y="88" font-size="24" fill="#2B94EF" font-weight="700" text-anchor="start">−</text><line x1="80" y1="460" x2="940" y2="460" stroke="#D64545" stroke-width="4" opacity=".7"/><text x="46" y="468" font-size="24" fill="#D64545" font-weight="700" text-anchor="start">+</text><line x1="80" y1="488" x2="940" y2="488" stroke="#2B94EF" stroke-width="4" opacity=".7"/><text x="46" y="496" font-size="24" fill="#2B94EF" font-weight="700" text-anchor="start">−</text><circle cx="110" cy="130" r="6" fill="#5E6F92"/><circle cx="110" cy="300" r="6" fill="#5E6F92"/><circle cx="110" cy="160" r="6" fill="#5E6F92"/><circle cx="110" cy="330" r="6" fill="#5E6F92"/><circle cx="110" cy="190" r="6" fill="#5E6F92"/><circle cx="110" cy="360" r="6" fill="#5E6F92"/><circle cx="110" cy="220" r="6" fill="#5E6F92"/><circle cx="110" cy="390" r="6" fill="#5E6F92"/><circle cx="110" cy="250" r="6" fill="#5E6F92"/><circle cx="110" cy="420" r="6" fill="#5E6F92"/><circle cx="170" cy="130" r="6" fill="#5E6F92"/><circle cx="170" cy="300" r="6" fill="#5E6F92"/><circle cx="170" cy="160" r="6" fill="#5E6F92"/><circle cx="170" cy="330" r="6" fill="#5E6F92"/><circle cx="170" cy="190" r="6" fill="#5E6F92"/><circle cx="170" cy="360" r="6" fill="#5E6F92"/><circle cx="170" cy="220" r="6" fill="#5E6F92"/><circle cx="170" cy="390" r="6" fill="#5E6F92"/><circle cx="170" cy="250" r="6" fill="#5E6F92"/><circle cx="170" cy="420" r="6" fill="#5E6F92"/><circle cx="230" cy="130" r="6" fill="#5E6F92"/><circle cx="230" cy="300" r="6" fill="#5E6F92"/><circle cx="230" cy="160" r="6" fill="#5E6F92"/><circle cx="230" cy="330" r="6" fill="#5E6F92"/><circle cx="230" cy="190" r="6" fill="#5E6F92"/><circle cx="230" cy="360" r="6" fill="#5E6F92"/><circle cx="230" cy="220" r="6" fill="#5E6F92"/><circle cx="230" cy="390" r="6" fill="#5E6F92"/><circle cx="230" cy="250" r="6" fill="#5E6F92"/><circle cx="230" cy="420" r="6" fill="#5E6F92"/><circle cx="290" cy="130" r="6" fill="#5E6F92"/><circle cx="290" cy="300" r="6" fill="#5E6F92"/><circle cx="290" cy="160" r="6" fill="#5E6F92"/><circle cx="290" cy="330" r="6" fill="#5E6F92"/><circle cx="290" cy="190" r="6" fill="#5E6F92"/><circle cx="290" cy="360" r="6" fill="#5E6F92"/><circle cx="290" cy="220" r="6" fill="#5E6F92"/><circle cx="290" cy="390" r="6" fill="#5E6F92"/><circle cx="290" cy="250" r="6" fill="#5E6F92"/><circle cx="290" cy="420" r="6" fill="#5E6F92"/><circle cx="350" cy="130" r="6" fill="#5E6F92"/><circle cx="350" cy="300" r="6" fill="#5E6F92"/><circle cx="350" cy="160" r="6" fill="#5E6F92"/><circle cx="350" cy="330" r="6" fill="#5E6F92"/><circle cx="350" cy="190" r="6" fill="#5E6F92"/><circle cx="350" cy="360" r="6" fill="#5E6F92"/><circle cx="350" cy="220" r="6" fill="#5E6F92"/><circle cx="350" cy="390" r="6" fill="#5E6F92"/><circle cx="350" cy="250" r="6" fill="#5E6F92"/><circle cx="350" cy="420" r="6" fill="#5E6F92"/><circle cx="410" cy="130" r="6" fill="#5E6F92"/><circle cx="410" cy="300" r="6" fill="#5E6F92"/><circle cx="410" cy="160" r="6" fill="#5E6F92"/><circle cx="410" cy="330" r="6" fill="#5E6F92"/><circle cx="410" cy="190" r="6" fill="#5E6F92"/><circle cx="410" cy="360" r="6" fill="#5E6F92"/><circle cx="410" cy="220" r="6" fill="#5E6F92"/><circle cx="410" cy="390" r="6" fill="#5E6F92"/><circle cx="410" cy="250" r="6" fill="#5E6F92"/><circle cx="410" cy="420" r="6" fill="#5E6F92"/><circle cx="470" cy="130" r="6" fill="#5E6F92"/><circle cx="470" cy="300" r="6" fill="#5E6F92"/><circle cx="470" cy="160" r="6" fill="#5E6F92"/><circle cx="470" cy="330" r="6" fill="#5E6F92"/><circle cx="470" cy="190" r="6" fill="#5E6F92"/><circle cx="470" cy="360" r="6" fill="#5E6F92"/><circle cx="470" cy="220" r="6" fill="#5E6F92"/><circle cx="470" cy="390" r="6" fill="#5E6F92"/><circle cx="470" cy="250" r="6" fill="#5E6F92"/><circle cx="470" cy="420" r="6" fill="#5E6F92"/><circle cx="530" cy="130" r="6" fill="#5E6F92"/><circle cx="530" cy="300" r="6" fill="#5E6F92"/><circle cx="530" cy="160" r="6" fill="#5E6F92"/><circle cx="530" cy="330" r="6" fill="#5E6F92"/><circle cx="530" cy="190" r="6" fill="#5E6F92"/><circle cx="530" cy="360" r="6" fill="#5E6F92"/><circle cx="530" cy="220" r="6" fill="#5E6F92"/><circle cx="530" cy="390" r="6" fill="#5E6F92"/><circle cx="530" cy="250" r="6" fill="#5E6F92"/><circle cx="530" cy="420" r="6" fill="#5E6F92"/><circle cx="590" cy="130" r="6" fill="#5E6F92"/><circle cx="590" cy="300" r="6" fill="#5E6F92"/><circle cx="590" cy="160" r="6" fill="#5E6F92"/><circle cx="590" cy="330" r="6" fill="#5E6F92"/><circle cx="590" cy="190" r="6" fill="#5E6F92"/><circle cx="590" cy="360" r="6" fill="#5E6F92"/><circle cx="590" cy="220" r="6" fill="#5E6F92"/><circle cx="590" cy="390" r="6" fill="#5E6F92"/><circle cx="590" cy="250" r="6" fill="#5E6F92"/><circle cx="590" cy="420" r="6" fill="#5E6F92"/><rect x="22" y="262" width="956" height="26" fill="#E6F2FC"/><text x="640" y="282" font-size="20" fill="#5E6F92" font-weight="700" text-anchor="start">← centre gap: halves NOT connected</text><rect x="216" y="112" width="28" height="156" rx="12" fill="none" stroke="#1E9E6A" stroke-width="4"/><rect x="216" y="282" width="28" height="156" rx="12" fill="none" stroke="#D98E04" stroke-width="4"/><text x="640" y="200" font-size="22" fill="#1E9E6A" font-weight="700" text-anchor="start">← these 5 holes are connected</text><text x="640" y="370" font-size="22" fill="#D98E04" font-weight="700" text-anchor="start">← a different group of 5</text></svg></div>
+    <div class="card" style="flex:1" data-anim="right" data-delay=".4"><h3>Remember</h3><ul class="dots">
+      <li class="step">Each short column of <b>5 holes</b> is one connection</li>
+      <li class="step">The <b>centre gap</b> separates top and bottom halves</li>
+      <li class="step">The long <b>+ / − rails</b> run along the edge</li>
+      <li class="step">Rails have no power until you connect them</li></ul></div>
+  </div>
+  <aside class="notes">Hold a breadboard to the camera or show its back (metal strips).<br>Some breadboards split the rails in the middle: check unpowered.<br>Today: GND rail for all parts, 5V only for the sensor.<br><b>Bridge:</b> "The circuit is ready. How does code control it?"</aside>
+</section>
+
+<!-- ===================== PART 3 · CODE ===================== -->
+
+<section class="slide" id="sketch" data-part="Part 3 · Code" data-src="[16]" data-title="Anatomy of a sketch">
+  <div class="kicker" data-anim="fade">How code controls the pin</div>
+  <h2 data-anim="up">The program: <em>setup()</em> and <em>loop()</em></h2>
+  <div class="row mt" style="gap:36px">
+    <pre style="flex:1.25;font-size:27px" data-anim="left" data-delay=".2"><span class="c">// a note for people</span>
+<span class="k">const int</span> LED_PIN = 2;   <span class="c">// a name for pin 2</span>
+
+<span class="k">void</span> setup() {           <span class="c">// runs ONCE</span>
+  pinMode(LED_PIN, OUTPUT);
+}
+
+<span class="k">void</span> loop() {            <span class="c">// repeats forever</span>
+  digitalWrite(LED_PIN, HIGH);  <span class="c">// on → LED stays on</span>
+<span class="step">  delay(500);                   <span class="c">// wait 0.5 s</span>
+  digitalWrite(LED_PIN, LOW);   <span class="c">// off</span>
+  delay(500);                   <span class="c">// now it blinks</span>
+</span>}</pre>
+    <div class="card" style="flex:1" data-anim="right" data-delay=".4"><h3>Words to know</h3><ul class="dots">
+      <li><b>Sketch</b> = an Arduino program</li>
+      <li class="step"><code>setup()</code> runs once; <code>loop()</code> repeats</li>
+      <li class="step"><code>{ }</code> start and end of a block · most lines end with <code>;</code></li>
+      <li class="step"><code>HIGH</code> = 3.3 V on the pin, <code>LOW</code> = 0 V</li>
+      <li class="step"><code>delay(500)</code> pauses our program 500 ms</li></ul></div>
+  </div>
+  <aside class="notes"><b>Say:</b> first state: loop() only turns the LED on, so it <b>stays on</b>. Press → to add wait, off, wait: now it blinks. Trace it: setup once → loop again and again.<br><b>Words:</b> named constant, function, void = returns nothing [16].<br><b>Bridge:</b> "How does this program reach the board, and how can the board talk back?"</aside>
+</section>
+
+<section class="slide" id="upload" data-part="Part 3 · Code" data-src="[16] [19] [30] [34]" data-title="Upload and Serial Monitor">
+  <div class="kicker" data-anim="fade">Send the program, read its messages</div>
+  <h2 data-anim="up">Upload, then <em>the board talks back</em></h2>
+  <div class="flow mt" data-anim="up" data-delay=".2"><span>Open sketch</span>→<span>Verify ✓ (compile)</span>→<span>Upload →</span>→<span class="on">Board runs it</span>→<span>Serial Monitor shows messages</span></div>
+  <div class="cols-2 mt">
+    <table class="t" data-anim="up" data-delay=".35">
+      <tr><th>Tools menu</th><th>Set to</th></tr>
+      <tr><td>Board</td><td><b>ESP32S3 Dev Module</b></td></tr>
+      <tr><td>Port</td><td>COM port of the <b>UART</b> USB-C</td></tr>
+      <tr><td>PSRAM · Flash</td><td>OPI PSRAM · 16MB</td></tr>
+      <tr><td>USB CDC On Boot</td><td><b>Disabled</b></td></tr>
+    </table>
+    <div class="card step" data-anim="up"><h3>Serial Monitor</h3><p><code>Serial.begin(115200);</code> starts the link.<br><code>Serial.println("LED ON");</code> sends a line.<br>Tools → Serial Monitor → <b>115200 baud</b>.</p><p class="small">Garbage text? The speeds do not match.</p></div>
+  </div>
+  <p class="note step" data-anim="fade">Fallback if the UART port fails: use the "USB" port with USB CDC On Boot = <b>Enabled</b>. The port and the setting always go together.</p>
+  <aside class="notes">Installation was prework (Arduino IDE 2, esp32 core 2.0.17 [19], CH343 driver [34]).<br><b>Words:</b> IDE = the app to write and upload code; compile = translate code for the chip; COM port = Windows' name for the USB connection; baud = bits per second.<br>Only one program can use the port: close the monitor if upload says "port busy".<br><b>Bridge:</b> "Now let's make circuit and code work together."</aside>
+</section>
+
+<!-- ===================== PART 4 · LABS ===================== -->
+
+<section class="slide" id="lab1" data-part="Lab 1 · 15 min" data-src="[16] [21] [30]" data-title="Lab 1 Blink">
+  <div class="kicker" data-anim="fade">Lab 1 · Output (Act)</div>
+  <h2 data-anim="up">Make the LED <em>blink</em></h2>
+  <div class="row mt" style="gap:36px">
+    <div class="box" style="flex:1.2" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" font-family="Plex,Arial"><rect x="40" y="40" width="230" height="520" rx="18" fill="#0B1F4B"/><text x="155" y="84" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">ESP32-S3</text><text x="155" y="112" fill="#A8D8F7" font-size="17" text-anchor="middle">Freenove WROOM board</text><rect x="190" y="203" width="96" height="34" rx="8" fill="#16337A" stroke="#A8D8F7" stroke-width="2"/><text x="238" y="227" fill="#fff" font-size="19" font-weight="700" text-anchor="middle">GPIO 2</text><circle cx="296" cy="220" r="7" fill="#FFD479"/><rect x="190" y="403" width="96" height="34" rx="8" fill="#16337A" stroke="#A8D8F7" stroke-width="2"/><text x="238" y="427" fill="#fff" font-size="19" font-weight="700" text-anchor="middle">GND</text><circle cx="296" cy="420" r="7" fill="#FFD479"/><polyline points="296,220 400,220" fill="none" stroke="#D64545" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="420" y="206" width="70" height="28" rx="6" fill="#F3E3C3" stroke="#0B1F4B" stroke-width="2.5"/><rect x="434" y="206" width="6" height="28" fill="#D64545"/><rect x="448" y="206" width="6" height="28" fill="#D64545"/><rect x="462" y="206" width="6" height="28" fill="#6B3E1E"/><polyline points="400,220 420,220" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="490,220 510,220" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="455.0" y="196" font-size="19" fill="#0B1F4B" font-weight="700" text-anchor="middle">220 Ω</text><polyline points="510,220 560,220" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="560,220 585,220" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M585,200 L585,240 L620,220 Z" fill="#D64545" stroke="#0B1F4B" stroke-width="2.5"/><line x1="622" y1="200" x2="622" y2="240" stroke="#0B1F4B" stroke-width="4"/><polyline points="622,220 650,220" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M600,194 l12,-14 M612,194 l12,-14" stroke="#D98E04" stroke-width="3"/><text x="570" y="266" font-size="16" fill="#D64545" font-weight="700" text-anchor="start">+ long leg</text><text x="610" y="174" font-size="19" fill="#0B1F4B" font-weight="700" text-anchor="start">LED</text><polyline points="650,220 760,220 760,420 296,420" fill="none" stroke="#0B1F4B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="560" y="520" font-size="20" fill="#D64545" font-weight="700" text-anchor="start">Unplug USB while wiring</text></svg></div>
+    <div style="flex:1">
+      <div class="card" data-anim="right" data-delay=".3"><h3>Steps</h3><ul class="dots">
+        <li class="step">USB <b>unplugged</b>: wire the LED + 220 Ω</li>
+        <li class="step">Open <code>01_blink</code> → Upload</li>
+        <li class="step">Open Serial Monitor (115200)</li></ul></div>
+      <div class="card ok mt step" data-anim="up"><h3>Checkpoint ✓</h3><p>Both LEDs blink every 0.5 s. Monitor shows <b>LED ON / LED OFF</b>.</p><p class="small">Try: <code>delay(100)</code>.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Every team's LED and on-board LED blink before moving on. Not lighting: unplug → flip the LED → check GND.<br><b>Bridge:</b> "The board can control an output. How can it read something we do?"</aside>
+</section>
+
+<section class="slide" id="button-input" data-part="Part 4 · Inputs" data-src="[11] [16] [17]" data-title="Read a button">
+  <div class="kicker" data-anim="fade">From output to input (Sense)</div>
+  <h2 data-anim="up">Read a <em>button</em> reliably</h2>
+  <div class="row mt" style="gap:36px">
+    <div class="box fitsvg" style="flex:1;--h:500px" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 390 450" xmlns="http://www.w3.org/2000/svg" font-family="Plex,Arial"><rect x="40" y="40" width="300" height="300" rx="20" fill="#E5E7EB" stroke="#0B1F4B" stroke-width="3"/><circle cx="190" cy="190" r="70" fill="#111827"/>
+<circle cx="40" cy="80" r="8" fill="#FFD479"/><circle cx="340" cy="80" r="8" fill="#FFD479"/><circle cx="40" cy="300" r="8" fill="#FFD479"/><circle cx="340" cy="300" r="8" fill="#FFD479"/>
+<polyline points="40,80 340,80" fill="none" stroke="#1E9E6A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><polyline points="40,300 340,300" fill="none" stroke="#1E9E6A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="190" y="66" font-size="18" fill="#1E9E6A" font-weight="700" text-anchor="middle">always connected</text><text x="190" y="330" font-size="18" fill="#1E9E6A" font-weight="700" text-anchor="middle">always connected</text>
+<text x="14" y="80" font-size="22" fill="#0B1F4B" font-weight="700" text-anchor="start">A</text><text x="352" y="300" font-size="22" fill="#0B1F4B" font-weight="700" text-anchor="start">B</text><text x="190" y="400" font-size="20" fill="#0B1F4B" font-weight="700" text-anchor="middle">Use diagonal legs A and B:</text><text x="190" y="428" font-size="20" fill="#0B1F4B" font-weight="500" text-anchor="middle">connected only while pressed</text></svg></div>
+    <div style="flex:1.1">
+      <div class="card" data-anim="right" data-delay=".3"><ul class="dots">
+        <li>An unconnected input is <b>floating</b>: it reads random values</li>
+        <li><code>INPUT_PULLUP</code> turns on a built-in resistor that holds the pin <b>HIGH</b></li>
+        <li>Pressing connects the pin to GND → <b>LOW</b></li><li><code>if (…) { } else { }</code> = a decision: do one block or the other</li></ul></div>
+      <div class="row mt" style="align-items:center" data-anim="up" data-delay=".5">
+        <button class="toggle" id="btn-press">Press the button</button>
+        <table class="t" style="flex:1"><tr><th>Button</th><th>Pin reads</th><th>LED</th></tr>
+          <tr id="row-rel"><td>released</td><td>HIGH</td><td>off</td></tr><tr id="row-pre"><td>pressed</td><td>LOW</td><td>on</td></tr></table>
+      </div>
+      <span class="step demo" data-demo="press"></span>
+    </div>
+  </div>
+  <aside class="notes"><b>Interactive:</b> hold the on-screen button; the table row lights up. Active LOW = pressed reads LOW [17].<br>Built-in pull-up ≈ 45 kΩ on ESP32-S3 [11]. 4-leg button: two leg pairs are always connected; diagonal legs connect only while pressed.<br><b>Bridge:</b> "Now let that input decide whether our LED turns on."</aside>
+</section>
+
+<section class="slide" id="lab2" data-part="Lab 2 · 16 min" data-src="[11] [16] [17]" data-title="Lab 2 Button">
+  <div class="kicker" data-anim="fade">Lab 2 · Sense → Act</div>
+  <h2 data-anim="up">Let the button <em>control the LED</em></h2>
+  <div class="row mt" style="gap:36px">
+    <pre style="flex:1.2;font-size:26px" data-anim="left" data-delay=".2">pinMode(BUTTON_PIN, INPUT_PULLUP);  <span class="c">// GPIO 1</span>
+
+<span class="k">int</span> state = digitalRead(BUTTON_PIN);
+<span class="k">if</span> (state == LOW) {            <span class="c">// pressed</span>
+  digitalWrite(LED_PIN, HIGH);
+} <span class="k">else</span> {                         <span class="c">// released</span>
+  digitalWrite(LED_PIN, LOW);
+}
+<span class="c">// == means "is equal to"</span></pre>
+    <div style="flex:1">
+      <div class="card" data-anim="right" data-delay=".3"><h3>Wire it (unplugged)</h3><ul class="dots">
+        <li>Keep the Lab 1 LED</li><li>Button across the centre gap</li><li>Leg A → <b>GPIO 1</b>, diagonal leg B → <b>GND</b></li></ul></div>
+      <div class="card ok mt step" data-anim="up"><h3>Checkpoint ✓</h3><p>Hold → LED on. Release → LED off.</p><p class="small">Code: <code>02_button</code> (excerpt above).</p></div>
+    </div>
+  </div>
+  <aside class="notes"><b>Ask before revealing:</b> "If I press, which branch runs?" → the if branch.<br><b>Words:</b> digitalRead returns HIGH/LOW; if/else = a decision; == compares, = sets.<br>Fast teams: press once = on, again = off (needs a variable and debouncing).</aside>
+</section>
+
+<section class="slide dark" id="break" data-part="Break" data-title="Break">
+  <div style="display:grid;place-items:center;height:760px;text-align:center">
+    <div><h1 data-anim="zoom" style="font-size:130px">Break · <em>10 min</em></h1>
+    <p class="lead" data-anim="up" data-delay=".3" style="margin:30px auto 0">Back at <b id="back-at">1:40</b>. After the break, teams swap: the driver becomes the checker.</p></div>
+  </div>
+  <aside class="notes">Static screen. Before the break: every team passed Lab 2? Help the slowest team now.</aside>
+</section>
+
+<section class="slide" id="sound-distance" data-part="Part 5 · Measure" data-src="[25] [26]" data-title="How sound measures distance">
+  <div class="kicker" data-anim="fade">A button gives two states. How do we get a measurement?</div>
+  <h2 data-anim="up">How sound <em>measures distance</em></h2>
+  <div class="box mt fitsvg" data-anim="zoom" data-delay=".2" style="padding:6px 30px;--h:300px"><svg class="dia" viewBox="0 0 1000 300" aria-label="The sensor sends a sound pulse to the object and times the echo">
+  <rect x="40" y="90" width="170" height="120" rx="12" fill="#1E4FA8"/><circle cx="90" cy="150" r="34" fill="#C9D3E0" stroke="#0B1F4B" stroke-width="4"/><circle cx="160" cy="150" r="34" fill="#C9D3E0" stroke="#0B1F4B" stroke-width="4"/>
+  <text x="125" y="240" text-anchor="middle" font-size="20" font-weight="700" fill="#0B1F4B">HC-SR04</text>
+  <rect x="820" y="60" width="40" height="180" rx="6" fill="#0B1F4B"/><text x="840" y="270" text-anchor="middle" font-size="20" font-weight="700" fill="#0B1F4B">object</text>
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M0 -40 A60 60 0 0 1 0 40" stroke="#2B94EF"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.5;1" calcMode="linear" path="M230 150 H800"/><animate attributeName="opacity" dur="3s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;.5;.51;1"/></path>
+    <path d="M0 -40 A60 60 0 0 0 0 40" stroke="#1E9E6A"><animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;0;1" keyTimes="0;.5;1" calcMode="linear" path="M800 150 H230"/><animate attributeName="opacity" dur="3s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;.5;.51;1"/></path>
+  </g>
+  <text x="500" y="100" text-anchor="middle" font-size="22" fill="#2B94EF" font-weight="700">ping → (40 kHz)</text>
+  <text x="500" y="220" text-anchor="middle" font-size="22" fill="#1E9E6A" font-weight="700">← echo</text>
+</svg></div>
+  <div class="cols-2 mt">
+    <div class="card step" data-anim="up"><h3>The formula</h3><p>Sound travels ≈ <b>0.0343 cm per µs</b> (air, 20 °C).<br><b>distance = time × 0.0343 ÷ 2</b></p><p class="small">÷ 2 because the sound goes there <b>and back</b>.</p></div>
+    <div class="card ok step" data-anim="up"><h3>Worked example</h3><p>Echo lasts <b>583 µs</b>:<br>583 × 0.0343 ÷ 2 ≈ <b>10 cm</b></p><p class="small">Datasheet: 2–400 cm, 15° cone. Animation slowed down.</p></div>
+  </div>
+  <aside class="notes"><b>Say:</b> "Like a bat: shout, wait for the echo, time it." HC-SR04 datasheet [25]: 10 µs trigger, eight 40 kHz pulses; ECHO stays HIGH for the round trip. Speed of sound ≈ 343 m/s at 20 °C [26]; it changes with temperature.<br><b>Bridge:</b> "This sensor runs on 5 V. Can its ECHO pin connect straight to our 3.3 V board?"</aside>
+</section>
+
+<section class="slide" id="divider" data-part="Part 5 · Measure" data-src="[11] [23] [25]" data-title="Voltage divider">
+  <div class="kicker" data-anim="fade">Make the sensor's signal safe</div>
+  <h2 data-anim="up">The <em>voltage divider</em></h2>
+  <div class="row mt" style="gap:40px">
+    <div style="flex:1">
+      <div class="card warn" data-anim="up" data-delay=".2"><h3>The problem</h3><p>The sensor's ECHO pulse is <b>5 V</b>. Direct 5 V can damage a GPIO.</p></div>
+      <div class="card ok mt step" data-anim="up"><h3>The fix: two resistors</h3><p>ECHO → <b>1 kΩ</b> → junction → <b>2 kΩ</b> → GND.<br>The junction goes to <b>GPIO 21</b>.</p></div>
+      <div class="banner step" data-anim="up">V<sub>out</sub> = 5 V × 2k ÷ (1k + 2k) ≈ <b>3.3 V</b></div>
+    </div>
+    <div class="box" style="flex:1" data-anim="zoom" data-delay=".3"><svg class="dia" viewBox="0 0 760 520" xmlns="http://www.w3.org/2000/svg" font-family="Plex,Arial"><text x="40" y="60" font-size="22" fill="#0B1F4B" font-weight="700" text-anchor="start">ECHO (5 V pulses)</text><polyline points="130,75 130,110" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="116" y="130" width="28" height="80" rx="6" fill="#F3E3C3" stroke="#0B1F4B" stroke-width="2.5"/><polyline points="130,110 130,130" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="130,210 130,230" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="156" y="177.0" font-size="19" fill="#0B1F4B" font-weight="700" text-anchor="start">1 kΩ</text><polyline points="130,230 130,280" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="130" cy="280" r="8" fill="#1E9E6A"/><polyline points="130,280 420,280" fill="none" stroke="#1E9E6A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="440" y="272" font-size="24" fill="#1E9E6A" font-weight="700" text-anchor="start">GPIO 21</text><text x="440" y="302" font-size="22" fill="#1E9E6A" font-weight="600" text-anchor="start">≈ 3.3 V</text><text x="150" y="268" font-size="18" fill="#5E6F92" font-weight="600" text-anchor="start">junction</text>
+<polyline points="130,280 130,320" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><rect x="116" y="340" width="28" height="80" rx="6" fill="#F3E3C3" stroke="#0B1F4B" stroke-width="2.5"/><polyline points="130,320 130,340" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="130,420 130,440" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="156" y="387.0" font-size="19" fill="#0B1F4B" font-weight="700" text-anchor="start">2 kΩ</text><polyline points="130,440 130,470" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><line x1="108" y1="470" x2="152" y2="470" stroke="#0B1F4B" stroke-width="4"/><line x1="116" y1="479" x2="144" y2="479" stroke="#0B1F4B" stroke-width="4"/><line x1="124" y1="488" x2="136" y2="488" stroke="#0B1F4B" stroke-width="4"/><text x="170" y="482" font-size="22" fill="#0B1F4B" font-weight="700" text-anchor="start">GND</text></svg></div>
+  </div>
+  <aside class="notes">The formula is valid only when both resistors are connected [23]. If the 2 kΩ is missing, the junction can rise toward 5 V → that is why the trainer checks every divider before power-on.<br>No 2 kΩ? Two 1 kΩ in series. 3.3 V sensor versions (HC-SR04P, RCWL-1601) need no divider: check the exact datasheet.<br><b>Bridge:</b> "Now wire it on the board."</aside>
+</section>
+
+<section class="slide" id="lab3-wire" data-part="Lab 3 · 25 min (whole lab)" data-src="[11] [23] [25] [30] [34]" data-title="Lab 3 wiring">
+  <div class="kicker" data-anim="fade">Lab 3 · Sense · part A</div>
+  <h2 data-anim="up">Wire the <em>distance sensor</em></h2>
+  <div class="row mt" style="gap:36px">
+    <div class="box" style="flex:1.3" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" font-family="Plex,Arial"><rect x="40" y="40" width="230" height="520" rx="18" fill="#0B1F4B"/><text x="155" y="84" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">ESP32-S3</text><text x="155" y="112" fill="#A8D8F7" font-size="17" text-anchor="middle">Freenove WROOM board</text><rect x="190" y="133" width="96" height="34" rx="8" fill="#16337A" stroke="#A8D8F7" stroke-width="2"/><text x="238" y="157" fill="#fff" font-size="19" font-weight="700" text-anchor="middle">5V</text><circle cx="296" cy="150" r="7" fill="#FFD479"/><rect x="190" y="213" width="96" height="34" rx="8" fill="#16337A" stroke="#A8D8F7" stroke-width="2"/><text x="238" y="237" fill="#fff" font-size="19" font-weight="700" text-anchor="middle">GPIO 47</text><circle cx="296" cy="230" r="7" fill="#FFD479"/><rect x="190" y="313" width="96" height="34" rx="8" fill="#16337A" stroke="#A8D8F7" stroke-width="2"/><text x="238" y="337" fill="#fff" font-size="19" font-weight="700" text-anchor="middle">GPIO 21</text><circle cx="296" cy="330" r="7" fill="#FFD479"/><rect x="190" y="453" width="96" height="34" rx="8" fill="#16337A" stroke="#A8D8F7" stroke-width="2"/><text x="238" y="477" fill="#fff" font-size="19" font-weight="700" text-anchor="middle">GND</text><circle cx="296" cy="470" r="7" fill="#FFD479"/><rect x="760" y="60" width="200" height="250" rx="14" fill="#0E5AA7"/><circle cx="815" cy="120" r="34" fill="#C9D3DE" stroke="#fff" stroke-width="3"/><circle cx="905" cy="120" r="34" fill="#C9D3DE" stroke="#fff" stroke-width="3"/><text x="860" y="188" font-size="20" fill="#fff" font-weight="700" text-anchor="middle">HC-SR04</text><text x="782" y="226" font-size="17" fill="#fff" font-weight="700" text-anchor="start">VCC</text><circle cx="760" cy="220" r="6" fill="#FFD479"/><text x="782" y="250" font-size="17" fill="#fff" font-weight="700" text-anchor="start">TRIG</text><circle cx="760" cy="244" r="6" fill="#FFD479"/><text x="782" y="274" font-size="17" fill="#fff" font-weight="700" text-anchor="start">ECHO</text><circle cx="760" cy="268" r="6" fill="#FFD479"/><text x="782" y="298" font-size="17" fill="#fff" font-weight="700" text-anchor="start">GND</text><circle cx="760" cy="292" r="6" fill="#FFD479"/><polyline points="296,150 700,150 700,220 760,220" fill="none" stroke="#D64545" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="296,230 680,230 680,244 760,244" fill="none" stroke="#2B94EF" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="760,268 660,268 660,300" fill="none" stroke="#1E9E6A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="646" y="320" width="28" height="60" rx="6" fill="#F3E3C3" stroke="#0B1F4B" stroke-width="2.5"/><polyline points="660,300 660,320" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="660,380 660,400" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="357.0" font-size="19" fill="#0B1F4B" font-weight="700" text-anchor="start">1 kΩ</text><circle cx="660" cy="400" r="8" fill="#1E9E6A"/><polyline points="660,400 500,400 500,330 296,330" fill="none" stroke="#1E9E6A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><rect x="646" y="420" width="28" height="50" rx="6" fill="#F3E3C3" stroke="#0B1F4B" stroke-width="2.5"/><polyline points="660,400 660,420" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="660,470 660,490" fill="none" stroke="#0B1F4B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="686" y="452.0" font-size="19" fill="#0B1F4B" font-weight="700" text-anchor="start">2 kΩ</text><polyline points="660,490 660,520 560,520 560,470" fill="none" stroke="#0B1F4B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="760,292 740,292 740,560 560,560 560,470 296,470" fill="none" stroke="#0B1F4B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><text x="430" y="590" font-size="18" fill="#1E9E6A" font-weight="600" text-anchor="start">divider junction</text></svg></div>
+    <table class="t" style="flex:1" data-anim="right" data-delay=".3">
+      <tr><th>Sensor</th><th>Board</th></tr>
+      <tr class="step"><td><b>VCC</b></td><td>5V</td></tr>
+      <tr class="step"><td><b>TRIG</b></td><td>GPIO 47</td></tr>
+      <tr class="step"><td><b>ECHO</b></td><td>1 kΩ → junction → GPIO 21</td></tr>
+      <tr class="step"><td><b>junction</b></td><td>2 kΩ → GND</td></tr>
+      <tr class="step"><td><b>GND</b></td><td>GND</td></tr>
+    </table>
+  </div>
+  <div class="banner" data-anim="up" data-delay=".5">Unplugged while wiring → <b>trainer checks the divider</b> → then plug in.</div>
+  <aside class="notes">Trainer checklist: VCC on 5V (not 3V3) · TRIG 47 · ECHO goes into the 1 kΩ · junction to GPIO 21 · 2 kΩ junction→GND · all GNDs common. Press A to show the whole table at once.</aside>
+</section>
+
+<section class="slide" id="lab3-code" data-part="Lab 3 · 25 min (whole lab)" data-src="[16] [18] [25] [26]" data-title="Lab 3 code">
+  <div class="kicker" data-anim="fade">Lab 3 · Sense · part B</div>
+  <h2 data-anim="up">Read the distance <em>and check it</em></h2>
+  <div class="row mt" style="gap:36px">
+    <pre style="flex:1.3;font-size:25px" data-anim="left" data-delay=".2">digitalWrite(TRIG_PIN, HIGH);    <span class="c">// 10 µs "measure now"</span>
+delayMicroseconds(10);
+digitalWrite(TRIG_PIN, LOW);
+
+<span class="k">unsigned long</span> t = pulseIn(ECHO_PIN, HIGH, 30000);
+<span class="k">if</span> (t == 0) {                     <span class="c">// timeout</span>
+  Serial.println("no echo");
+} <span class="k">else</span> {
+  Serial.print("distance_cm:");
+  Serial.println(t * 0.0343 / 2.0);
+}</pre>
+    <div style="flex:1">
+      <div class="card" data-anim="right" data-delay=".3"><p><code>pulseIn</code> measures how long ECHO stays HIGH, in µs. If nothing returns within 30 ms it gives <b>0</b>: we print "no echo", never "0 cm".</p></div>
+      <div class="card ok mt step" data-anim="up"><h3>Checkpoint ✓</h3><p>Ruler test: a flat book at <b>10 cm</b> and <b>30 cm</b> reads within about ±1 cm.</p><p class="small">Optional: Tools → Serial Plotter draws the line.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Code: 03_distance (excerpt; the full sketch puts this in a function readDistanceCm()). Words: float, unsigned long, delayMicroseconds [16].<br><b>Bridge:</b> "We can measure. What should the device do with that number?"</aside>
+</section>
+
+<section class="slide" id="decision" data-part="Part 6 · Decide" data-src="[16] [25]" data-title="Decision table">
+  <div class="kicker" data-anim="fade">From a number to a behaviour (Think)</div>
+  <h2 data-anim="up">Write the alarm's <em>decision rule</em></h2>
+  <div class="box mt" data-anim="zoom" data-delay=".2" style="padding:26px 40px">
+    <div class="zones"><div class="z z1">alarm on<br><small>under 10 cm</small></div><div class="z z2">beep, faster when closer<br><small>10 to under 40 cm</small></div><div class="z z3">quiet<br><small>40 cm and more</small></div></div>
+    <input type="range" id="dist" min="2" max="60" value="25" aria-label="distance in cm">
+    <p class="lead" id="dist-out" style="font-size:30px;margin-top:10px"></p>
+  </div>
+  <span class="step demo" data-demo="5"></span><span class="step demo" data-demo="10"></span><span class="step demo" data-demo="40"></span>
+  <div class="card warn mt step" data-anim="up"><h3>And when no echo comes back?</h3><p>That is a <b>missing reading</b>, not a distance. It does <b>not</b> prove the path is clear (soft, angled, too-close objects). Our alarm shows a <b>SENSOR ERROR</b> instead.</p></div>
+  <aside class="notes"><b>Interactive:</b> drag the slider; the active rule lights up. Ask: "What happens at exactly 10? at 40?" → 10 is in the beep band, 40 is quiet.<br>This answers slide 7: "what should a device do when it is unsure?" → report it.<br><b>Bridge:</b> "Which output hardware makes the sound?"</aside>
+</section>
+
+<section class="slide" id="buzzer" data-part="Part 6 · Decide" data-src="[24] [11]" data-title="Buzzer">
+  <div class="kicker" data-anim="fade">The output that makes sound (Act)</div>
+  <h2 data-anim="up">Choose the <em>correct buzzer circuit</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="up" data-delay=".2"><h3>Active buzzer</h3><p>Has its own oscillator: beeps with a steady <code>HIGH</code>.</p></div>
+    <div class="card" data-anim="up" data-delay=".35"><h3>Passive buzzer</h3><p>Needs a changing signal, for example <code>tone(14, 2000)</code>.</p></div>
+  </div>
+  <div class="card amber mt step" data-anim="up"><h3>Our kit's buzzer</h3><p>Signal → <b>GPIO 14</b>, other side → <b>GND</b>, exactly as the trainer shows for this part. Our sketch uses a steady <code>HIGH</code>, so it needs an <b>active</b> buzzer.</p><p class="small">Before class the trainer checks the part's datasheet: if it needs more current than a pin should give, it gets a transistor driver.</p></div>
+  <aside class="notes">Identify the kit buzzer in rehearsal (test it; don't judge by the sticker). Direct GPIO drive only if the part's datasheet allows a 3.3 V control signal and its current; otherwise a transistor driver designed for that part [24][11]. Replace this slide's wording with the verified circuit after rehearsal.</aside>
+</section>
+
+<section class="slide" id="lab4" data-part="Lab 4 · 18 min" data-src="[16] [24] [25]" data-title="Lab 4 Parking alarm">
+  <div class="kicker" data-anim="fade">Lab 4 · Sense → Think → Act</div>
+  <h2 data-anim="up">Build and test the <em>parking alarm</em></h2>
+  <div class="row mt" style="gap:32px">
+    <pre style="flex:1.35;font-size:23px" data-anim="left" data-delay=".2"><span class="k">float</span> cm = readDistanceCm();   <span class="c">// no echo → -1</span>
+<span class="k">if</span> (cm &lt; 0) {                         <span class="c">// SENSOR ERROR</span>
+  Serial.println("SENSOR ERROR: no echo");
+  digitalWrite(BUZZER_PIN, LOW);       <span class="c">// buzzer off</span>
+  digitalWrite(LED_PIN, HIGH); delay(50);  <span class="c">// fast</span>
+  digitalWrite(LED_PIN, LOW);  delay(50);  <span class="c">// blink</span>
+} <span class="k">else if</span> (cm &lt; 10) {                 <span class="c">// rule 1</span>
+  setOutputs(true);  delay(100);
+} <span class="k">else if</span> (cm &lt; 40) {                 <span class="c">// rule 2</span>
+  <span class="k">int</span> pauseMs = map((int)cm, 10, 40, 60, 600);
+  setOutputs(true);  delay(60);
+  setOutputs(false); delay(pauseMs);   <span class="c">// closer = faster</span>
+} <span class="k">else</span> {                               <span class="c">// rule 3</span>
+  setOutputs(false); delay(100);
+}</pre>
+    <div style="flex:1">
+      <div class="card" data-anim="right" data-delay=".3"><p>Upload <code>04_distance_alarm</code>. <code>readDistanceCm()</code> turns a timeout into <b>−1</b>, so the first check catches it.</p></div>
+      <div class="card ok mt step" data-anim="up"><h3>Test every case ✓</h3><ul class="dots"><li>5 cm → continuous</li><li><b>10 cm</b> → beeps (edge)</li><li>20 cm → beeps faster than at 35</li><li><b>40 cm</b> → quiet (edge)</li><li>far ceiling → SENSOR ERROR</li></ul></div>
+    </div>
+  </div>
+  <aside class="notes">Code shown is the real loop() logic, slightly shortened. map() re-maps 10–40 cm to a 60–600 ms pause with whole numbers [16].<br>Explain each result with Sense → Think → Act. Fast teams: traffic-light LEDs (extra verified pins + resistors, ask first).</aside>
+</section>
+
+<!-- ===================== PART 7 · WRAP-UP ===================== -->
+
+<section class="slide" id="when-learning" data-part="Part 7 · What's next" data-src="[1] [6]" data-title="When would learning help?">
+  <div class="kicker" data-anim="fade">Our rule works. When would it not?</div>
+  <h2 data-anim="up">When would <em>learning</em> help?</h2>
+  <div class="cols-2 mt">
+    <div class="card ok" data-anim="up" data-delay=".2"><h3>A rule works when…</h3><p>…the pattern is simple and stable.</p><pre style="margin-top:14px;font-size:27px">distance &lt; 10 cm → alarm</pre></div>
+    <div class="card warn step" data-anim="up"><h3>Rules get hard when…</h3><p>…the pattern changes from person to person:</p><ul class="dots"><li>Is this hand movement a wave or a circle?</li><li>Did someone say "yes"?</li><li>Is there a person in this image?</li></ul></div>
+  </div>
+  <div class="banner step" data-anim="up">Then we use <b>examples → training → model</b> (slide 3). It still needs <b>representative examples and testing</b>. That is Day 2.</div>
+  <aside class="notes">Close the loop with slides 3–4: same pathway, now motivated by a real limit of rules.</aside>
+</section>
+
+<section class="slide" id="quiz" data-part="Part 7 · What's next" data-src="[1] [17] [23] [25] [31] [32] [33]" data-title="Quiz">
+  <div class="kicker" data-anim="fade">5-minute check: explain your build</div>
+  <h2 data-anim="up">What did we <em>learn</em>?</h2>
+  <div class="cols-3 mt" style="row-gap:22px">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><p style="margin-top:10px">A phone recognises your voice with no internet. Cloud, Edge or Hybrid?</p><p class="small step">→ Edge AI</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">2</div><p style="margin-top:10px">Training vs inference?</p><p class="small step">→ learning from examples vs using the model</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><div class="num">3</div><p style="margin-top:10px">What runs once, what repeats?</p><p class="small step">→ setup() once, loop() repeats</p></div>
+    <div class="card" data-anim="up" data-delay=".4"><div class="num">4</div><p style="margin-top:10px">With INPUT_PULLUP, pressed reads…?</p><p class="small step">→ LOW</p></div>
+    <div class="card" data-anim="up" data-delay=".5"><div class="num">5</div><p style="margin-top:10px">Why the divider?</p><p class="small step">→ 5 V ECHO becomes ≈ 3.3 V</p></div>
+    <div class="card" data-anim="up" data-delay=".6"><div class="num">6</div><p style="margin-top:10px">"No echo": is the path clear?</p><p class="small step">→ Not proven. Report an error.</p></div>
+  </div>
+  <aside class="notes">Ask each question, let teams discuss, then press → to reveal its answer.</aside>
+</section>
+
+<section class="slide dark" id="next" data-part="Next session" data-title="Next: Day 2">
+  <div class="kicker" data-anim="fade">Next session · Day 2</div>
+  <h1 data-anim="up" style="font-size:86px">Train, test and <em>challenge a model</em></h1>
+  <div class="map mt2" data-anim="fade" data-delay=".3"><span class="done">1 A rule</span><span class="here">2 Learning</span><span>3 Motion</span><span>4 Sound</span><span>5 Vision</span><span>6 Project</span></div>
+  <div class="cols-3 mt2">
+    <div class="card" data-anim="up" data-delay=".4"><h3>Bring</h3><p>Laptop and charger.</p></div>
+    <div class="card" data-anim="up" data-delay=".5"><h3>Think about</h3><p>One task in your life where a rule is not enough.</p></div>
+    <div class="card" data-anim="up" data-delay=".6"><h3>Try (code only)</h3><p>Change the alarm distances. Predict what will happen.</p></div>
+  </div>
+  <aside class="notes">Homework is code-only until kit custody is decided.</aside>
+</section>
+
+<!-- ===================== APPENDIX ===================== -->
+
+<section class="slide" id="curricula" data-appendix data-part="Appendix" data-src="[6] [7] [8] [9] [10]" data-title="How this course was built">
+  <div class="kicker">How this course was built</div>
+  <h2>Courses and research that <em>informed</em> this workshop</h2>
+  
+<table class="t" style="margin-top:28px">
+<tr><th style="width:560px">Source</th><th>What we adopted</th></tr>
+<tr><td><b>Harvard</b> · CS249r TinyML syllabus</td><td>Start with <b>why</b> TinyML matters; responsible AI is part of the course</td></tr>
+<tr><td><b>Stanford</b> · EE292D</td><td>A <b>hands-on board lab</b> in the first week</td></tr>
+<tr><td><b>MIT</b> · 6.5940 (Prof. Song Han)</td><td>Small devices need <b>efficient, small models</b></td></tr>
+<tr><td><b>Coursera</b> · Edge Impulse, Intro to Embedded ML</td><td>Clear ML definitions and the <b>limits</b> of ML</td></tr>
+<tr><td><b>Paper</b> · Reddi et al., Harvard Data Science Review</td><td>Low-cost hardware <b>widens access</b> to applied ML</td></tr>
+</table>
+<p class="note">ALQ-AI's own course, informed by these sources. Not endorsed by these institutions. Facts on each slide are cited at the bottom: <b>Sources [n]</b>.</p>
+</section>
+
+<section class="slide" id="troubleshoot" data-appendix data-part="Appendix · Help" data-src="[13] [16] [19] [25] [30] [34]" data-title="Troubleshooting">
+  <div class="kicker">Work through it in order</div>
+  <h2>Troubleshooting: <em>a checklist</em></h2>
+  
+<table class="t" style="margin-top:22px">
+<tr><th style="width:470px">Problem</th><th>Check, in this order</th></tr>
+<tr><td><b>No COM port</b></td><td>1 data cable (not charge-only) → 2 UART USB-C port → 3 CH343 driver → 4 Tools → Port</td></tr>
+<tr><td><b>Upload "Failed to connect"</b></td><td>Hold <b>BOOT</b>, press <b>RST</b>, release BOOT, upload again</td></tr>
+<tr><td><b>Serial Monitor empty</b></td><td>115200 baud → press RST → settings match the setup slide</td></tr>
+<tr><td><b>LED does not light</b></td><td>Unplug → LED direction → pin 2 → GND connection</td></tr>
+<tr><td><b>Button does nothing</b></td><td>Across the centre gap? Diagonal legs? <code>INPUT_PULLUP</code>?</td></tr>
+<tr><td><b>Always "no echo"</b></td><td>VCC on 5V → TRIG 47 / ECHO 21 not swapped → divider junction</td></tr>
+<tr><td><b>Compile error</b></td><td>Read the <b>first</b> red line: missing <b>;</b> or a misspelled name</td></tr>
+</table>
+</section>
+
+<section class="slide" id="refs-1" data-appendix data-part="Appendix · References" data-title="References 1">
+  <div class="kicker">Sources (1/2)</div><h2 style="font-size:50px">References</h2>
+<ul class="refs"><li><b>[1]</b> Google for Developers — <i>Machine Learning Glossary</i>. <a href="https://developers.google.com/machine-learning/glossary">developers.google.com/machine-learning/glossary</a></li><li><b>[2]</b> IBM — <i>What is edge AI?</i> <a href="https://www.ibm.com/think/topics/edge-ai">www.ibm.com/think/topics/edge-ai</a></li><li><b>[3]</b> IBM — <i>What is edge computing?</i> <a href="https://www.ibm.com/think/topics/edge-computing">www.ibm.com/think/topics/edge-computing</a></li><li><b>[4]</b> IBM — <i>What is cloud computing?</i> <a href="https://www.ibm.com/think/topics/cloud-computing">www.ibm.com/think/topics/cloud-computing</a></li><li><b>[5]</b> IBM — <i>What is latency?</i> <a href="https://www.ibm.com/think/topics/latency">www.ibm.com/think/topics/latency</a></li><li><b>[6]</b> Edge Impulse (Coursera) — <i>Introduction to Embedded Machine Learning</i>, S. Hymel &amp; A. Fred-Ojala. <a href="https://www.coursera.org/learn/introduction-to-embedded-machine-learning">www.coursera.org/learn/introduction-to-embedded-machine-learning</a></li><li><b>[7]</b> V. J. Reddi et al. — <i>Widening Access to Applied Machine Learning with TinyML</i>, Harvard Data Science Review, 2022. <a href="https://arxiv.org/abs/2106.04008">arxiv.org/abs/2106.04008</a></li><li><b>[8]</b> Harvard CS249r — <i>Tiny Machine Learning syllabus</i>. <a href="https://harvard-edge.github.io/cs249r_book_dev/instructors/tinyml-syllabus.html">harvard-edge.github.io/cs249r_book_dev/instructors/tinyml-syllabus.html</a></li><li><b>[9]</b> Stanford EE292D — <i>Machine Learning on Embedded Systems</i>. <a href="https://ee292d.github.io">ee292d.github.io</a></li><li><b>[10]</b> MIT 6.5940 — <i>TinyML and Efficient Deep Learning Computing</i>, Prof. Song Han. <a href="https://hanlab.mit.edu/courses/2024-fall-65940">hanlab.mit.edu/courses/2024-fall-65940</a></li><li><b>[11]</b> Espressif — <i>ESP32-S3 Series Datasheet</i>, v2.2. <a href="https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf">www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf</a></li><li><b>[12]</b> Espressif — <i>ESP32-S3-WROOM-1 / WROOM-1U Datasheet</i>, v1.8. <a href="https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf">www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf</a></li><li><b>[13]</b> Espressif — <i>ESP-IDF: GPIO (ESP32-S3)</i>. <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/gpio.html">docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/gpio.html</a></li><li><b>[14]</b> Espressif — <i>ESP-IDF: Support for External RAM (ESP32-S3)</i>. <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/external-ram.html">docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/external-ram.html</a></li><li><b>[15]</b> Espressif — <i>ESP-NN</i>. <a href="https://github.com/espressif/esp-nn">github.com/espressif/esp-nn</a></li><li><b>[16]</b> Arduino — <i>Language Reference</i> (setup, loop, pinMode, digitalWrite, digitalRead, delay, Serial.begin, pulseIn, map). <a href="https://docs.arduino.cc/language-reference/">docs.arduino.cc/language-reference</a></li><li><b>[17]</b> Arduino — <i>Digital Pins</i>. <a href="https://docs.arduino.cc/learn/microcontrollers/digital-pins/">docs.arduino.cc/learn/microcontrollers/digital-pins</a></li><li><b>[18]</b> Arduino — <i>Using the Serial Plotter Tool (IDE 2)</i>. <a href="https://docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-plotter/">docs.arduino.cc/software/ide-v2/tutorials/ide-v2-serial-plotter</a></li></ul>
+</section>
+
+<section class="slide" id="refs-2" data-appendix data-part="Appendix · References" data-title="References 2">
+  <div class="kicker">Sources (2/2)</div><h2 style="font-size:50px">References</h2>
+<ul class="refs"><li><b>[19]</b> Espressif — <i>Arduino-ESP32: Installing</i>. <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html">docs.espressif.com/projects/arduino-esp32/en/latest/installing.html</a></li><li><b>[20]</b> T. Kuphaldt — <i>Lessons in Electric Circuits, Vol. I, ch. 2</i> (All About Circuits). <a href="https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate/">www.allaboutcircuits.com/textbook/direct-current/chpt-2/voltage-current-resistance-relate</a></li><li><b>[21]</b> Adafruit Learn — <i>All About LEDs</i>. <a href="https://learn.adafruit.com/all-about-leds">learn.adafruit.com/all-about-leds</a></li><li><b>[22]</b> Adafruit Learn — <i>Breadboards for Beginners</i>. <a href="https://learn.adafruit.com/breadboards-for-beginners">learn.adafruit.com/breadboards-for-beginners</a></li><li><b>[23]</b> T. Kuphaldt — <i>Lessons in Electric Circuits, Vol. I, ch. 6: Voltage Divider Circuits</i>. <a href="https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/voltage-divider-circuits/">www.allaboutcircuits.com/textbook/direct-current/chpt-6/voltage-divider-circuits</a></li><li><b>[24]</b> Makeability Lab, University of Washington — <i>Physical Computing: Playing Tones (ESP32)</i>. <a href="https://makeabilitylab.github.io/physcomp/esp32/tone.html">makeabilitylab.github.io/physcomp/esp32/tone.html</a></li><li><b>[25]</b> Elecfreaks — <i>HC-SR04 Ultrasonic Ranging Module datasheet</i>. <a href="https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf">cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf</a></li><li><b>[26]</b> HyperPhysics, Georgia State University — <i>Speed of Sound in Air</i>. <a href="http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe.html">hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe.html</a></li><li><b>[27]</b> IBM — <i>What is a microcontroller?</i> <a href="https://www.ibm.com/think/topics/microcontroller">www.ibm.com/think/topics/microcontroller</a></li><li><b>[28]</b> USB Implementers Forum — <i>Class Definitions for Communication Devices 1.2</i>. <a href="https://www.usb.org/document-library/class-definitions-communication-devices-12">www.usb.org/document-library/class-definitions-communication-devices-12</a></li><li><b>[29]</b> R. R. Murphy — <i>Introduction to AI Robotics</i>, 2nd ed., MIT Press, 2019 (hierarchical sense–plan–act paradigm).</li><li><b>[30]</b> Freenove — <i>ESP32-S3 WROOM Board</i> (pinout, USB/UART ports). <a href="https://github.com/Freenove/Freenove_ESP32_S3_WROOM_Board">github.com/Freenove/Freenove_ESP32_S3_WROOM_Board</a></li><li><b>[31]</b> IBM — <i>Edge AI versus cloud AI: What's the difference?</i> <a href="https://www.ibm.com/think/topics/edge-vs-cloud-ai">www.ibm.com/think/topics/edge-vs-cloud-ai</a></li><li><b>[32]</b> Apple Security Research — <i>Private Cloud Compute: A new frontier for AI privacy in the cloud</i> (2024). <a href="https://security.apple.com/blog/private-cloud-compute/">security.apple.com/blog/private-cloud-compute</a></li><li><b>[33]</b> Qualcomm — <i>How on-device AI is enabling generative AI to scale</i> (hybrid AI, 2023). <a href="https://www.qualcomm.com/news/onq/2023/05/how-on-device-ai-is-enabling-generative-ai-to-scale">www.qualcomm.com/news/onq/2023/05/how-on-device-ai-is-enabling-generative-ai-to-scale</a></li><li><b>[34]</b> Freenove — <i>ESP32-S3 WROOM tutorial: Preface / Notes for GPIO</i> (CH343 upload, camera, SD, strapping pins). <a href="https://docs.freenove.com/projects/fnk0085/en/latest/fnk0085/codes/C/Preface.html">docs.freenove.com/projects/fnk0085/en/latest/fnk0085/codes/C/Preface.html</a></li><li><b>[35]</b> Espressif — <i>Arduino core for ESP32</i> (setup/loop run as a FreeRTOS task). <a href="https://github.com/espressif/arduino-esp32">github.com/espressif/arduino-esp32</a></li></ul>
+</section>
+
+</main>
+<button id="back-btn">← Back to the lab</button>
+<script src="../../../deck-engine/deck.js"></script>
+<script>
+/* ---- Day 1 interactive pieces (optional: every slide also works with → only) ---- */
+{
+  const $ = id => document.getElementById(id);
+
+  // Slide 6: internet on/off
+  const net = $('net-btn'), tbl = $('ai-table');
+  const setNet = on => {
+    net.setAttribute('aria-pressed', on);
+    net.textContent = 'Internet: ' + (on ? 'ON' : 'OFF');
+    [...tbl.rows].forEach(r => { r.cells[1].classList.toggle('off-col', !on); r.cells[2].classList.toggle('ok-col', !on); });
+    $('net-msg').innerHTML = on ? 'Press to switch the internet off. What still works?'
+      : '<b>Cloud AI stops.</b> Edge AI keeps working. Hybrid keeps only its on-device part.';
+  };
+  net.addEventListener('click', () => setNet(net.getAttribute('aria-pressed') !== 'true'));
+
+  // Slide 20: press the button
+  const b = $('btn-press'), rel = $('row-rel'), pre = $('row-pre');
+  const set = down => { b.classList.toggle('down', down); b.textContent = down ? 'Pressed → LOW' : 'Press the button'; pre.classList.toggle('lit', down); rel.classList.toggle('lit', !down); };
+  ['pointerdown'].forEach(ev => b.addEventListener(ev, e => { e.stopPropagation(); set(true); }));
+  ['pointerup', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => set(false)));
+  b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); set(true); } });
+  b.addEventListener('keyup', () => set(false));
+  set(false);
+
+  // Slide 27: distance slider → rule
+  const d = $('dist'), out = $('dist-out'), z = document.querySelectorAll('.z');
+  const show = () => {
+    const cm = +d.value, k = cm < 10 ? 0 : cm < 40 ? 1 : 2;
+    z.forEach((e, i) => e.classList.toggle('on', i === k));
+    out.innerHTML = `Distance <b>${cm} cm</b> → ` + ['<b>alarm on</b> (continuous)', '<b>beep</b>, pause ' + Math.round(60 + (cm - 10) * (540 / 30)) + ' ms', '<b>quiet</b>'][k];
+  };
+  d.addEventListener('input', show);
+  // → presses drive the demos too (so nothing depends on clicking)
+  const demo = s => [...s.querySelectorAll('.demo.shown')].map(e => e.dataset.demo);
+  const sync = ev => {
+    const s = ev.currentTarget, dm = demo(s);
+    if (s.id === 'why-edge') setNet(!dm.includes('net-off'));
+    if (s.id === 'button-input') set(dm.includes('press'));
+    if (s.id === 'decision') { d.value = dm.length ? dm.at(-1) : 25; show(); }
+  };
+  ['why-edge', 'button-input', 'decision'].forEach(id => { $(id).addEventListener('slideenter', sync); $(id).addEventListener('slidestep', sync); }); ['click', 'pointerdown', 'keydown'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation())); show();
+
+  // Help links on lab slides → troubleshooting, with a way back
+  let ret = null;
+  document.querySelectorAll('[id^="lab"]').forEach(s => {
+    const a = document.createElement('a'); a.href = '#troubleshoot'; a.className = 'help-link'; a.textContent = 'Stuck? Troubleshooting ↗';
+    a.addEventListener('click', () => { ret = location.hash.slice(1); });
+    s.append(a);
+  });
+  const back = $('back-btn');
+  back.addEventListener('click', () => { if (ret) location.hash = ret; ret = null; back.style.display = 'none'; });
+  addEventListener('hashchange', () => { back.style.display = ret && location.hash.startsWith('#troubleshoot') ? 'block' : 'none'; });
+}
+</script>
+</body>
+</html>

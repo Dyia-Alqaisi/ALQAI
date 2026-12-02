@@ -21,5 +21,5 @@ Board: Freenove / LAFVIN ESP32-S3-WROOM camera board. Language: English. No prio
 | Path | What |
 |---|---|
 | `course/00-slide-plan.md` | Slide outline for all 6 days |
-| `course/dayN/` | Slides (`slides.html` + PDF), `trainer-guide.md`, `code/` |
+| `course/dayN/` | Live slides (`index.html`, built on [`deck-engine/`](../deck-engine/)) + PDF, `trainer-guide.md`, `sources.md`, `code/` |
 | `assets/` | Logos, fonts, kit photo used by the slides |

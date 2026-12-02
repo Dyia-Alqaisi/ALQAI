@@ -1,6 +1,6 @@
 # Day 1 trainer guide — Edge AI and your first microcontroller
 
-For Dyia. Version 3 (2026-12-03), after a 3-round review: Codex judged the deck, Claude judged Codex's review, then both debated and agreed on a final change list (`IEEE-RAS-UJ/reference/day1-review/`).
+For Dyia. Version 4 (2026-12-03): new story order and animated deck. Version 3 came from a 3-round review: Codex judged the deck, Claude judged Codex's review, then both debated and agreed on a final change list (`IEEE-RAS-UJ/reference/day1-review/`).
 Numbers in brackets like [11] point to `sources.md` and the last two slides.
 
 Each slide below has: **Say** (simple words to use) · **Words** (meaning of each term) · **If asked** (likely questions).
@@ -15,9 +15,9 @@ Each slide below has: **Say** (simple words to use) · **Words** (meaning of eac
 | ☐ | 8 kits + 1 spare. Each kit: board, **data** USB-C cable, breadboard, 2 LEDs, 2× 220 Ω, 2× 1 kΩ, 1× 2 kΩ, push button, buzzer, HC-SR04, ~15 jumper wires |
 | ☐ | **Identify the kit buzzer** (see Lab 4) before class |
 | ☐ | Every board flashed with `01_blink` once at home → proves board + cable |
-| ☐ | Students get the setup sheet (slide 16) **2 days before**: Arduino IDE 2, esp32 core **2.0.17**, CH343 driver |
+| ☐ | Students get the setup sheet (slide 18) **2 days before**: Arduino IDE 2, esp32 core **2.0.17**, CH343 driver |
 | ☐ | Code on a USB stick and as a link (GitHub `ai-esp32s3-workshop/course/day1/code`) |
-| ☐ | Decide: do kits stay on site or go home? (Slide 29 homework is code-only until decided.) |
+| ☐ | Decide: do kits stay on site or go home? (Slide 32 homework is code-only until decided.) |
 
 ## 2. Wiring map (one board)
 
@@ -39,22 +39,19 @@ Each slide below has: **Say** (simple words to use) · **Words** (meaning of eac
 
 ---
 
-## 3. Slide by slide
+## 3. Slide by slide (v4 order)
+The same notes appear inside the deck: press **P** for presenter view. Appendix slides (33 curricula, 34 troubleshooting, 35–36 references) are outside the teaching count.
 
 ### Slide 1 — Cover
 **Say:** "In 6 days you will build devices that sense motion, sound and images, with the AI running on this small board. Today we start from zero and build the distance alarm in the picture."
+**Ask the room:** "How could a small device recognise something happening around it?" Collect answers; don't explain yet.
 
-### Slide 2 — Curricula and research that informed this workshop (30 seconds)
-**Say:** "Before building this course I studied how Harvard, Stanford, MIT and Coursera teach this topic, and a Harvard research paper on TinyML. This is our own course, informed by them, not endorsed by them."
-**What each one gave us** (from their own course pages [6]–[10]): Harvard syllabus: why TinyML matters and responsible AI; Stanford EE292D week 1: Lab 0, set up a board; MIT 6.5940: efficiency, small models; Coursera module 1: what ML is and its limits and ethics; Reddi et al.: low-cost hardware widens access.
-**Never say** "this is a Harvard course".
+### Slide 2 — What is artificial intelligence? (new)
+**Say:** "AI is a program or model that can do a complex task, for example recognise a spoken word." [1] Point at the diagram: sound in → AI model → "yes" out.
+**Bridge:** "How do we give a computer that ability? Two ways."
 
-### Slide 3 — Plan and outcomes
-**Say:** "By the end you will be able to do these four things." Point to the catch-up block: it is real debugging time, not a gap.
-**Timing fallback:** behind schedule → Lab 4 becomes a trainer demo; teams copy it afterwards.
-
-### Slide 4 — Rules we write vs patterns a model learns
-**Say:** "AI is the big field. Machine learning is one way to do AI. Deep learning is one kind of machine learning. In a normal program a person writes the rules. In machine learning, people choose examples and a training method, and training adjusts a model."
+### Slide 3 — Rules we write, patterns a model learns
+**Say:** "In a normal program a person writes the rules. In machine learning, people choose examples and a training method, and training adjusts a model."
 **Words** [1]:
 - *Artificial intelligence* — a program or model that solves complex tasks.
 - *Machine learning* — a system that trains a model from data so it can predict on new data.
@@ -64,6 +61,11 @@ Each slide below has: **Say** (simple words to use) · **Words** (meaning of eac
 - *Prediction* — the model's answer for a new input.
 **If asked "is ChatGPT a model?"** → Yes, a very large one running on big servers. Ours will be tiny.
 
+### Slide 4 — Training creates a model, inference uses it (new)
+**Say:** "Training = learning from labelled examples. Inference = using the trained model on something new." [1][6]
+**Check:** "Your phone recognising your voice right now: training or inference?" → inference.
+**Bridge:** "Once we have a model, where can we run it?"
+
 ### Slide 5 — Cloud, Edge and Hybrid AI
 **Say:** "First a key word: inference means using a trained model to make a prediction. The question is where inference happens. Three answers."
 - *Cloud AI* [31]: the model runs on remote servers; the device sends data over the internet.
@@ -72,32 +74,39 @@ Each slide below has: **Say** (simple words to use) · **Words** (meaning of eac
 - Example: **Apple Intelligence** runs on-device when it can, and sends requests that need larger models to Apple's **Private Cloud Compute** [32]. Not every request uses both.
 - *TinyML* [7] — ML on microcontrollers: one form of Edge AI. (A phone running AI locally is Edge AI but not TinyML.)
 **Spoken example (not on slide):** smart speakers detect the wake word on the device, then send the request to the cloud: hybrid.
+**Press →** to reveal Edge, Hybrid, then the TinyML banner one at a time.
 
-### Slide 6 — Choose where each task runs
+### Slide 6 — Why choose one place over another?
 **Say:** read one row at a time. "No answer is always best. Engineers choose per task."
 Facts from IBM [31]: edge AI "significantly reduces latency" and can "function offline"; cloud AI is "more scalable"; edge keeps sensitive data local.
 **Important:** our workflow (train in the cloud → run on the chip) is a **cloud–edge development workflow**. After deployment each prediction runs only on the chip, so the *inference* is Edge AI, not hybrid.
 **Discuss prompt:** "The internet fails. What still works?" → Edge parts still work; cloud parts stop.
+**Interactive:** click **Internet: ON** to switch it off: Cloud stops, Edge keeps working, Hybrid keeps its on-device part.
 
-### Slide 7 — AI can fail. Design for that.
+### Slide 7 — A prediction can be wrong
 **Say:** "Three questions good engineers ask."
 **Words:** *Unrepresentative data* — examples that don't cover all the people or situations the model will meet. *Consent* — permission from the person whose data you collect.
 **Example:** a fall detector trained only on young adults may miss falls of older people.
-Leave the "no echo" question open; answer it in Lab 4.
+The banner question ("what should my device do when it is wrong or unsure?") is answered on slide 27 with the sensor's missing echo.
 
-### Slide 8 — From today's rule to AI on the chip
+### Slide 8 — Your six-day journey
 **Say:** "Today: a rule. Then models for motion, sound and vision, all on this board, as educational prototypes."
+**Mention:** the course was informed by Harvard, Stanford, MIT and Coursera material (appendix slide 33). Never say "this is a Harvard course".
 
-### Slide 9 — Sense → Think → Act
+### Slide 9 — Today: four building blocks
+**Say:** "By the end you will be able to do these four things." Point to the catch-up block: it is real debugging time, not a gap.
+**Timing fallback:** behind schedule → Lab 4 becomes a trainer demo; teams copy it afterwards.
+
+### Slide 10 — Sense → Think → Act
 **Say:** "Our builds follow three steps. Robotics calls this Sense–Plan–Act [29]. Today's 'think' is only a threshold rule, not a real planner."
 **Words:** *Sensor* — measures the world. *Threshold* — a fixed limit (10 cm). *Actuator / output* — does something (light, sound, motion).
 
-### Slide 10 — What is a microcontroller?
+### Slide 11 — A microcontroller
 **Say:** "A small computer on a single chip [27]. It usually runs one dedicated program, called firmware, from power-on."
 **Words:** *Firmware* — the program stored in the chip. *Operating system* — like Windows; optional on an MCU.
 **If asked "does the ESP32 have an OS?"** → In our Arduino setup, `setup()` and `loop()` actually run as a task of **FreeRTOS**, a tiny real-time OS inside the ESP32 core [35]. You don't need to manage it.
 
-### Slide 11 — Meet the ESP32-S3 board
+### Slide 12 — Meet the ESP32-S3 board
 **Say:** point at the diagram first (module, camera, buttons, two USB-C ports, LEDs), then the table.
 **Words** [11], [12], [14]:
 - *Module (WROOM-1 N16R8)* — the metal-shielded part: chip + 16 MB flash + 8 MB PSRAM.
@@ -110,15 +119,12 @@ Leave the "no echo" question open; answer it in Lab 4.
 - *Wi-Fi 4 + Bluetooth 5 LE* — Bluetooth **Low Energy only**.
 - *KB / MB* — thousand / million bytes. A *byte* = 8 bits.
 - *BOOT / RST buttons* — RST restarts; BOOT held during reset enters upload mode.
+**On the slide** only the parts are named (press → for each). The numbers above are for questions.
 
-### Slide 12 — Pins
+### Slide 13 — Pins
 **Say:** "Each GPIO has a number. Our code uses that number. Rule: never connect 5 V to a GPIO."
 **Exact detail (trainer only):** the datasheet rates inputs up to VDD + 0.3 V ≈ 3.6 V [11]; 5 V is outside the rating.
 **Words:** *GPIO* — general-purpose input/output. *Input* — the pin reads a voltage. *Output* — the pin drives a voltage. *GND* — 0 V reference, the return path.
-
-### Slide 13 — Five safety rules
-**Say:** read all five, then ask a student to repeat them. Enforce "unplug before rewiring" all day.
-**Words:** *Short circuit* — an unintended low-resistance path, e.g. 5V touching GND; can heat wires and damage the board.
 
 ### Slide 14 — Voltage, current, resistance
 **Say:** "Voltage pushes, current flows, resistance limits. V = I × R [20]."
@@ -126,21 +132,24 @@ Leave the "no echo" question open; answer it in Lab 4.
 **Worked example (Ohm's law, if asked):** (3.3 V − ~2 V LED) ÷ 220 Ω ≈ 6 mA, a safe LED current.
 **Note:** the GPIO's 20 mA *drive strength* is a setting, not a current limiter [11]. The resistor limits the current.
 
-### Slide 15 — Breadboard
+### Slide 15 — Five safety rules
+**Say:** read all five, then ask a student to repeat them. Enforce "unplug before rewiring" all day.
+**Words:** *Short circuit* — an unintended low-resistance path, e.g. 5V touching GND; can heat wires and damage the board.
+
+### Slide 16 — Breadboard
 **Say:** "Inside, metal strips join each column of 5 holes. The centre gap separates the halves. Rails have no power until you connect them."
 **Demo:** hold a breadboard to the camera, or show its back.
 **Split rails:** some breadboards break the rails in the middle; check with the trainer, unpowered.
 
-### Slide 16 — Setup
+### Slide 17 — The program: setup() and loop()
+**Words** [16]: *Sketch* — Arduino program (.ino, inside a folder with the same name). *Named constant* (`const int LED_PIN = 2`) — a name for a number that never changes. *Function* — a named block; `setup()` and `loop()` are functions. `{ }` — start and end of a block. `void` — returns nothing. *Compile* — translate the code for the chip. *Verify* ✓ = compile only. *Upload* → = compile + send.
+The slide now shows the full Blink loop: on, wait, off, wait.
+
+### Slide 18 — Upload, then the board talks back
 **Say:** "Most of you did this at home. Check the five Tools settings, then do the checkpoint: open Blink, Verify, Upload, the on-board LED blinks."
 **Words:** *IDE* — the app to write, compile and upload code. *Board package / core* — files that teach the IDE about the ESP32 [19]. *Driver (CH343)* — lets Windows talk to the board's USB-serial chip [34]. *COM port* — Windows' name for that connection.
 **Why 2.0.17:** the Edge Impulse Arduino library we use later is built and tested for the 2.0.x core; we pin one version so all laptops behave the same. *Record the exact version that works in rehearsal.*
 
-### Slide 17 — Anatomy of a sketch
-**Words** [16]: *Sketch* — Arduino program (.ino, inside a folder with the same name). *Named constant* (`const int LED_PIN = 2`) — a name for a number that never changes. *Function* — a named block; `setup()` and `loop()` are functions. `{ }` — start and end of a block. `void` — returns nothing. *Compile* — translate the code for the chip. *Verify* ✓ = compile only. *Upload* → = compile + send.
-Point out: this example turns the LED on and **leaves it on** (no off step).
-
-### Slide 18 — Serial Monitor
 **Words:** *Serial* — data sent one bit after another. *Baud* — bits per second. `Serial.begin(115200)` sets it [16]. *Serial Plotter* — draws numbers; `name:value` labels the line [18].
 **Trainer detail:** with the native USB port (CDC), the baud number doesn't change the real speed, but the monitor setting must still match for clean text in our setup. Only one program can use the COM port: close the monitor if an upload says "port busy".
 
@@ -149,7 +158,8 @@ Point out: this example turns the LED on and **leaves it on** (no off step).
 **Words:** `pinMode(pin, OUTPUT)` — set the pin as output. `digitalWrite(pin, HIGH)` — 3.3 V on the pin; `LOW` — 0 V. `delay(500)` — pause **this program** for 500 ms (other ESP32 tasks such as Wi-Fi keep running).
 **Checkpoint:** every team's LED and on-board LED blink before moving on.
 
-### Slide 20 — Lab 2: Button
+### Slide 20 — Read a button reliably (concept)
+**Interactive:** hold the on-screen **Press the button**; the table row lights up.
 **Say:** "Now the board reads the world."
 **Words:**
 - *Floating input* — an unconnected input reads random values [17].
@@ -157,57 +167,68 @@ Point out: this example turns the LED on and **leaves it on** (no off step).
 - *Active LOW* — pressed = LOW.
 - `digitalRead()` — returns HIGH or LOW. `if / else` — a decision. `==` — "is equal to" (one `=` means "set to").
 - *4-leg button* — two pairs of legs are always connected. Diagonal legs A and B connect only while pressed.
+
+### Slide 21 — Lab 2: the button controls the LED
+**Ask before revealing:** "If I press, which branch runs?"
 **Extension (fast teams):** press once = on, press again = off (needs a variable to remember the state, and debouncing).
 
-### Slide 21 — How sound measures distance
+### Slide 22 — Break (10 min)
+Static screen. Teams swap roles after the break: the driver becomes the checker.
+
+### Slide 23 — How sound measures distance
 **Say:** "Like a bat: shout, wait for the echo, time it."
 **Datasheet facts [25]:** 5 V, 15 mA, range 2–400 cm, 15° cone, 10 µs trigger, eight 40 kHz pulses; wait ≥ 60 ms between measurements (our code waits 100 ms).
 **Words:** *Ultrasonic* — above human hearing (~20 kHz). *µs* — microsecond, one millionth of a second. *Speed of sound* ≈ 343 m/s in air at 20 °C [26] = 0.0343 cm/µs; it changes with temperature.
+The moving pulse on the slide is slowed down for explanation.
 
-### Slide 22 — Voltage divider
+### Slide 24 — Voltage divider
 **Say:** "The ECHO pulse is 5 V. Two resistors share the voltage so the pin sees about 3.3 V."
 **Formula** [23]: V_out = V_in × R2 ÷ (R1 + R2) = 5 × 2000 ÷ 3000 ≈ 3.33 V. Valid only if both resistors are connected.
 **Safety:** if the 2 kΩ (to GND) is missing, the junction can rise toward 5 V → GPIO damage. That is why the trainer checks every divider **before power-on**.
 **Alternative parts:** HC-SR04P / RCWL-1601 versions run on 3.3 V and need no divider (check the exact part's datasheet).
 
-### Slide 23 — Lab 3 wiring
+### Slide 25 — Lab 3A: wire the sensor
 **Say:** "Follow the table line by line. Unplugged. Then I check."
 **Check list for the trainer:** VCC on 5V (not 3V3) · TRIG 47 · ECHO goes **into** the 1 kΩ · junction to GPIO 21 · 2 kΩ from junction to GND · all GNDs common.
+The 25 minutes cover both Lab 3 slides (wiring + code).
 
-### Slide 24 — Lab 3 code
+### Slide 26 — Lab 3B: read and check
 **Words:** `float` — number with decimals. `unsigned long` — large whole number, never negative. `pulseIn(pin, HIGH, 30000)` — measures how long the pin stays HIGH in µs; returns **0** if nothing arrives within 30 ms [16]. `delayMicroseconds(10)` — wait 10 µs.
 **Checkpoint:** ruler test, a flat book at 10 cm and 30 cm, readings within about ±1 cm.
 
-### Slide 25 — Lab 4: Parking alarm
-**Say:** "Sense, think, act. Four cases, including an error case."
-**Words:** `else if` — the next check when the previous was false. `map(x, 10, 40, 60, 600)` — re-maps 10–40 cm to a 60–600 ms pause; uses whole numbers only [16].
+### Slide 27 — The alarm's decision rule
+**Interactive:** drag the distance slider; the active rule lights up. Ask: "What happens at exactly 10? at 40?" → 10 beeps, 40 is quiet.
+**Answer to slide 7:** "no echo" does **not** prove the path is clear: soft, angled, too-close (< 2 cm) or out-of-range objects return no echo. A safe design reports an error.
+
+### Slide 28 — Choose the correct buzzer circuit
 **The buzzer, decide before class:**
 - *Active buzzer* — has its own oscillator; beeps when given a steady HIGH. *Passive* — needs a changing signal such as `tone()` [24]. Don't judge by the sticker: test it, or check its part number.
-- Direct GPIO drive only if the buzzer/module works with a 3.3 V control signal and draws ≤ 20 mA. Otherwise use a transistor driver (designed for that exact part). *Verify in rehearsal.*
-**Answer to slide 7's question:** "no echo" does **not** prove the path is clear: soft (clothes), angled, too-close (< 2 cm) or out-of-range objects return no echo. A safe design reports an error instead of saying "all clear". This is a responsible-design habit we reuse with AI models.
-**Challenge for fast teams:** traffic-light LEDs (needs extra verified GPIOs and their own resistors: ask first).
+- Check the exact part's datasheet (control voltage and current). The drive-strength setting is not a current limiter, so don't use it as a compatibility rule. If the part needs more current than a GPIO should supply, use a transistor driver designed for that part. *Verify in rehearsal*, then update slide 28 with the verified circuit.
 
-### Slide 26 — When rules become hard to write
+### Slide 29 — Lab 4: build and test the parking alarm
+**Words:** `else if` = the next check when the previous was false. `map(x, 10, 40, 60, 600)` re-maps 10–40 cm to a 60–600 ms pause, whole numbers only [16]. `readDistanceCm()` returns −1 on timeout, so the first `if (cm < 0)` catches it.
+**Test all four cases** (5 cm, 20 cm, 50 cm, far ceiling). **Challenge for fast teams:** traffic-light LEDs (extra verified GPIOs and their own resistors: ask first).
+
+### Slide 30 — When would learning help?
 **Say:** "Our rule works because the pattern is simple. For a gesture, a voice or a face, the numbers change from person to person. Handwritten rules become hard to design and maintain. Machine learning can help when we have representative examples, and we must still test it. That's Day 2."
 
-### Slide 27 — Troubleshooting
-See section 4 for causes.
-
-### Slide 28 — Quiz (answers)
+### Slide 31 — Quiz
 1. Edge AI (runs on the phone, no internet needed).
 2. Training adjusts a model using examples; inference uses the trained model to predict.
 3. `setup()` runs once; `loop()` repeats.
 4. LOW.
 5. It turns the 5 V ECHO into ≈3.3 V; without it the GPIO can be damaged.
 6. No: soft, angled, too-close or far objects give no echo. Report an error.
+Press → under each card to reveal its answer.
 
-### Slide 29 — Next session
+### Slide 32 — Next session
 Homework is code-only (predict what new distances will do) until kit custody is decided.
 
-### Slides 30–31 — References
-Don't read them. "All sources are here and in `sources.md`."
-
----
+### Appendix — Curricula (33), Troubleshooting (34), References (35–36)
+**Say:** "Before building this course I studied how Harvard, Stanford, MIT and Coursera teach this topic, and a Harvard research paper on TinyML. This is our own course, informed by them, not endorsed by them."
+**What each one gave us** (from their own course pages [6]–[10]): Harvard syllabus: why TinyML matters and responsible AI; Stanford EE292D week 1: Lab 0, set up a board; MIT 6.5940: efficiency, small models; Coursera module 1: what ML is and its limits and ethics; Reddi et al.: low-cost hardware widens access.
+**Never say** "this is a Harvard course".
+Every lab slide has a **Stuck? Troubleshooting ↗** link; the **← Back to the lab** button returns.
 
 ## 4. Troubleshooting (full)
 
@@ -234,7 +255,7 @@ Golden rule: change **one** thing at a time, then test.
 ## 5. Rehearsal (at home, about 1 hour)
 
 1. Fresh setup: Arduino IDE 2 + esp32 core 2.0.17 + CH343 driver. Note the exact versions that work.
-2. Upload `01_blink` through the **UART** port (CDC Disabled), then through the **USB** port (CDC Enabled). Record which works best; update slide 16 if needed.
+2. Upload `01_blink` through the **UART** port (CDC Disabled), then through the **USB** port (CDC Enabled). Record which works best; update slide 18 if needed.
 3. Confirm the on-board LED on GPIO 2 blinks with the external LED.
 4. Confirm GPIO 1, 14, 21, 47 are on the headers (Freenove pinout).
 5. Identify the buzzer (active/passive, voltage, current). Decide direct drive or transistor.
@@ -242,7 +263,7 @@ Golden rule: change **one** thing at a time, then test.
 7. Run labs 2–4. Ruler test at 10 cm and 30 cm.
 8. Show fault symptoms **safely, unpowered or on a diagram**: reversed LED, wrong button legs, swapped TRIG/ECHO. Do **not** disconnect the divider's GND while powered.
 9. Time yourself (students take about twice as long).
-10. Take photos of the finished alarm and the board, to replace the diagrams on slides 1 and 11.
+10. Take photos of the finished alarm and the board, to replace the diagrams on slide 12 (board) and slide 29 (alarm).
 11. Practise slides 4, 5, 6, 7 and 26 out loud: they carry the AI story.
 
 ## 6. Where the facts come from
