@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 2 · Be the learner · Zib and Mop cards</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#0b1f4b;background:#e6f2fc}
+*{box-sizing:border-box}body{margin:0}h1{font-size:20px;margin:0 0 5px}h2{font-size:17px;margin:0 0 5px}p{margin:5px 0;font-size:12px;line-height:1.35}
+.controls{max-width:190mm;margin:18px auto;padding:15px;background:white;border-top:4px solid #2b94ef}
+button{font:inherit;margin:8px 8px 0 0;padding:8px 12px;background:#0b1f4b;color:white;border:0;border-radius:4px;cursor:pointer}
+button:focus-visible{outline:3px solid #2b94ef;outline-offset:3px}
+.sheet{width:190mm;height:277mm;margin:12mm auto;padding:6mm;background:white;box-shadow:0 2px 18px #0b1f4b22}
+.sheet header{height:24mm;border-bottom:1px solid #a8d8f7;margin-bottom:4mm}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.training{grid-template-rows:repeat(4,53mm)}
+.test{grid-template-rows:repeat(2,62mm)}
+.card{position:relative;border:1px dashed #5e6f92;display:flex;flex-direction:column;align-items:center;justify-content:center;break-inside:avoid;min-width:0}
+.card small{position:absolute;top:2mm;left:2mm;font-size:9px;color:#33425f}
+.card svg{width:44mm;height:38mm;flex-shrink:0}
+.card strong{font-size:14px;margin:1mm 0}
+.rule{margin-top:8mm;border:1px solid #a8d8f7;padding:5mm;font-size:12px;line-height:1.8}
+.rule label{display:block}
+.key{display:none;height:auto;min-height:240mm}
+body.key-mode .student-sheet{display:none}body.key-mode .key{display:block}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px}
+th,td{border:1px solid #b4c4d8;padding:7px;text-align:left}th{background:#e6f2fc}
+.key ul{padding-left:20px;font-size:12px;line-height:1.5}
+footer{margin-top:5mm;font-size:10px;color:#33425f}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+:root{background:white}body{margin:0;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.controls{display:none!important}
+.sheet{width:190mm;height:277mm;margin:0;padding:6mm;box-shadow:none;break-after:page;page-break-after:always}
+.sheet:last-of-type{break-after:auto;page-break-after:auto}
+.student-sheet:nth-of-type(2){break-after:auto;page-break-after:auto}
+.key{display:none!important}
+body.key-mode .student-sheet{display:none!important}
+body.key-mode .key{display:block!important;height:277mm;break-after:auto}
+a{color:inherit}
+}
+</style>
+</head>
+<body>
+<nav class="controls" aria-label="Print controls">
+<h1>Be the learner · print pack</h1>
+<p>Default print: exactly two A4 student sheets, single-sided, colour, 100% scale, browser headers/footers off. Cut the dashed outlines. Print seven packs: six pairs and one trio.</p>
+<p>Keep sheet 2 hidden until teams commit to a rule. The trainer key is separate and excluded from student printing. The optional key view prints one trainer-only page.</p>
+<button type="button" id="students">Show student sheets</button><button type="button" id="key" aria-pressed="false">Show trainer key</button><button type="button" id="print">Print current view</button>
+</nav>
+<main>
+<section class="sheet student-sheet" aria-label="Student sheet 1: labeled training cards">
+<header><h2>Be the learner — training cards</h2><p>Step 1 — Study the labeled examples: they are your practice data.<br>Write a rule before seeing any hidden cards. Decide what your rule says about red.</p></header>
+<div class="grid training">
+<article class="card" data-id="A1" data-colour="blue" data-shape="round" data-antenna="true" data-spots="0"><small>A1</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, round body, antenna, 0 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><ellipse cx="90" cy="93" rx="55" ry="47" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/></svg><strong>Zib</strong></article>
+<article class="card" data-id="A2" data-colour="blue" data-shape="square" data-antenna="true" data-spots="2"><small>A2</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, square body, antenna, 2 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><rect x="39" y="46" width="102" height="94" rx="3" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Zib</strong></article>
+<article class="card" data-id="A3" data-colour="blue" data-shape="round" data-antenna="true" data-spots="3"><small>A3</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, round body, antenna, 3 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><ellipse cx="90" cy="93" rx="55" ry="47" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="115" cy="110" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Zib</strong></article>
+<article class="card" data-id="A4" data-colour="blue" data-shape="square" data-antenna="true" data-spots="1"><small>A4</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, square body, antenna, 1 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><rect x="39" y="46" width="102" height="94" rx="3" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Zib</strong></article>
+<article class="card" data-id="A5" data-colour="blue" data-shape="square" data-antenna="true" data-spots="0"><small>A5</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, square body, antenna, 0 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><rect x="39" y="46" width="102" height="94" rx="3" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/></svg><strong>Zib</strong></article>
+<article class="card" data-id="A6" data-colour="blue" data-shape="round" data-antenna="true" data-spots="2"><small>A6</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, round body, antenna, 2 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><ellipse cx="90" cy="93" rx="55" ry="47" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Zib</strong></article>
+<article class="card" data-id="A7" data-colour="green" data-shape="square" data-antenna="false" data-spots="3"><small>A7</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, square body, no antenna, 3 spots"><rect x="39" y="46" width="102" height="94" rx="3" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="115" cy="110" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Mop</strong></article>
+<article class="card" data-id="A8" data-colour="green" data-shape="round" data-antenna="false" data-spots="1"><small>A8</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, round body, no antenna, 1 spots"><ellipse cx="90" cy="93" rx="55" ry="47" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Mop</strong></article>
+<article class="card" data-id="A9" data-colour="green" data-shape="square" data-antenna="false" data-spots="0"><small>A9</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, square body, no antenna, 0 spots"><rect x="39" y="46" width="102" height="94" rx="3" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/></svg><strong>Mop</strong></article>
+<article class="card" data-id="A10" data-colour="green" data-shape="round" data-antenna="false" data-spots="2"><small>A10</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, round body, no antenna, 2 spots"><ellipse cx="90" cy="93" rx="55" ry="47" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Mop</strong></article>
+<article class="card" data-id="A11" data-colour="green" data-shape="round" data-antenna="false" data-spots="3"><small>A11</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, round body, no antenna, 3 spots"><ellipse cx="90" cy="93" rx="55" ry="47" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="115" cy="110" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Mop</strong></article>
+<article class="card" data-id="A12" data-colour="green" data-shape="square" data-antenna="false" data-spots="1"><small>A12</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, square body, no antenna, 1 spots"><rect x="39" y="46" width="102" height="94" rx="3" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Mop</strong></article>
+</div>
+<footer>ALQ-AI × IEEE RAS UJ · Day 2 · Sheet 1 of 2 · Cut A1–A12. Keep class labels on these cards.</footer>
+</section>
+<section class="sheet student-sheet" aria-label="Student sheet 2: hidden test cards">
+<header><h2>Be the learner — hidden test cards</h2><p>Trainer: keep these cards in an envelope until the rule is written.<br>Step 2 — Apply the same rule to every card: new combinations check whether it holds.</p></header>
+<div class="grid test">
+<article class="card" data-id="T1" data-colour="blue" data-shape="square" data-antenna="true" data-spots="1"><small>T1</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, square body, antenna, 1 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><rect x="39" y="46" width="102" height="94" rx="3" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Class: __________</strong></article>
+<article class="card" data-id="T2" data-colour="green" data-shape="round" data-antenna="false" data-spots="3"><small>T2</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, round body, no antenna, 3 spots"><ellipse cx="90" cy="93" rx="55" ry="47" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="115" cy="110" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Class: __________</strong></article>
+<article class="card" data-id="T3" data-colour="red" data-shape="round" data-antenna="true" data-spots="0"><small>T3</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="red, round body, antenna, 0 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><ellipse cx="90" cy="93" rx="55" ry="47" fill="#dc4545" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/></svg><strong>Class: __________</strong></article>
+<article class="card" data-id="T4" data-colour="blue" data-shape="square" data-antenna="false" data-spots="2"><small>T4</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="blue, square body, no antenna, 2 spots"><rect x="39" y="46" width="102" height="94" rx="3" fill="#2b74d8" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Class: __________</strong></article>
+<article class="card" data-id="T5" data-colour="green" data-shape="square" data-antenna="true" data-spots="3"><small>T5</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="green, square body, antenna, 3 spots"><path d="M90 49 V18" stroke="#0b1f4b" stroke-width="5"/><circle cx="90" cy="14" r="7" fill="#0b1f4b"/><rect x="39" y="46" width="102" height="94" rx="3" fill="#21975b" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="91" cy="120" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/><circle class="spot" cx="115" cy="110" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Class: __________</strong></article>
+<article class="card" data-id="T6" data-colour="red" data-shape="round" data-antenna="false" data-spots="1"><small>T6</small><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 155" role="img" aria-label="red, round body, no antenna, 1 spots"><ellipse cx="90" cy="93" rx="55" ry="47" fill="#dc4545" stroke="#0b1f4b" stroke-width="2.5"/><circle cx="72" cy="76" r="5" fill="white"/><circle cx="108" cy="76" r="5" fill="white"/><circle cx="73" cy="76" r="2.5" fill="#0b1f4b"/><circle cx="109" cy="76" r="2.5" fill="#0b1f4b"/><path d="M79 89 Q90 99 101 89" fill="none" stroke="#0b1f4b" stroke-width="2.5"/><circle class="spot" cx="67" cy="114" r="7" fill="#fff" stroke="#0b1f4b" stroke-width="1.5"/></svg><strong>Class: __________</strong></article>
+</div>
+<div class="rule">
+<label>Team: __________________________________________</label>
+<label>Our rule (write before opening the hidden set):</label>
+<label>________________________________________________</label>
+<label>If we see red, our rule says: __________________________</label>
+<label>After the trainer reveals the key: correct ____ ÷ 6 = ____%</label>
+<p>Step 3 — Count every hidden card, including wrong or unanswered ones: an honest score tells us where our rule needs better evidence.</p>
+</div>
+<footer>ALQ-AI × IEEE RAS UJ · Day 2 · Sheet 2 of 2 · Cut T1–T6. No true labels appear on these fronts.<br>Invented creatures and rules are workshop teaching material. Sources: Google ML Glossary [1], dataset guidance [3]; learning activity [11][16], shortcuts [24] (see sources.md; same numbering as the deck).</footer>
+</section>
+<section class="sheet key" aria-label="Separate trainer answer key">
+<h1>Trainer only — separate answer key</h1>
+<p><strong>True rule: has antenna → Zib; no antenna → Mop.</strong> Shape and spots are irrelevant to this rule. Training data intentionally confound colour with class: all six Zibs are blue and all six Mops are green. Both candidate rules fit 12/12 training cards.</p>
+<p>Training labels: A1–A6 = Zib; A7–A12 = Mop. The simple shape/spot variations are deliberately mixed; they do not define class.</p>
+<table>
+<thead><tr><th>Card</th><th>Colour / antenna</th><th>True class</th><th>Blue → Zib;<br>else → Mop</th><th>Blue → Zib;<br>green → Mop;<br>red → no answer</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>Blue / yes</td><td>Zib</td><td>Zib ✓</td><td>Zib ✓</td></tr>
+<tr><td>T2</td><td>Green / no</td><td>Mop</td><td>Mop ✓</td><td>Mop ✓</td></tr>
+<tr><td>T3</td><td>Red / yes</td><td>Zib</td><td>Mop ✗</td><td>No answer ✗</td></tr>
+<tr><td>T4</td><td>Blue / no</td><td>Mop</td><td>Zib ✗</td><td>Zib ✗</td></tr>
+<tr><td>T5</td><td>Green / yes</td><td>Zib</td><td>Mop ✗</td><td>Mop ✗</td></tr>
+<tr><td>T6</td><td>Red / no</td><td>Mop</td><td>Mop ✓</td><td>No answer ✗</td></tr>
+</tbody></table>
+<p><strong>Score honestly:</strong> the complete binary rule “blue = Zib, everything else = Mop” scores <strong>3/6 = 50%</strong>. The colour lookup with no answer for unseen red scores <strong>2/6 ≈ 33.3%</strong>, counting both unanswered cards wrong. Antenna gives <strong>6/6 = 100%</strong>. “Blue = Zib” alone is incomplete: ask teams to commit to the remaining cases before testing. Do not promise every colour rule scores 2/6.</p>
+<p><strong>Step — why:</strong> reveal labels only after all six predictions are recorded — this keeps new answers from changing the rule mid-test. Count all six cards — omitting red would inflate the score. Compare rules — equally good practice scores can hide very different performance on new combinations.</p>
+<h2>Discussion questions</h2>
+<ul>
+<li>Which features helped you decide? Could two different rules fit all training cards?</li>
+<li>Which hidden cards distinguished colour from antenna? What did your rule do with red?</li>
+<li>What extra training cards would separate the two explanations?</li>
+<li>How could a webcam background become a similar shortcut?</li>
+<li>If you improve your rule after seeing these answers, why would you need a new untouched final set?</li>
+</ul>
+<p>The intended rule is supplied by the activity designer; the original 12 cards alone cannot prove it uniquely. Do not claim this activity establishes how a neural network literally reasons.</p>
+<footer>Concept sources (deck appendix numbering): [1] <a href="https://developers.google.com/machine-learning/glossary">Google ML Glossary</a> · [3] <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets">Google dataset guidance</a>.<br>Learning activity [11][16]; shortcuts [24]. Full references: <a href="sources.md">sources.md</a>.<br>ALQ-AI × IEEE RAS UJ · Day 2 · Trainer key, excluded from the two student sheets.</footer>
+</section>
+</main>
+<script>
+const keyButton=document.getElementById('key');
+function setKey(show){document.body.classList.toggle('key-mode',show);keyButton.setAttribute('aria-pressed',String(show));}
+keyButton.addEventListener('click',()=>setKey(!document.body.classList.contains('key-mode')));
+document.getElementById('students').addEventListener('click',()=>setKey(false));
+document.getElementById('print').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>
+

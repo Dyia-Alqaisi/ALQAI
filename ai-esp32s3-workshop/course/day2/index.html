@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 2 · How machines learn</title>
+<!-- ALQ-AI Deck Engine. Edit slides below: one <section class="slide"> each.
+     Keys: → next · ← back · O overview · P presenter notes · A show all · M motion · ? help -->
+<meta name="deck-footer" content="Day 2 · How machines learn: build, break, repair">
+<meta name="deck-logo" content="../../assets/ALQAI-Full-Light-Surface.png">
+<link rel="stylesheet" href="../../../deck-engine/deck.css">
+<style>
+/* Day-2-only pieces: creature cards, threshold trainer, confusion tally */
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.cards.test{grid-template-columns:repeat(6,1fr)}
+.crd{background:#fff;border:2px solid var(--line);border-radius:18px;padding:6px 6px 10px;text-align:center;box-shadow:0 8px 20px rgba(11,31,75,.07)}
+.crd svg{width:100%;height:170px;display:block}
+.cards.test .crd svg{height:200px}
+.crd b{font-size:24px;display:block;color:var(--navy)}
+.crd small{font-size:18px;color:var(--mute)}
+.crd.zib{border-color:#9cc9f3}.crd.mop{border-color:#cfe5d9}
+.crd .ans{display:block;font-size:22px;font-weight:700;margin-top:4px;min-height:30px}
+.crd .ans em{display:block;font-style:normal;font-size:18px;font-weight:700}.crd .ans.ok em{color:var(--green)}.crd .ans.no em{color:var(--red)}
+.trainer{position:relative}
+#th{width:100%;height:34px;accent-color:var(--cyan);position:relative;z-index:12;margin-top:6px}
+.score{display:flex;gap:22px;align-items:center;font-size:30px;font-weight:700;color:var(--navy)}
+.score .big{font-size:64px;color:var(--red);min-width:70px;text-align:center}
+.score .big.best{color:var(--green)}
+.tbtn{font:700 24px Plex,Arial;padding:14px 26px;border-radius:14px;border:none;cursor:pointer;background:var(--navy);color:#fff;position:relative;z-index:12}
+.tbtn:focus-visible,#th:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
+.cm{display:grid;grid-template-columns:200px 1fr 1fr;gap:10px;font-size:26px;font-weight:700;text-align:center}
+.cm div{border-radius:14px;padding:16px 8px;background:rgba(11,31,75,.05);color:var(--navy)}
+.cm .h{background:none;color:var(--mute);font-size:22px}
+.cm .g{background:#E3F6EE;color:var(--green);font-size:54px}.cm .r{background:#FDE7E7;color:var(--red);font-size:54px}
+.trials{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.trials span{border-radius:10px;padding:8px 2px;text-align:center;font-size:18px;font-weight:700;background:rgba(11,31,75,.05);color:var(--mute);transition:all .3s}
+.trials span.in-ok{background:#E3F6EE;color:var(--green)}.trials span.in-no{background:#FDE7E7;color:var(--red)}
+.steps3 li{margin:10px 0}
+.why{display:block;font-size:22px;color:var(--mute);font-weight:400;margin-top:2px}
+.help-link{position:absolute;right:100px;top:132px;font:700 21px Plex,Arial;color:var(--cyan);text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:6px 14px;background:#fff;z-index:12}
+#back-btn{position:fixed;left:20px;bottom:20px;z-index:30;display:none;font:700 18px Plex,Arial;padding:12px 18px;border-radius:12px;border:none;background:var(--cyan);color:#fff;cursor:pointer}
+.fitsvg svg.dia{height:var(--h);width:100%}
+.crd small,.crd .ans em,.trials span{font-size:22px!important}
+.refs{font-size:22px!important;overflow-wrap:anywhere}
+@media print,(prefers-reduced-motion:reduce){#wave-rule path{stroke-dashoffset:0!important}}
+body.nomotion #wave-rule path{stroke-dashoffset:0!important}
+@media print{.help-link,#back-btn,.tbtn,#th{display:none!important}}
+</style>
+</head>
+<body>
+<main class="deck">
+<!-- ===================== PART 1 · FROM RULES TO EXAMPLES ===================== -->
+
+<section class="slide dark" id="cover" data-part="Day 2 of 6" data-src="[1] [8]" data-title="Cover">
+  <div class="kicker" data-anim="fade">Edge AI on the ESP32-S3 · IEEE RAS UJ × ALQ-AI</div>
+  <h1 data-anim="up" data-delay=".1" style="margin-top:18px">How machines<br><em>learn from examples</em></h1>
+  <div class="bar" data-anim="left" data-delay=".3"></div>
+  <p class="lead" data-anim="up" data-delay=".4" style="max-width:860px">Yesterday we wrote a rule. Today we let a model find the pattern, then test it, break it and repair it.</p>
+  <div data-anim="zoom" data-delay=".6" style="position:absolute;right:100px;top:290px;width:780px">
+    <svg class="dia" viewBox="0 0 780 440" aria-label="Examples go into training, which builds a model that is tested, broken and repaired in a loop">
+      <g font-weight="700" text-anchor="middle" font-size="24">
+        <circle cx="390" cy="220" r="150" fill="none" stroke="#A8D8F7" stroke-width="4" stroke-dasharray="10 12" opacity=".7"/>
+        <rect x="300" y="170" width="180" height="100" rx="50" fill="#fff"/><text x="390" y="230" fill="#0B1F4B">model</text>
+        <g fill="#A8D8F7"><text x="390" y="50">BUILD</text><text x="610" y="228">MEASURE</text><text x="390" y="410">BREAK</text><text x="160" y="228">REPAIR</text></g>
+      </g>
+      <circle r="13" fill="#2B94EF"><animateMotion dur="6s" repeatCount="indefinite" path="M390 70 A150 150 0 1 1 389.9 70"/></circle>
+      <circle r="9" fill="#FFC978"><animateMotion dur="6s" begin="-3s" repeatCount="indefinite" path="M390 70 A150 150 0 1 1 389.9 70"/></circle>
+    </svg>
+  </div>
+  <div class="row" data-anim="up" data-delay=".8" style="position:absolute;left:100px;bottom:150px;gap:14px">
+    <span class="pill">3 HOURS</span><span class="pill">3 LABS</span><span class="pill">NO CODE TODAY</span>
+  </div>
+  <img src="../../assets/ras-ieee-lockup.png" alt="IEEE RAS" data-anim="fade" data-delay="1" style="position:absolute;right:100px;bottom:140px;height:70px;filter:brightness(0) invert(1);opacity:.9">
+  <aside class="notes"><b>Say:</b> "Yesterday your alarm followed a rule you wrote. Today a model will learn a pattern from examples. Then we try to break it, and repair it."<br><b>Why this opening:</b> it links to Day 1 and sets the one loop of the whole day (build → measure → break → repair).</aside>
+</section>
+
+<section class="slide" id="recap" data-part="Part 1 · Rules → examples" data-src="[1]" data-title="Recap: a rule we wrote">
+  <div class="kicker" data-anim="fade">Yesterday · Day 1</div>
+  <h2 data-anim="up">Our alarm used a rule <em>we chose</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2">
+      <h3>The rule</h3>
+      <pre style="margin-top:12px;font-size:30px"><span class="k">if</span> (distance &lt; 10) alarm();</pre>
+      <p class="small">A person picked the number <b>10 cm</b>.</p>
+    </div>
+    <div class="card amber step" data-anim="right">
+      <h3>Two questions</h3>
+      <ul class="dots"><li>Why 10 and not 12?</li><li>Who decides what "too close" means: us, or the people who use the alarm?</li></ul>
+    </div>
+  </div>
+  <div class="banner step" data-anim="up">Keep this number in mind. Later today, <b>the computer will choose it from examples</b>.</div>
+  <aside class="notes"><b>Say:</b> "We chose 10 cm by hand. That works for a defined task." Press → for the two questions; take 1–2 answers.<br><b>Why:</b> the hand-chosen threshold returns on the training slide, so students see training as "choosing the number from examples".</aside>
+</section>
+
+<section class="slide" id="wave-rule" data-part="Part 1 · Rules → examples" data-src="[1] [6]" data-title="Write a rule for a wave">
+  <div class="kicker" data-anim="fade">Same sensor, harder question</div>
+  <h2 data-anim="up">Can you write a rule for <em>"a hand is waving"</em>?</h2>
+  <div class="row mt" style="gap:30px">
+    <div class="box fitsvg" style="flex:1.25;--h:420px" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 900 420" aria-label="Distance over time: a still hand gives a flat line, a waving hand goes up and down">
+      <g font-size="22" font-weight="700">
+        <text x="20" y="40" fill="#5E6F92">distance (cm) over 3 seconds · example readings</text>
+        <line x1="60" y1="180" x2="880" y2="180" stroke="#D3E4F5" stroke-width="2"/><line x1="60" y1="390" x2="880" y2="390" stroke="#D3E4F5" stroke-width="2"/>
+        <text x="70" y="80" fill="#1E9E6A">hand still</text><text x="70" y="250" fill="#2B94EF">hand waving</text>
+      </g>
+      <polyline fill="none" stroke="#1E9E6A" stroke-width="6" stroke-linejoin="round" points="60,130 120,128 180,133 240,129 300,131 360,127 420,132 480,130 540,128 600,133 660,129 720,131 780,128 880,130"/>
+      <path d="M60 330 C110 260 150 260 200 330 S290 400 340 330 S430 260 480 330 S570 400 620 330 S710 260 760 330 S850 400 880 340" fill="none" stroke="#2B94EF" stroke-width="6" stroke-dasharray="1400" stroke-dashoffset="1400"><animate attributeName="stroke-dashoffset" from="1400" to="0" dur="3s" repeatCount="indefinite"/></path>
+    </svg></div>
+    <div style="flex:1">
+      <div class="card" data-anim="right" data-delay=".3"><h3>Try a rule</h3><p>"If the distance changes by more than <b>8 cm</b> within 1 second → wave."</p></div>
+      <div class="card amber mt step" data-anim="up"><h3>Now test its assumptions</h3><ul class="dots"><li>A hand far away? A slow wave?</li><li>Someone walks past?</li><li>A different person's hand?</li></ul></div>
+    </div>
+  </div>
+  <p class="note step" data-anim="fade">A rule can work for a defined case. When there are many cases, there is <b>another approach: learn from examples</b>.</p>
+  <aside class="notes"><b>Ask:</b> pairs write one rule (2 min). Press → and test it against each case. Do <b>not</b> say "rules fail": a careful rule may work in controlled conditions [agreed with Codex].<br><b>Why:</b> students feel how many cases a rule must cover, so the idea of learning from examples answers a problem they just met.<br><b>Bridge:</b> "What does 'learn from examples' look like? Let me show you one."</aside>
+</section>
+
+<section class="slide" id="demo" data-part="Part 1 · Rules → examples" data-src="[6] [7] [13]" data-title="A model that learned">
+  <div class="kicker" data-anim="fade">Another approach · live demo</div>
+  <h2 data-anim="up">This model was never given a rule. <em>Only examples.</em></h2>
+  <div class="row mt" style="gap:36px;align-items:center">
+    <div class="box fitsvg" style="flex:1.1;--h:440px" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 760 440" aria-label="A camera sees an ESP32 board; the model predicts board with a high score">
+      <rect x="20" y="20" width="720" height="400" rx="22" fill="#0B1F4B"/>
+      <text x="50" y="66" font-size="22" font-weight="700" fill="#A8D8F7">webcam</text>
+      <circle cx="700" cy="58" r="10" fill="#D64545" class="blink loop"/>
+      <g transform="translate(250 120) rotate(-8)"><rect width="250" height="150" rx="10" fill="#1E4FA8"/><rect x="80" y="40" width="90" height="70" rx="6" fill="#C9D3E0"/><g fill="#FFD479"><circle cx="20" cy="20" r="5"/><circle cx="20" cy="45" r="5"/><circle cx="20" cy="70" r="5"/><circle cx="20" cy="95" r="5"/><circle cx="20" cy="120" r="5"/><circle cx="230" cy="20" r="5"/><circle cx="230" cy="45" r="5"/><circle cx="230" cy="70" r="5"/><circle cx="230" cy="95" r="5"/><circle cx="230" cy="120" r="5"/></g></g>
+      <text x="380" y="380" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">ESP32-S3 board</text>
+    </svg></div>
+    <div style="flex:1">
+      <div class="card" data-anim="right" data-delay=".3"><h3>Prediction</h3>
+        <p style="margin-top:6px"><b>board</b></p><div style="height:30px;border-radius:15px;background:var(--ice);overflow:hidden"><div class="grow" style="height:100%;width:94%;background:var(--green);border-radius:15px"></div></div>
+        <p style="margin-top:14px"><b>breadboard</b></p><div style="height:30px;border-radius:15px;background:var(--ice);overflow:hidden"><div style="height:100%;width:6%;background:var(--mute);border-radius:15px"></div></div>
+      </div>
+      <p class="note step" data-anim="fade">It learned from about <b>50 photos of each object</b>. Today every pair builds one.</p>
+    </div>
+  </div>
+  <aside class="notes"><b>Do:</b> switch to the prepared Teachable Machine project; show the board, then the breadboard, then both. Back to the slide.<br><b>Why:</b> show a working result before any theory (fast.ai Lesson 1 [13]); students now want to know how it was made.<br><b>Bridge:</b> "How could examples teach a computer anything? You will be the computer first."</aside>
+</section>
+
+<section class="slide" id="today" data-part="Part 1 · Rules → examples" data-src="[1] [10]" data-title="Today's plan">
+  <div class="kicker" data-anim="fade">Today · one loop, three labs</div>
+  <h2 data-anim="up">Build it. Measure it. Break it. <em>Repair it.</em></h2>
+  <div class="cols-4 mt2">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">A</div><h3 style="margin-top:14px">Build</h3><p>Collect photos, train, try it.</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">✓</div><h3 style="margin-top:14px">Measure</h3><p>Count right and wrong answers fairly.</p></div>
+    <div class="card amber" data-anim="up" data-delay=".3"><div class="num">B</div><h3 style="margin-top:14px">Break</h3><p>Change one thing. Does it still work?</p></div>
+    <div class="card ok" data-anim="up" data-delay=".4"><div class="num">C</div><h3 style="margin-top:14px">Repair</h3><p>Fix the data, then a final fair test.</p></div>
+  </div>
+  <div class="map mt2" data-anim="fade" data-delay=".6"><span class="done">1 A rule</span><span class="here">2 Learning</span><span>3 Motion</span><span>4 Sound</span><span>5 Vision</span><span>6 Project</span></div>
+  <p class="note" data-anim="fade" data-delay=".7">The day ends where Day 3 starts. <b>First, you will learn a pattern from examples yourself.</b></p>
+  <aside class="notes"><b>Say:</b> "This is the whole day. Each step answers a question the previous one leaves open."<br><b>Why:</b> beginners follow better when they can see the path before walking it.</aside>
+</section>
+
+<section class="slide" id="learner" data-part="Part 1 · Be the learner" data-src="[11] [16]" data-title="Be the learner: training cards">
+  <div class="kicker" data-anim="fade">Activity · 12 min · paper cards</div>
+  <h2 data-anim="up">You are the model. <em>Learn what a Zib is.</em></h2>
+  <div class="cards mt" id="train-cards" data-anim="up" data-delay=".2"></div>
+  <div class="banner step" data-anim="up">Each pair: write <b>one complete rule</b>. Decide what it says for <b>blue, green and red</b> before you see new cards.</div>
+  <aside class="notes"><b>Do:</b> each pair gets the 12 labelled training cards (A1–A12, from <code>cards.html</code>).<br><b>Why:</b> students learn a pattern from labelled examples with no computer, so "training" means something they have done (AI4K12 Big Idea 3 [11]; unplugged-first, Michaeli et al. [16]).<br><b>Don't hint.</b> Many pairs will choose colour (every Zib here is blue). That is the point of the next slide. Ask each pair to commit to what their rule says for red before testing.</aside>
+</section>
+
+<section class="slide" id="learner-test" data-part="Part 1 · Be the learner" data-src="[11] [16] [24]" data-title="Be the learner: hidden test">
+  <div class="kicker" data-anim="fade">Now test your rule on cards you have never seen</div>
+  <h2 data-anim="up">Zib or Mop? <em>Write your 6 answers.</em></h2>
+  <div class="cards test mt" id="test-cards" data-anim="up" data-delay=".2"></div>
+  <span class="step demo" data-demo="answers"></span>
+  <div class="cols-2 mt">
+    <div class="card warn step" data-anim="up"><h3>Blue → Zib, otherwise Mop</h3><p>Fits all 12 training cards. <b>3 / 6</b> on new cards.</p></div>
+    <div class="card ok step" data-anim="up"><h3>Antenna → Zib, no antenna → Mop</h3><p>Also fits all 12. <b>6 / 6</b> on new cards: the pattern we hid.</p></div>
+  </div>
+  <aside class="notes"><b>Do:</b> show T1–T6; pairs write answers. Press → to reveal the answers, then the two rules.<br><b>Ask:</b> "Which feature did you use? Why did it look right?" In the training cards colour and antenna always went together, so colour was a <b>shortcut</b> [24].<br><b>Why:</b> students feel the gap between "right on practice" and "right on new examples" before any vocabulary. Lab B tests the same idea with photos.<br><b>Scoring note:</b> a colour rule that gives no answer for red scores 2/6 (unanswered = wrong). See the key in <code>cards.html</code>.<br><b>Bridge:</b> "You just did machine learning. Let's name each part."</aside>
+</section>
+
+<!-- ===================== PART 2 · NAME IT AND SEE TRAINING ===================== -->
+
+<section class="slide" id="words" data-part="Part 2 · Name it" data-src="[1]" data-title="Name what we did">
+  <div class="kicker" data-anim="fade">What you just did, in ML words</div>
+  <h2 data-anim="up">Example, label, feature, <em>model, prediction</em></h2>
+  <table class="t mt" data-anim="up" data-delay=".2">
+    <tr><th style="width:300px">Word</th><th>Meaning</th><th style="width:520px">In the card game</th></tr>
+    <tr><td><b>Example</b></td><td>One piece of data</td><td>One card</td></tr>
+    <tr class="step"><td><b>Label</b></td><td>The correct answer for an example</td><td>"Zib" or "Mop" written on it</td></tr>
+    <tr class="step"><td><b>Feature</b></td><td>A property the model uses as input</td><td>colour, antenna, spots, shape</td></tr>
+    <tr class="step"><td><b>Model</b></td><td>What training produces: a learned way to decide</td><td>your rule</td></tr>
+    <tr class="step"><td><b>Prediction</b></td><td>The model's answer for a new example</td><td>your answers for T1–T6</td></tr>
+  </table>
+  <p class="note step" data-anim="fade">Predicting a <b>category</b> (Zib or Mop) = <b>classification</b>. Predicting a <b>number</b> (a price, a distance) = regression. Today: classification.</p>
+  <aside class="notes">Definitions follow the Google ML Glossary [1]. Press → for one word at a time, and ask the room for the card-game column before revealing it.<br><b>Why:</b> vocabulary comes after the experience, so each word attaches to something students did.<br><b>Bridge:</b> "So what does training actually change? Let's watch it."</aside>
+</section>
+
+<section class="slide" id="trainer" data-part="Part 2 · See training" data-src="[1] [2] [5]" data-title="You be the trainer">
+  <div class="kicker" data-anim="fade">Back to Day 1 · a threshold = the dividing number</div>
+  <h2 data-anim="up">Choose the threshold. <em>Count the mistakes.</em></h2>
+  <div class="box trainer mt" data-anim="zoom" data-delay=".2" style="padding:22px 30px">
+    <svg class="dia" id="th-svg" viewBox="0 0 1600 300" style="width:100%;height:300px" aria-label="Labelled distance examples on a line with a movable threshold"></svg>
+    <input type="range" id="th" min="0" max="40" step="0.5" value="10" aria-label="Threshold in centimetres">
+  </div>
+  <div class="row mt" style="align-items:center;justify-content:space-between">
+    <div class="score">Threshold <span id="th-val" style="color:var(--cyan)">10 cm</span> → mistakes <span class="big" id="th-err">2</span></div>
+    <div class="row" style="gap:12px"><span class="chip r">● felt too close</span><span class="chip g">● felt fine</span></div>
+  </div>
+  <span class="step demo" data-demo="t20"></span><span class="step demo" data-demo="t12"></span>
+  <p class="note step" data-anim="fade">Our 10 cm makes <b>2 mistakes</b> on these examples. Can you do better? Is <b>0</b> possible?</p>
+  <aside class="notes"><b>Data:</b> 14 example readings, each labelled by a person ("felt too close" / "felt fine"). Illustration values.<br><b>Do:</b> drag the slider, or press → (20 cm, then 12 cm). Mistake = a red dot at or right of the line, or a green dot left of it.<br><b>Answer:</b> the best threshold still makes 1 mistake: the examples overlap (12 cm felt fine, 13 cm felt too close). Real data is like this.<br><b>Why:</b> "guess → count mistakes → adjust" is training, with no maths (Google MLCC loss idea [5], simplified).</aside>
+</section>
+
+<section class="slide" id="auto-train" data-part="Part 2 · See training" data-src="[1] [5] [7]" data-title="The computer trains">
+  <div class="kicker" data-anim="fade">Now let the computer do it · a simple model with one number</div>
+  <h2 data-anim="up">Training = <em>try, count mistakes, keep the best</em></h2>
+  <div class="box mt" data-anim="zoom" data-delay=".2" style="padding:22px 30px">
+    <svg class="dia" id="auto-svg" viewBox="0 0 1600 400" style="width:100%;height:380px" aria-label="The computer sweeps thresholds and plots mistakes for each; the lowest point is chosen"></svg>
+  </div>
+  <div class="row mt" style="align-items:center;gap:24px"><button class="tbtn" id="auto-btn">▶ Train</button><div class="score" id="auto-out" style="font-size:28px">Press Train.</div></div>
+  <span class="step demo" data-demo="auto"></span>
+  <div class="banner step" data-anim="up">The <b>examples stay the same</b>. Training changes the <b>model's number</b>. Teachable Machine changes many numbers to reduce its errors.</div>
+  <aside class="notes"><b>Do:</b> press Train (or →). The computer tries every threshold from 0 to 40 cm, counts mistakes on the labelled examples, and keeps the first with the fewest: 11.5 cm, 1 mistake.<br><b>Say:</b> "Day 1: we chose 10 cm. Today: the computer chose 11.5 cm from examples."<br><b>Honest note:</b> this demo checks thresholds in 0.5 cm steps and keeps the first with the fewest mistakes. Teachable Machine reuses pretrained image features and trains a classifier with an optimizer (Adam) and a different error measure (cross-entropy) [7]; it does not sweep thresholds. Same idea: predict, measure error, adjust [5].<br><b>Bridge:</b> "If training uses examples, which examples can we use to check it fairly?"</aside>
+</section>
+
+<section class="slide" id="exam" data-part="Part 2 · Fair testing" data-src="[1] [3] [7]" data-title="Practice, mock, final">
+  <div class="kicker" data-anim="fade">Checking a model is like an exam</div>
+  <h2 data-anim="up">Never check a model on <em>its own practice questions</em></h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".2"><h3>Practice questions</h3><p><b>Training examples.</b> The model learns from these.</p></div>
+    <div class="card amber step" data-anim="up"><h3>Mock exam</h3><p><b>Development checks</b> (often called validation). We look at them and improve.</p></div>
+    <div class="card ok step" data-anim="up"><h3>Final exam</h3><p><b>Test examples.</b> Unseen. Used <b>once</b>, at the end. No changes after.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Remember the Zib cards: <b>both rules fitted practice</b>. Only <b>new cards</b> showed which one learned the pattern.</div>
+  <aside class="notes">Training / validation / test sets: Google MLCC [3]; glossary [1].<br><b>Say:</b> "If you study only the exact exam questions, a high score says nothing about what you understand."<br><b>Note:</b> Teachable Machine also holds back some photos inside the tool. Our own checks with the webcam are separate from that.<br><b>Bridge:</b> "So before we collect anything, we plan our final exam."</aside>
+</section>
+
+<section class="slide" id="plan-lab" data-part="Part 2 · Prepare" data-src="[3] [6] [14]" data-title="Prepare the experiment">
+  <div class="kicker" data-anim="fade">Before Lab A · 10 min</div>
+  <h2 data-anim="up">Plan the experiment <em>before</em> you collect</h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".2"><h3>1 · Two objects</h3><p><b>ESP32 board</b> vs <b>breadboard</b>.</p><p class="small">Backup: pen vs notebook.</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><h3>2 · Roles</h3><p><b>Operator</b> collects. <b>Recorder</b> writes. <b>Tester</b> guards the final photos.</p><p class="small">Pairs: recorder also tests. Rotate at Labs B and C.</p></div>
+    <div class="card ok" data-anim="up" data-delay=".4"><h3>3 · Final exam photos</h3><p>Tester takes <b>10 new photos</b> (5 per object) and keeps them in a separate folder. Don't show them to the model until Lab C.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Photograph <b>objects, not classmates</b>. A model only needs the data its task needs.</div>
+  <aside class="notes"><b>Why each step:</b> two objects = the smallest real classifier; roles keep both partners active and the worksheet honest; reserving the final photos first stops the final answers from guiding our repair ("studying the exam") [3].<br><b>Privacy:</b> collect only what the task needs (responsible AI, Harvard TinyML [14]).</aside>
+</section>
+
+<section class="slide" id="lab-a" data-part="Lab A · 25 min" data-src="[1] [3] [6] [7] [12]" data-title="Lab A: build">
+  <div class="kicker" data-anim="fade">Lab A · Build · teachablemachine.withgoogle.com</div>
+  <h2 data-anim="up">Collect, train, <em>try</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3" style="padding-left:34px;font-size:26px;color:var(--body)">
+      <li class="step"><b>Get Started → Image Project → Standard</b><span class="why">Why: our input is a photo. No sign-in needed.</span></li>
+      <li class="step"><b>Rename classes:</b> board, breadboard<span class="why">Why: these are your labels.</span></li>
+      <li class="step"><b>Webcam → hold to record</b> 40–60 photos per class. Move the object.<span class="why">Why: different angles and distances = variety.</span></li>
+      <li class="step"><b>Train Model</b> (default settings), then <b>download the project</b>.<span class="why">Why: training runs in your browser; the file lets you recover.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Record 10 trials</h3>
+      <p><b>10 new showings</b>, 5 per object, alternating. Show once, wait <b>2 s</b>, write the <b>top class</b>, remove the object.</p>
+      <p class="small">Why: everyone counts the same way. 1 showing = 1 trial, not every video frame.</p>
+      <h3 style="margin-top:22px">Checkpoint ✓</h3><p>10 trials written on the worksheet.</p></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> ~3 min setup, 9 collect, 5 train, 5 trials, 3 spare. Swap roles halfway.<br>Variety in examples matters more than repeating the same view (Edge Impulse motion tutorial: vary speed and orientation [10]; Hong et al. [12]).<br><b>If training is slow:</b> fewer photos (30/class) or use the fallback project.<br><b>Bridge:</b> "The preview looks great. But how do we judge it fairly?"</aside>
+</section>
+
+<section class="slide dark" id="break" data-part="Break" data-title="Break">
+  <div style="display:grid;place-items:center;height:760px;text-align:center">
+    <div><h1 data-anim="zoom" style="font-size:130px">Break · <em>10 min</em></h1>
+    <p class="lead" data-anim="up" data-delay=".3" style="margin:30px auto 0">Check your project <b>download</b> exists, then leave the tab open. Back in 10 min: how good is your model, <b>really</b>?</p></div>
+  </div>
+  <aside class="notes">Static screen. Before the break: every pair has 10 trials recorded? Help the slowest pair now.</aside>
+</section>
+
+<!-- ===================== PART 3 · MEASURE, BREAK, REPAIR ===================== -->
+
+<section class="slide" id="accuracy" data-part="Part 3 · Measure" data-src="[2] [9]" data-title="Accuracy">
+  <div class="kicker" data-anim="fade">How good is it, really?</div>
+  <h2 data-anim="up">Accuracy = <em>correct ÷ total</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Your 10 trials</h3><p style="font-size:44px;font-weight:700;color:var(--navy);margin-top:10px">8 correct ÷ 10 = <span style="color:var(--green)">80%</span></p><p class="small">Example numbers. Use yours.</p></div>
+    <div class="card warn step" data-anim="right"><h3>Not accuracy</h3><p>The preview bar says <b>"board 97%"</b>. That is the model's <b>score for one photo</b>, not how often it is right.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">One number can hide a problem: <b>which</b> object does it get wrong?</div>
+  <aside class="notes">Accuracy definition: Google MLCC [2]. Edge Impulse also reports accuracy per class [9].<br><b>Why:</b> beginners often trust one headline number; Hong et al. found novices tested their models with little variation [12]. Separating the preview score from measured accuracy is our teaching goal.<br><b>Bridge:</b> "Let's sort the mistakes by object."</aside>
+</section>
+
+<section class="slide" id="confusion" data-part="Part 3 · Measure" data-src="[2] [9]" data-title="Confusion matrix">
+  <div class="kicker" data-anim="fade">Count first, name it second</div>
+  <h2 data-anim="up">Sort the 10 trials into <em>a 2 × 2 table</em></h2>
+  <div class="trials mt" id="trials" data-anim="up" data-delay=".2"></div>
+  <p class="note" style="margin-top:8px">B = board · BB = breadboard · true → predicted</p>
+  <span class="step demo" data-demo="fill"></span>
+  <div class="row mt2" style="gap:50px;align-items:center">
+    <div class="cm" id="cm" style="flex:1.2">
+      <div class="h"></div><div class="h">predicted<br>board</div><div class="h">predicted<br>breadboard</div>
+      <div class="h" style="text-align:right">true board</div><div class="g" id="c00">0</div><div class="r" id="c01">0</div>
+      <div class="h" style="text-align:right">true breadboard</div><div class="r" id="c10">0</div><div class="g" id="c11">0</div>
+    </div>
+    <div style="flex:1">
+      <p class="lead step" data-anim="fade" style="font-size:30px">This table is called a <b>confusion matrix</b>: it shows <b>what the model confuses with what</b>.</p>
+      <p class="note step" data-anim="fade">Green = correct. Red = mistakes. Accuracy = green ÷ all = <b>8 / 10</b>.</p>
+    </div>
+  </div>
+  <aside class="notes"><b>Do:</b> press → once to drop the 10 example trials into the table one by one, then → for the name and the accuracy.<br>Confusion matrix: Google MLCC [2]; Edge Impulse model testing [9].<br><b>Why:</b> counting first makes the matrix a tally students made, not a new abstract object.<br><b>Students:</b> fill the Lab A table on the worksheet with their own 10 trials.</aside>
+</section>
+
+<section class="slide" id="lab-b" data-part="Lab B · 20 min" data-src="[9] [24]" data-title="Lab B: break it">
+  <div class="kicker" data-anim="fade">Lab B · Investigate</div>
+  <h2 data-anim="up">Change <em>one</em> thing. Predict first. Then test.</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Choose ONE change</h3><div class="row" style="flex-wrap:wrap;gap:12px;margin-top:8px"><span class="chip">background</span><span class="chip">who holds it</span><span class="chip">distance</span><span class="chip">angle</span><span class="chip">lighting</span></div>
+      <p class="small" style="margin-top:18px">Why only one: then the cause is easier to find.</p></div>
+    <div class="card amber step" data-anim="right"><h3>Steps</h3><ul class="dots">
+      <li>Write your <b>prediction</b>: will it still work?</li><li>Run <b>10 trials</b> (5 per object)</li><li>Fill the 2 × 2 table</li><li>Write <b>one suspected cause</b></li></ul></div>
+  </div>
+  <div class="banner step" data-anim="up">If it still works, that is a result too. <b>Ask why.</b></div>
+  <aside class="notes"><b>Why:</b> a change of condition shows what the model really relies on (testing on unseen conditions, Edge Impulse [9]).<br>Ten trials suggest a cause; they do not prove it. Students use the Lab B table on the worksheet.<br><b>If no pair finds a failure:</b> show the prepared failure example (model trained on one background, tested on another).<br><b>Bridge:</b> "Let's collect the causes you found."</aside>
+</section>
+
+<section class="slide" id="why-fail" data-part="Part 3 · Explain" data-src="[24] [4] [12]" data-title="Why models fail">
+  <div class="kicker" data-anim="fade">What did the model really learn?</div>
+  <h2 data-anim="up">Models learn <em>whatever works on the examples</em></h2>
+  <div class="cols-3 mt">
+    <div class="card warn" data-anim="up" data-delay=".2"><h3>Shortcut</h3><p>Every board photo had the same table behind it. The model may use <b>the table</b> as its clue.</p><p class="small">Like "blue = Zib".</p></div>
+    <div class="card amber step" data-anim="up"><h3>Missing variety</h3><p>Only one angle, one person, one light. New conditions = unknown.</p></div>
+    <div class="card step" data-anim="up"><h3>Wrong labels</h3><p>A breadboard photo saved in the "board" class teaches the wrong answer.</p></div>
+  </div>
+  <div class="banner step" data-anim="up"><b>60 near-identical photos</b> add little. <b>Different</b> views of both objects help.</div>
+  <aside class="notes">Shortcut learning: Geirhos et al. [24]. "Same example many times" is a common beginner misconception (Hong et al. [12]).<br><b>Ask:</b> each pair says which cause fits their Lab B result.<br><b>Bridge:</b> "There is a name for learning the practice questions too well."</aside>
+</section>
+
+<section class="slide" id="fit" data-part="Part 3 · Explain" data-src="[4] [1]" data-title="Memorising vs understanding">
+  <div class="kicker" data-anim="fade">Memorising vs understanding</div>
+  <h2 data-anim="up">Too simple, just right, <em>memorised</em></h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".1"><svg class="dia" viewBox="0 0 400 260" style="height:230px;width:100%" aria-label="A straight boundary that misses the pattern"><use href="#dots"/><line x1="200" y1="10" x2="200" y2="250" stroke="#0B1F4B" stroke-width="5"/></svg><h3>Underfitting</h3><p>Too simple. Wrong even on practice.</p></div>
+    <div class="card ok" data-anim="up" data-delay=".25"><svg class="dia" viewBox="0 0 400 260" style="height:230px;width:100%" aria-label="A smooth curved boundary that follows the general pattern"><use href="#dots"/><path d="M110 10 C170 80 250 120 300 250" fill="none" stroke="#1E9E6A" stroke-width="5"/></svg><h3>Good fit</h3><p>Learns the general pattern. Works on new examples.</p></div>
+    <div class="card warn" data-anim="up" data-delay=".4"><svg class="dia" viewBox="0 0 400 260" style="height:230px;width:100%" aria-label="A wiggly boundary that wraps around every practice point"><use href="#dots"/><path d="M110 10 C150 60 90 90 160 110 C230 125 170 160 240 170 C300 180 200 210 300 250" fill="none" stroke="#D64545" stroke-width="5"/></svg><h3>Overfitting</h3><p>Much better on practice than on new examples.</p></div>
+  </div>
+  <svg width="0" height="0" style="position:absolute"><defs><g id="dots"><g fill="#2B94EF"><circle cx="60" cy="50" r="11"/><circle cx="90" cy="120" r="11"/><circle cx="130" cy="200" r="11"/><circle cx="60" cy="210" r="11"/><circle cx="160" cy="150" r="11"/><circle cx="200" cy="230" r="11"/><circle cx="140" cy="100" r="11"/></g><g fill="#FFC978" stroke="#B87503" stroke-width="2"><circle cx="250" cy="60" r="11"/><circle cx="330" cy="120" r="11"/><circle cx="300" cy="40" r="11"/><circle cx="350" cy="200" r="11"/><circle cx="260" cy="150" r="11"/><circle cx="200" cy="40" r="11"/><circle cx="160" cy="65" r="11"/></g></g></defs></svg>
+  <p class="note step" data-anim="fade">A Lab B failure does not prove overfitting. First check <b>labels, framing and missing views</b>.</p>
+  <aside class="notes">Overfitting and underfitting: Google MLCC [4]; glossary [1]. Pictures only, no maths.<br><b>Say:</b> "Overfitting = memorising the practice questions. Underfitting = not studying enough to see the pattern."<br><b>Bridge:</b> "Before we repair: why does a mistake matter at all?"</aside>
+</section>
+
+<section class="slide" id="cost" data-part="Part 3 · Explain" data-src="[14]" data-title="What a mistake costs">
+  <div class="kicker" data-anim="fade">Responsible AI · 2 minutes</div>
+  <h2 data-anim="up">Same mistake. <em>Different cost.</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Toy object sorter</h3><p>Puts a pen in the notebook box.</p><p class="small">Cost: someone moves it back.</p></div>
+    <div class="card warn" data-anim="right" data-delay=".35"><h3>Parking alarm</h3><p>Says "far" when a child is behind the car.</p><p class="small">Cost: someone could be hurt.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Before trusting a model, ask: <b>what happens when it is wrong, and whose conditions are missing from our data?</b></div>
+  <aside class="notes">Harvard TinyML frames responsible design around users and the consequences of failure [14].<br><b>Why here:</b> students have just seen their own model fail; now the question has weight.<br><b>Bridge:</b> "Let's repair our models, then test them fairly."</aside>
+</section>
+
+<section class="slide" id="lab-c" data-part="Lab C · 20 min" data-src="[3] [6] [7] [9] [10]" data-title="Lab C: repair and final test">
+  <div class="kicker" data-anim="fade">Lab C · Repair, then the final exam</div>
+  <h2 data-anim="up">Fix the <em>data</em>, not the luck</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Repair</h3><ol class="steps3" style="padding-left:34px;font-size:26px;color:var(--body)">
+      <li class="step"><b>One data fix:</b> correct wrong labels, or add fresh views of the weak condition<span class="why">Why: act on what Lab B showed.</span></li>
+      <li class="step"><b>Retrain</b> (same settings), download the project<span class="why">Why: only the data changed, so we can see its effect.</span></li>
+      <li class="step">Repeat <b>Lab B's 10 trials</b> the same way, with new showings<span class="why">Why: same check before and after = a fair comparison.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Final exam</h3><ul class="dots"><li>Open the <b>10 reserved photos</b> only now</li><li>Preview → <b>File</b>: upload each once, write the top class</li><li>Fill the final 2 × 2 table, accuracy</li><li><b>No changes after this</b></li></ul>
+      <p class="small">10 trials = classroom evidence, not proof for real use.</p></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> ~5 min repair, 5 retrain, 4 repeat checks, 6 final test and report.<br>Repair data before changing the model (Edge Impulse tutorial: add variation [10]). Untouched final test = test set [3]; per-class errors [9].<br><b>Report:</b> before/after development results and the final result are reported separately. Never train on development or final photos. Improvement is not guaranteed; an honest result is the goal.<br><b>Bridge:</b> "What was inside the model that learned all this?"</aside>
+</section>
+
+<!-- ===================== PART 4 · INSIDE, AND TOMORROW ===================== -->
+
+<section class="slide" id="inside" data-part="Part 4 · Inside the model" data-src="[1] [7] [18] [19]" data-title="Inside the classifier">
+  <div class="kicker" data-anim="fade">One picture, no maths</div>
+  <h2 data-anim="up">What is <em>inside</em> your classifier?</h2>
+  <div class="box mt fitsvg" data-anim="zoom" data-delay=".2" style="--h:430px"><svg class="dia" viewBox="0 0 1700 430" aria-label="A photo goes into a pretrained feature extractor, then a small classifier trained today, which outputs a score per class">
+    <g font-weight="700" text-anchor="middle">
+      <rect x="40" y="120" width="230" height="170" rx="14" fill="#E6F2FC" stroke="#2B94EF" stroke-width="3"/><rect x="95" y="170" width="120" height="72" rx="8" fill="#1E4FA8"/><text x="155" y="330" font-size="26" fill="#0B1F4B">photo</text>
+      <rect x="380" y="70" width="460" height="270" rx="26" fill="#16337A"/>
+      <g fill="#A8D8F7"><circle cx="460" cy="130" r="16"/><circle cx="460" cy="205" r="16"/><circle cx="460" cy="280" r="16"/><circle cx="580" cy="150" r="16"/><circle cx="580" cy="260" r="16"/><circle cx="700" cy="130" r="16"/><circle cx="700" cy="205" r="16"/><circle cx="700" cy="280" r="16"/><circle cx="780" cy="205" r="16"/></g>
+      <g stroke="#A8D8F7" stroke-width="2" opacity=".45" fill="none"><path d="M460 130 L580 150 L700 130 M460 205 L580 150 L700 205 M460 280 L580 260 L700 280 M460 130 L580 260 M460 280 L580 150 M580 150 L700 280 M580 260 L700 130 M700 130 L780 205 M700 205 L780 205 M700 280 L780 205"/></g>
+      <text x="610" y="385" font-size="24" fill="#0B1F4B">feature extractor · already trained on many images</text>
+      <rect x="940" y="120" width="300" height="170" rx="26" fill="#2B94EF" class="pulse loop"/><text x="1090" y="195" font-size="28" fill="#fff">classifier</text><text x="1090" y="232" font-size="22" fill="#fff">trained today</text>
+      <text x="1090" y="335" font-size="24" fill="#0B1F4B">learns from YOUR photos</text>
+      <text x="1460" y="150" font-size="26" fill="#0B1F4B" text-anchor="start">scores</text>
+      <rect x="1350" y="170" width="300" height="38" rx="19" fill="#E6F2FC"/><rect x="1350" y="170" width="282" height="38" rx="19" fill="#1E9E6A"/><text x="1370" y="197" font-size="22" fill="#fff" text-anchor="start">board 0.94</text>
+      <rect x="1350" y="226" width="300" height="38" rx="19" fill="#E6F2FC"/><rect x="1350" y="226" width="40" height="38" rx="19" fill="#5E6F92"/><text x="1400" y="253" font-size="22" fill="#5E6F92" text-anchor="start">breadboard 0.06</text>
+    </g>
+    <path d="M270 205 H380 M840 205 H940 M1240 205 H1340" stroke="#2B94EF" stroke-width="5" stroke-dasharray="10 10"/>
+    <circle r="10" fill="#2B94EF"><animateMotion dur="3s" repeatCount="indefinite" path="M270 205 H380"/></circle>
+    <circle r="10" fill="#2B94EF"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M840 205 H940"/></circle>
+    <circle r="10" fill="#1E9E6A"><animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M1240 205 H1340"/></circle>
+  </svg></div>
+  <p class="note step" data-anim="fade">A <b>neural network</b> passes the input through connected stages called <b>layers</b>. <b>Weights</b> are the numbers on those connections. Today only the classifier's weights change. Using the trained model = <b>inference</b>.</p>
+  <aside class="notes">Teachable Machine reuses a pretrained image model as a feature extractor and trains a small classifier on top [7]. Neural network and weights: Google MLCC [19], IBM [18].<br><b>Keep it short (7 min).</b> No layers maths; Day 5 returns to images.<br><b>Bridge:</b> "Photos are one kind of input. Tomorrow the input is motion. What does motion look like as numbers?"</aside>
+</section>
+
+<section class="slide" id="motion" data-part="Part 4 · Toward Day 3" data-src="[8] [10] [26]" data-title="Motion as numbers">
+  <div class="kicker" data-anim="fade">From photos to motion</div>
+  <h2 data-anim="up">A sensor gives <em>numbers over time</em></h2>
+  <div class="box mt fitsvg" data-anim="zoom" data-delay=".2" style="--h:400px"><svg class="dia" viewBox="0 0 1700 400" aria-label="Three acceleration lines over time; a highlighted window slides along them">
+    <g font-size="22" font-weight="700"><text x="30" y="40" fill="#5E6F92">an accelerometer measures acceleration along X, Y and Z · illustration</text><text x="1500" y="375" fill="#5E6F92">time →</text></g>
+    <rect id="win" x="120" y="60" width="420" height="290" rx="14" fill="rgba(43,148,239,.12)" stroke="#2B94EF" stroke-width="4"><animate attributeName="x" values="60;1180;60" dur="8s" repeatCount="indefinite"/></rect>
+    <path d="M40 130 C100 70 160 190 220 130 S340 70 400 130 S520 190 580 130 S700 70 760 130 S880 190 940 130 S1060 70 1120 130 S1240 190 1300 130 S1420 70 1480 130 S1600 190 1660 130" fill="none" stroke="#D64545" stroke-width="5"/>
+    <path d="M40 210 C120 180 170 250 240 210 S360 170 430 215 S560 250 620 210 S750 170 820 210 S940 250 1000 210 S1130 170 1200 210 S1320 250 1380 210 S1500 170 1660 210" fill="none" stroke="#1E9E6A" stroke-width="5"/>
+    <path d="M40 290 L200 285 L360 300 L520 280 L680 295 L840 288 L1000 300 L1160 282 L1320 296 L1480 286 L1660 292" fill="none" stroke="#2B94EF" stroke-width="5"/>
+  </svg></div>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="up" data-delay=".3"><h3>Sample rate</h3><p>How many readings per second. Edge Impulse's tutorial uses <b>62.5 Hz</b> = 62.5 readings each second.</p></div>
+    <div class="card step" data-anim="up"><h3>Window</h3><p>A short slice of readings the model looks at, e.g. <b>2 seconds</b>. One window → one prediction.</p></div>
+  </div>
+  <aside class="notes">Sample rate and window size are inputs of an Edge Impulse impulse [8]. 62.5 Hz and 2-second windows are the tutorial's example settings [10], not yet our confirmed MPU6050 settings [26]. The plot is an illustration, not recorded data.<br><b>Why:</b> this is the bridge from images (one photo = one example) to motion (one window = one example).<br><b>Bridge:</b> "How do we turn windows into a model on the board? Here's tomorrow's tool."</aside>
+</section>
+
+<section class="slide" id="pipeline" data-part="Part 4 · Toward Day 3" data-src="[8] [9] [10] [17]" data-title="Edge Impulse pipeline">
+  <div class="kicker" data-anim="fade">Guided tour · prepared project · tomorrow you build it</div>
+  <h2 data-anim="up">The same loop, in <em>Edge Impulse</em></h2>
+  <div class="flow mt2" data-anim="up" data-delay=".2" style="font-size:28px">
+    <span>Collect data</span>→<span class="step">Window</span>→<span class="step">Features</span>→<span class="step">Classifier</span>→<span class="step">Test</span>→<span class="step on">Deploy to ESP32-S3</span>
+  </div>
+  <div class="cols-3 mt2">
+    <div class="card" data-anim="up" data-delay=".3"><h3>Same as today</h3><p>Labels, training, a test set, a confusion matrix.</p></div>
+    <div class="card amber" data-anim="up" data-delay=".4"><h3>New tomorrow</h3><p>Motion data from the sensor, windows, features.</p></div>
+    <div class="card ok" data-anim="up" data-delay=".5"><h3>The goal</h3><p>The trained model runs <b>on the board</b>, with no internet: Edge AI.</p></div>
+  </div>
+  <aside class="notes"><b>Do:</b> open the prepared Edge Impulse project. Show each stage for ~1 min: data acquisition, impulse design (window, processing block = features, learning block = classifier) [8], model testing with its confusion matrix [9], deployment.<br><b>Why a demo, not a lab:</b> students build this hands-on tomorrow with the real sensor; today they only need the map.<br><b>Same pipeline as the Coursera / Edge Impulse course [17] and the motion tutorial [10].</b></aside>
+</section>
+
+<section class="slide" id="exit" data-part="Part 4 · Check" data-src="[1] [3] [14]" data-title="Exit ticket">
+  <div class="kicker" data-anim="fade">Exit ticket · answer alone, then compare · 5 min</div>
+  <h2 data-anim="up">Explain it in <em>your own words</em></h2>
+  <div class="cols-2 mt" style="row-gap:22px">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><p style="margin-top:10px">Tomorrow's gesture model: what is the <b>input</b>, what is the <b>label</b>?</p><p class="small step">→ motion readings (a window); the gesture's name</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">2</div><p style="margin-top:10px"><b>Training</b> vs <b>inference</b>?</p><p class="small step">→ adjusting the model from examples vs using it on new data</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><div class="num">3</div><p style="margin-top:10px">Propose a <b>fair final test</b> for tomorrow's motion model.</p><p class="small step">→ new recordings, kept aside, never used to train or to tune</p></div>
+    <div class="card" data-anim="up" data-delay=".4"><div class="num">4</div><p style="margin-top:10px">One wrong prediction and its <b>cost</b>. Whose conditions need examples?</p><p class="small step">→ any honest answer, e.g. a fall detector that misses a fall</p></div>
+  </div>
+  <aside class="notes">Students write answers alone on the worksheet, then compare with their partner. Press → to reveal each answer and discuss.<br><b>Why:</b> each question checks one of today's outcomes; the first one already points at Day 3.</aside>
+</section>
+
+<section class="slide dark" id="next" data-part="Next session" data-src="[8] [10] [26]" data-title="Next: Day 3">
+  <div class="kicker" data-anim="fade">Next session · Day 3</div>
+  <h1 data-anim="up" style="font-size:86px">Teach the board <em>to recognise motion</em></h1>
+  <div class="map mt2" data-anim="fade" data-delay=".3"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="here">3 Motion</span><span>4 Sound</span><span>5 Vision</span><span>6 Project</span></div>
+  <div class="cols-3 mt2">
+    <div class="card" data-anim="up" data-delay=".4"><h3>Bring</h3><p>Laptop, charger, your worksheet.</p></div>
+    <div class="card" data-anim="up" data-delay=".5"><h3>Think about</h3><p>3 gestures + "idle" your team will record.</p></div>
+    <div class="card" data-anim="up" data-delay=".6"><h3>Remember</h3><p>Variety beats repetition. Keep a fair test aside.</p></div>
+  </div>
+  <p class="lead mt" data-anim="up" data-delay=".7" style="font-size:28px">Tomorrow we train a <b>new motion model</b>. Today's image model is not the one we deploy.</p>
+  <aside class="notes">Day 3 records MPU6050 motion data in Edge Impulse and deploys the model to the ESP32-S3. Today's image model is not the one we deploy.</aside>
+</section>
+
+<!-- ===================== APPENDIX ===================== -->
+
+<section class="slide" id="curricula" data-appendix data-part="Appendix" data-src="[1] [3] [5] [11] [12] [13] [14] [16] [17] [20] [21] [22] [23]" data-title="How this day was built">
+  <div class="kicker">How this day was built</div>
+  <h2>Courses and research that <em>informed</em> Day 2</h2>
+  <table class="t" style="margin-top:28px">
+    <tr><th style="width:620px">Source</th><th>What we took</th></tr>
+    <tr><td><b>fast.ai</b> · Practical Deep Learning, Lesson 1</td><td>Show a working model <b>before</b> theory</td></tr>
+    <tr><td><b>AI4K12</b> Big Idea 3 · Michaeli et al. 2023</td><td>Unplugged "be the learner" with labelled cards</td></tr>
+    <tr><td><b>Google</b> ML Crash Course</td><td>Training as "predict, measure error, adjust"; data splits</td></tr>
+    <tr><td><b>Harvard</b> Fundamentals of TinyML</td><td>Explain one idea, then use it; responsible AI: whose conditions are missing, what errors cost</td></tr>
+    <tr><td><b>Coursera / Edge Impulse</b> Embedded ML</td><td>The pipeline we tour; motion comes on Day 3</td></tr>
+    <tr><td><b>Andrew Ng</b> ML Specialization · <b>Stanford</b> CS231n · <b>Helsinki</b> Elements of AI</td><td>Supervised classification first; maths of networks later</td></tr>
+    <tr><td>Hong et al. CHI 2020 · Sulmont et al. TOCE 2019</td><td>Beginner misconceptions we target on purpose</td></tr>
+  </table>
+  <p class="note">These sources informed our choices; they do not endorse this course. Examples, sequence and timings are ALQ-AI teaching decisions.</p>
+</section>
+
+<section class="slide" id="troubleshoot" data-appendix data-part="Appendix" data-src="[1] [3] [6] [7] [25]" data-title="Troubleshooting">
+  <div class="kicker">Lab help</div>
+  <h2>Problems and <em>fixes</em></h2>
+  <table class="t" style="margin-top:24px">
+    <tr><th style="width:470px">Problem</th><th style="width:520px">Possible cause</th><th>Fix</th></tr>
+    <tr><td><b>Webcam is black</b></td><td>Camera permission blocked, or another app uses it</td><td>Allow camera in the address bar; close Zoom/Teams</td></tr>
+    <tr><td><b>Training is very slow</b></td><td>First download, laptop power, or the tab is in the background</td><td>Keep the tab in front; plug in the charger; at the cut-off time use the fallback project</td></tr>
+    <tr><td><b>Always predicts one class</b></td><td>Wrong labels, uneven variety, framing, or a shortcut</td><td>Check both classes; fix labels; add fresh, varied views</td></tr>
+    <tr><td><b>Project disappeared</b></td><td>The tab was reloaded or closed</td><td>Open your downloaded project file, or the fallback project</td></tr>
+    <tr><td><b>Preview shows 100%</b></td><td>A high score for one photo is not accuracy</td><td>Count correct answers on new showings with known labels</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="refs-1" data-appendix data-part="Appendix · References" data-title="References 1">
+  <div class="kicker">Sources (1/2)</div><h2 style="font-size:50px">References</h2>
+<ul class="refs">
+<li><b>[1]</b> Google for Developers — <i>Machine Learning Glossary</i>. <a href="https://developers.google.com/machine-learning/glossary">developers.google.com/machine-learning/glossary</a></li>
+<li><b>[2]</b> Google ML Crash Course — <i>Thresholds and the confusion matrix</i>; <i>Accuracy, recall, precision and related metrics</i>. <a href="https://developers.google.com/machine-learning/crash-course/classification/thresholding">…/classification/thresholding</a> · <a href="https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall">…/classification/accuracy-precision-recall</a></li>
+<li><b>[3]</b> Google ML Crash Course — <i>Dividing the original dataset</i> (training, validation, test). <a href="https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets">developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets</a></li>
+<li><b>[4]</b> Google ML Crash Course — <i>Overfitting</i>. <a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">developers.google.com/machine-learning/crash-course/overfitting/overfitting</a></li>
+<li><b>[5]</b> Google ML Crash Course — <i>Linear regression: Loss</i>. <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/loss">developers.google.com/machine-learning/crash-course/linear-regression/loss</a></li>
+<li><b>[6]</b> Google — <i>Teachable Machine</i>: application and official FAQ / interface text. <a href="https://teachablemachine.withgoogle.com/">teachablemachine.withgoogle.com</a> · <a href="https://teachablemachine.withgoogle.com/assets/i18n/en.json">official text</a></li>
+<li><b>[7]</b> Google Creative Lab — <i>Teachable Machine image-training implementation</i> (pretrained MobileNet features + trained classifier). <a href="https://github.com/googlecreativelab/teachablemachine-community/blob/master/libraries/image/src/teachable-mobilenet.ts">github.com/googlecreativelab/teachablemachine-community/…/teachable-mobilenet.ts</a></li>
+<li><b>[8]</b> Edge Impulse — <i>Impulse design</i>. <a href="https://docs.edgeimpulse.com/studio/projects/impulse-design">docs.edgeimpulse.com/studio/projects/impulse-design</a></li>
+<li><b>[9]</b> Edge Impulse — <i>Model testing</i>. <a href="https://docs.edgeimpulse.com/studio/projects/model-testing">docs.edgeimpulse.com/studio/projects/model-testing</a></li>
+<li><b>[10]</b> Edge Impulse — <i>Motion recognition tutorial</i>. <a href="https://docs.edgeimpulse.com/tutorials/end-to-end/motion-recognition">docs.edgeimpulse.com/tutorials/end-to-end/motion-recognition</a></li>
+<li><b>[11]</b> AI4K12 — <i>Big Idea 3: Learning, grade-band progression charts</i>. <a href="https://ai4k12.org/gradeband-progression-charts/">ai4k12.org/gradeband-progression-charts</a></li>
+<li><b>[12]</b> J. Hong et al. — <i>Crowdsourcing the Perception of Machine Teaching</i>, CHI 2020. <a href="https://arxiv.org/abs/2002.01618">arxiv.org/abs/2002.01618</a></li>
+</ul>
+</section>
+
+<section class="slide" id="refs-2" data-appendix data-part="Appendix · References" data-title="References 2">
+  <div class="kicker">Sources (2/2)</div><h2 style="font-size:50px">References</h2>
+<ul class="refs">
+<li><b>[13]</b> fast.ai — <i>Practical Deep Learning, Lesson 1</i>. <a href="https://course.fast.ai/Lessons/lesson1.html">course.fast.ai/Lessons/lesson1.html</a></li>
+<li><b>[14]</b> Harvard (edX) — <i>Fundamentals of TinyML</i>. <a href="https://pll.harvard.edu/course/fundamentals-tinyml">pll.harvard.edu/course/fundamentals-tinyml</a></li>
+<li><b>[15]</b> MIT RAISE — <i>Day of AI: How Do Machines Learn?</i> <a href="https://dayofai.org/units/how-do-machines-learn">dayofai.org/units/how-do-machines-learn</a></li>
+<li><b>[16]</b> T. Michaeli et al. — <i>Data, Trees, and Forests: Decision Tree Learning in K-12 Education</i>, PMLR 207, 2023. <a href="https://proceedings.mlr.press/v207/michaeli23a">proceedings.mlr.press/v207/michaeli23a</a></li>
+<li><b>[17]</b> Edge Impulse (Coursera) — <i>Introduction to Embedded Machine Learning</i>. <a href="https://www.coursera.org/learn/introduction-to-embedded-machine-learning">www.coursera.org/learn/introduction-to-embedded-machine-learning</a></li>
+<li><b>[18]</b> IBM — <i>What is a neural network?</i> <a href="https://www.ibm.com/think/topics/neural-networks">www.ibm.com/think/topics/neural-networks</a></li>
+<li><b>[19]</b> Google ML Crash Course — <i>Neural networks: Nodes and hidden layers</i>. <a href="https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers">developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers</a></li>
+<li><b>[20]</b> E. Sulmont, E. Patitsas, J. R. Cooperstock — <i>What Is Hard about Teaching Machine Learning to Non-Majors? Insights from Classifying Instructors' Learning Goals</i>, ACM TOCE 19(4), Art. 33, 2019. <a href="https://doi.org/10.1145/3336124">doi.org/10.1145/3336124</a></li>
+<li><b>[21]</b> DeepLearning.AI / Stanford Online — <i>Machine Learning Specialization</i> (A. Ng). <a href="https://www.coursera.org/specializations/machine-learning-introduction">www.coursera.org/specializations/machine-learning-introduction</a></li>
+<li><b>[22]</b> Stanford — <i>CS231n: Deep Learning for Computer Vision</i>, schedule 2025. <a href="https://cs231n.stanford.edu/2025/schedule.html">cs231n.stanford.edu/2025/schedule.html</a></li>
+<li><b>[23]</b> University of Helsinki / MinnaLearn — <i>Elements of AI, Chapter 4: Machine learning</i>. <a href="https://course.elementsofai.com/4/">course.elementsofai.com/4</a></li>
+<li><b>[24]</b> R. Geirhos et al. — <i>Shortcut learning in deep neural networks</i>, Nature Machine Intelligence 2, 2020. <a href="https://www.nature.com/articles/s42256-020-00257-z">www.nature.com/articles/s42256-020-00257-z</a></li>
+<li><b>[25]</b> Mozilla MDN — <i>MediaDevices.getUserMedia()</i> (camera permission and access errors). <a href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia">developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia</a></li>
+<li><b>[26]</b> TDK InvenSense — <i>MPU-6050 six-axis motion sensor</i>. <a href="https://invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050/">invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050</a></li>
+</ul>
+</section>
+
+</main>
+<button id="back-btn">← Back to the lab</button>
+<script src="../../../deck-engine/deck.js"></script>
+<script>
+/* ---- Day 2 interactive pieces (every slide also works with → only) ---- */
+{
+  const $ = id => document.getElementById(id);
+  const stop = el => ['click', 'pointerdown', 'keydown'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+
+  // Creature cards: Zib = has antenna (the true rule). Colour is a shortcut in the training set.
+  const COL = { blue: '#2B94EF', green: '#1E9E6A', red: '#D64545' };
+  const creature = (c) => {
+    const f = COL[c.col], body = c.shape === 'round'
+      ? `<circle cx="100" cy="112" r="56" fill="${f}"/>`
+      : `<rect x="46" y="58" width="108" height="108" rx="16" fill="${f}"/>`;
+    const ant = c.ant ? `<path d="M100 60 V18" stroke="#0B1F4B" stroke-width="6" stroke-linecap="round"/><circle cx="100" cy="14" r="10" fill="#0B1F4B"/>` : '';
+    const sp = [[72, 140], [128, 140], [100, 150]].slice(0, c.spots).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="rgba(255,255,255,.55)"/>`).join('');
+    return `<svg viewBox="0 0 200 200">${ant}${body}${sp}<circle cx="82" cy="100" r="11" fill="#fff"/><circle cx="118" cy="100" r="11" fill="#fff"/><circle cx="84" cy="102" r="5" fill="#0B1F4B"/><circle cx="120" cy="102" r="5" fill="#0B1F4B"/><path d="M70 170 v18 M130 170 v18" stroke="#0B1F4B" stroke-width="5" stroke-linecap="round"/></svg>`;
+  };
+  const TRAIN = [
+    ['A1', 'round', 'blue', 1, 0], ['A2', 'square', 'blue', 1, 2], ['A3', 'round', 'blue', 1, 3], ['A4', 'square', 'blue', 1, 1], ['A5', 'square', 'blue', 1, 0], ['A6', 'round', 'blue', 1, 2],
+    ['A7', 'square', 'green', 0, 3], ['A8', 'round', 'green', 0, 1], ['A9', 'square', 'green', 0, 0], ['A10', 'round', 'green', 0, 2], ['A11', 'round', 'green', 0, 3], ['A12', 'square', 'green', 0, 1]];
+  const TEST = [['T1', 'square', 'blue', 1, 1], ['T2', 'round', 'green', 0, 3], ['T3', 'round', 'red', 1, 0], ['T4', 'square', 'blue', 0, 2], ['T5', 'square', 'green', 1, 3], ['T6', 'round', 'red', 0, 1]];
+  const card = ([id, shape, col, ant, spots], test) => {
+    const name = ant ? 'Zib' : 'Mop', blue = col === 'blue' ? 'Zib' : 'Mop';
+    return `<div class="crd ${test ? '' : name.toLowerCase()}">${creature({ shape, col, ant, spots })}<b>${test ? '?' : name}</b><small>${id}</small>${test ? `<span class="ans" data-a="${name}" data-ok="${blue === name}"></span>` : ''}</div>`;
+  };
+  $('train-cards').innerHTML = TRAIN.map(c => card(c)).join('');
+  $('test-cards').innerHTML = TEST.map(c => card(c, true)).join('');
+  const showAns = on => document.querySelectorAll('#test-cards .ans').forEach(a => {
+    a.innerHTML = on ? `${a.dataset.a}<em>colour rule ${a.dataset.ok === 'true' ? '✓' : '✗'}</em>` : ''; a.className = 'ans' + (on ? (a.dataset.ok === 'true' ? ' ok' : ' no') : '');
+    if (on) a.title = a.dataset.ok === 'true' ? '"blue = Zib" gets this right' : '"blue = Zib" gets this wrong';
+  });
+
+  // Threshold trainer: labelled distance examples (illustration values)
+  const CLOSE = [3, 5, 6, 8, 9, 11, 13], FINE = [12, 15, 18, 22, 26, 30, 35];
+  const errs = t => CLOSE.filter(d => d >= t).length + FINE.filter(d => d < t).length;
+  const X = d => 60 + d * 37;
+  const dotsSvg = (t, y) => CLOSE.map(d => `<circle cx="${X(d)}" cy="${y}" r="17" fill="${d >= t ? '#fff' : '#D64545'}" stroke="#D64545" stroke-width="5"/>`).join('') +
+    FINE.map(d => `<circle cx="${X(d)}" cy="${y + 60}" r="17" fill="${d < t ? '#fff' : '#1E9E6A'}" stroke="#1E9E6A" stroke-width="5"/>`).join('');
+  const axis = y => `<line x1="60" y1="${y}" x2="1540" y2="${y}" stroke="#D3E4F5" stroke-width="3"/>` +
+    [0, 10, 20, 30, 40].map(v => `<text x="${X(v)}" y="${y + 34}" text-anchor="middle" font-size="24" font-weight="700" fill="#5E6F92">${v} cm</text>`).join('');
+  const drawTh = t => {
+    $('th-svg').innerHTML = axis(240) + dotsSvg(t, 90) +
+      `<text x="60" y="40" font-size="24" font-weight="700" fill="#5E6F92">labelled examples · hollow = a mistake at this threshold</text>` +
+      `<line x1="${X(t)}" y1="55" x2="${X(t)}" y2="250" stroke="#0B1F4B" stroke-width="6"/><text x="${X(t) + 12}" y="205" font-size="24" font-weight="700" fill="#0B1F4B">alarm if &lt; ${t} cm</text>`;
+    const e = errs(t); $('th-val').textContent = t + ' cm'; $('th-err').textContent = e; $('th-err').classList.toggle('best', e === 1);
+    $('th').value = t;
+  };
+  $('th').addEventListener('input', e => drawTh(+e.target.value)); stop($('th')); drawTh(10);
+
+  // Automatic training: sweep thresholds, plot mistakes, keep the lowest
+  let timer = null;
+  const drawAuto = (upto, done) => {
+    let pts = '', best = 0, bestE = 99;
+    for (let t = 0; t <= upto; t += 0.5) { const e = errs(t); pts += `${X(t)},${330 - e * 32} `; if (e < bestE) { bestE = e; best = t; } }
+    const now = Math.min(upto, 40);
+    $('auto-svg').innerHTML = axis(345) + `<text x="60" y="34" font-size="24" font-weight="700" fill="#5E6F92">mistakes for each threshold the computer tries</text>` +
+      [0, 3, 6].map(v => `<text x="40" y="${336 - v * 32}" text-anchor="end" font-size="20" fill="#5E6F92">${v}</text>`).join('') +
+      `<polyline points="${pts}" fill="none" stroke="#2B94EF" stroke-width="5" stroke-linejoin="round"/>` +
+      `<line x1="${X(now)}" y1="50" x2="${X(now)}" y2="345" stroke="#0B1F4B" stroke-width="3" stroke-dasharray="6 8"/>` +
+      (done ? `<circle cx="${X(best)}" cy="${330 - bestE * 32}" r="16" fill="#1E9E6A"/><line x1="${X(best)}" y1="${330 - bestE * 32 - 18}" x2="${X(best) + 60}" y2="160" stroke="#1E9E6A" stroke-width="3"/><text x="${X(best) + 68}" y="160" font-size="26" font-weight="700" fill="#1E9E6A">best: ${best} cm, ${bestE} mistake</text>` +
+        `<line x1="${X(10)}" y1="60" x2="${X(10)}" y2="345" stroke="#B87503" stroke-width="4"/><text x="${X(10) - 10}" y="80" text-anchor="end" font-size="24" font-weight="700" fill="#B87503">Day 1: 10 cm, ${errs(10)} mistakes</text>` : '');
+    $('auto-out').innerHTML = done ? `Computer chose <b style="color:var(--green)">${best} cm</b> (${bestE} mistake). We chose 10 cm (${errs(10)} mistakes).` : `Trying ${now} cm → ${errs(now)} mistakes`;
+  };
+  const runAuto = () => {
+    clearInterval(timer); let t = 0;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('nomotion')) return drawAuto(40, true);
+    timer = setInterval(() => { t += 0.5; drawAuto(t, t >= 40); if (t >= 40) clearInterval(timer); }, 45);
+  };
+  const resetAuto = () => { clearInterval(timer); $('auto-svg').innerHTML = axis(345); $('auto-out').textContent = 'Press Train.'; };
+  $('auto-btn').addEventListener('click', e => { e.stopPropagation(); runAuto(); }); stop($('auto-btn')); resetAuto();
+
+  // Confusion tally: 10 example trials (true → predicted)
+  const TR = [['board', 'board'], ['board', 'board'], ['board', 'breadboard'], ['board', 'board'], ['board', 'board'],
+    ['breadboard', 'breadboard'], ['breadboard', 'breadboard'], ['breadboard', 'board'], ['breadboard', 'breadboard'], ['breadboard', 'breadboard']];
+  const short = s => s === 'board' ? 'B' : 'BB';
+  let ct = null;
+  const tally = (n) => {
+    const m = [[0, 0], [0, 0]];
+    $('trials').innerHTML = TR.map(([t, p], i) => {
+      if (i < n) m[t === 'board' ? 0 : 1][p === 'board' ? 0 : 1]++;
+      return `<span class="${i < n ? (t === p ? 'in-ok' : 'in-no') : ''}">#${i + 1}<br>${short(t)}→${short(p)}</span>`;
+    }).join('');
+    $('c00').textContent = m[0][0]; $('c01').textContent = m[0][1]; $('c10').textContent = m[1][0]; $('c11').textContent = m[1][1];
+  };
+  const fill = on => {
+    clearInterval(ct);
+    if (!on) return tally(0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('nomotion')) return tally(10);
+    let n = 0; ct = setInterval(() => { tally(++n); if (n >= 10) clearInterval(ct); }, 350);
+  };
+  tally(0);
+
+  // Print / PDF: show every demo in its finished state, then restore
+  let printState = null;
+  addEventListener('beforeprint', () => {
+    if (printState) return;
+    const nodes = document.querySelectorAll('#test-cards .ans, #th-svg, #th-val, #th-err, #th, #auto-svg, #auto-out, #trials, #c00, #c01, #c10, #c11');
+    printState = [...nodes].map(el => ({ el, html: el.innerHTML, cls: el.getAttribute('class'), title: el.getAttribute('title'), value: el.value }));
+    clearInterval(timer); clearInterval(ct); showAns(true); drawTh(12); drawAuto(40, true); tally(10);
+  });
+  addEventListener('afterprint', () => {
+    if (!printState) return;
+    for (const st of printState) {
+      st.el.innerHTML = st.html;
+      for (const [n, v] of [['class', st.cls], ['title', st.title]]) v === null ? st.el.removeAttribute(n) : st.el.setAttribute(n, v);
+      if (st.value !== undefined) st.el.value = st.value;
+    }
+    printState = null;
+  });
+
+  // → presses drive the demos too (nothing depends on clicking)
+  const demo = s => [...s.querySelectorAll('.demo.shown')].map(e => e.dataset.demo);
+  const sync = ev => {
+    const s = ev.currentTarget, dm = demo(s);
+    if (s.id === 'learner-test') showAns(dm.includes('answers'));
+    if (s.id === 'trainer') drawTh(dm.includes('t12') ? 12 : dm.includes('t20') ? 20 : 10);
+    if (s.id === 'auto-train') { if (dm.includes('auto')) { if (ev.type === 'slidestep' || ev.type === 'slideenter') runAuto(); } else resetAuto(); }
+    if (s.id === 'confusion') { const on = dm.includes('fill'); if (ev.type === 'slideenter') { clearInterval(ct); tally(on ? 10 : 0); } else fill(on); }
+  };
+  ['learner-test', 'trainer', 'auto-train', 'confusion'].forEach(id => { $(id).addEventListener('slideenter', sync); $(id).addEventListener('slidestep', sync); });
+
+  // Help links on lab slides → troubleshooting, with a way back
+  let ret = null;
+  document.querySelectorAll('[id^="lab-"]').forEach(s => {
+    const a = document.createElement('a'); a.href = '#troubleshoot'; a.className = 'help-link'; a.textContent = 'Stuck? Troubleshooting ↗';
+    a.addEventListener('click', () => { ret = location.hash.slice(1); });
+    s.append(a);
+  });
+  const back = $('back-btn');
+  back.addEventListener('click', () => { if (ret) location.hash = ret; ret = null; back.style.display = 'none'; });
+  addEventListener('hashchange', () => { back.style.display = ret && location.hash.startsWith('#troubleshoot') ? 'block' : 'none'; });
+}
+</script>
+</body>
+</html>
