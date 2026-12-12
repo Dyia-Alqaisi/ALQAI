@@ -25,9 +25,9 @@ Print **seven copies**, A4 **landscape**, 100%, headers/footers off. Use a Markd
 
 ## Lab A — Build and measure
 
-**Collect, train, try:** Webcam → hold to record **40–60 photos per class**. Move the object. **Train Model** (default settings), then **download the project**. Tester takes **10 new photos (5 per object)** before training collection and keeps them in a separate folder. Don't show them to the model until Lab C. Photograph objects, not classmates. [3][6][14]
+**Before collecting training photos:** tester reserves 10 new photos, 5 per object, in a separate folder. Keep them out of training and Preview until Lab C. Photograph objects, not classmates. **Then:** Webcam → hold to record 40–60 training photos per class. Move the object. Train Model with default settings, then download the project. [3][6][14]
 **Baseline conditions:** background &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; distance &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; angle &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; presenter &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;
-**Trial rule:** 10 new showings, 5 per object, alternating. Show once, wait **2 s**, write the **top class**, remove the object. **1 showing = 1 trial, not every video frame.** Use the same rule in A, B and C repeat. [2]
+**Trial rule:** 10 new showings, 5 per object, alternating. Show once, wait **2 s**, write the **top class**, remove the object. **1 showing = 1 trial, not every video frame.** Use the same rule in A, B and C repeat. If scores tie, record the first listed class. [2]
 **Before the break:** check your project download exists, then leave the tab open.
 
 ## Lab B — Change one condition
@@ -54,7 +54,7 @@ Print **seven copies**, A4 **landscape**, 100%, headers/footers off. Use a Markd
 | 9 | A | | | A | | | A | | |
 | 10 | B | | | B | | | B | | |
 
-**Correct? = yes/no. Accuracy = correct ÷ total.** A: ___/10 = ___%; B: ___/10 = ___%; C repeat: ___/10 = ___%. [2]
+**Correct? = yes/no. Accuracy = correct ÷ total.** A: &#95;&#95;&#95;/10 = &#95;&#95;&#95;%; B: &#95;&#95;&#95;/10 = &#95;&#95;&#95;%; C repeat: &#95;&#95;&#95;/10 = &#95;&#95;&#95;%. [2]
 
 **2×2 tallies:** rows = true class; columns = predicted class. Each row totals 5; each table totals 10. Diagonal sum = correct count. [2]
 
@@ -73,13 +73,13 @@ Print **seven copies**, A4 **landscape**, 100%, headers/footers off. Use a Markd
 | A | &#95;&#95;&#95;&#95; correct | &#95;&#95;&#95;&#95; wrong |
 | B | &#95;&#95;&#95;&#95; wrong | &#95;&#95;&#95;&#95; correct |
 
-**Matched comparison (C repeat versus B):** ___ more / fewer / same correct. **What this suggests:** ________________________
-
 <div style="break-before:page;page-break-before:always"></div>
+
+**Matched comparison (C repeat versus B):** &#95;&#95;&#95; more / fewer / same correct. **What this suggests:** &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;
 
 ## Separate final test — open only in Lab C
 
-**Preview → File:** upload each of the **10 reserved photos** once, write the top class. Fill the final 2×2 table and accuracy. **No changes after this.** Never train on development or final photos. [3][6]
+**Preview → File:** upload each of the **10 reserved photos** once, write the top class. If scores tie, record the first listed class. Fill the final 2×2 table and accuracy. **No changes after this.** Never train on development or final photos. [3][6]
 
 | Trial | Photo ID | True class | Top class | Correct? |
 |---:|---|---|---|---|
@@ -98,17 +98,17 @@ Print **seven copies**, A4 **landscape**, 100%, headers/footers off. Use a Markd
 
 | True / predicted | A | B |
 |---|---|---|
-| A (row total 5) | ____ correct | ____ wrong |
-| B (row total 5) | ____ wrong | ____ correct |
+| A (row total 5) | &#95;&#95;&#95;&#95; correct | &#95;&#95;&#95;&#95; wrong |
+| B (row total 5) | &#95;&#95;&#95;&#95; wrong | &#95;&#95;&#95;&#95; correct |
 
-**Final accuracy:** ___/10 = ___%. Four cells total 10; diagonal sum = final correct count. Report this separately from A, B and C repeat.
+**Final accuracy:** &#95;&#95;&#95;/10 = &#95;&#95;&#95;%. Four cells total 10; diagonal sum = final correct count. Report this separately from A, B and C repeat.
 
 **If final photos were exposed:** mark “compromised” and tell the trainer.
 **Limit:** 10 trials = classroom evidence, not proof for real use.
 
 ## Exit ticket — answer alone, then compare
 
-1. Tomorrow's gesture model: what is the **input**, what is the **label**? ________________________
-2. **Training vs inference?** ________________________
-3. Propose a **fair final test** for tomorrow's motion model. ________________________
-4. One wrong prediction and its **cost**. Whose conditions need examples? ________________________
+1. Tomorrow's gesture model: what is the **input**, what is the **label**? &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;
+2. **Training vs inference?** &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;
+3. Propose a **fair final test** for tomorrow's motion model. &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;
+4. One wrong prediction and its **cost**. Whose conditions need examples? &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;

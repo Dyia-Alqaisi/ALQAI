@@ -41,11 +41,11 @@ Six pairs + one trio = 15 students, seven teams. **Operator collects. Recorder w
 ### The experiment protocol — read before Lab A
 
 - **Training = practice; development = mock exam; final test = untouched final exam.** Development is our classroom check used to choose improvements. It is separate from any validation split created inside the tool. Always explain validation with this exam picture. [3][7]
-- **Final exam photos:** Tester takes **10 new photos (5 per object)** before training collection and keeps them in a separate folder. Don't show them to the model until Lab C. Photograph objects, not classmates. In Lab C use **Preview → File**: upload each once and write the top class. Never train or tune on these photos. [3][6][14]
-- **One live trial:** 10 new showings, 5 per object, alternating. Show once, wait **2 s**, write the **top class**, remove the object. **1 showing = 1 trial, not every video frame.** Use this rule in A, B and C repeat. [2]
+- **Final exam photos:** Tester takes **10 new photos (5 per object)** before training collection and keeps them in a separate folder. Don't show them to the model until Lab C. Photograph objects, not classmates. In Lab C use **Preview → File**: upload each once and write the top class. If scores tie, record the first listed class. Never train or tune on these photos. [3][6][14]
+- **One live trial:** 10 new showings, 5 per object, alternating. Show once, wait **2 s**, write the **top class**, remove the object. **1 showing = 1 trial, not every video frame.** Use this rule in A, B and C repeat. If scores tie, record the first listed class. [2]
 - **Balance ten trials — why:** use five per class, alternating the two classes. Fix the order, background, camera distance and object angle instructions before each development run. Write the conditions down so Lab C can repeat the same protocol. [3][2]
 - **Separate sets — why:** Lab A uses baseline development presentations. Lab B changes one condition. Lab C repeats **Lab B's condition, order and presentation instructions** after one data repair, using fresh presentations; it then measures the untouched final inputs separately. Do not train on saved development-test images or final images. Collect new training examples to address the weakness. [3]
-- **Project download:** Train Model (default settings), then download the project. Check the download exists, then leave the tab open. In Lab C retrain with the same settings and download the project again. [6][7]
+- **Project download:** Train Model (default settings), then **menu → Download project as file**. Check the download exists, then leave the tab open. Recover with **Open project from file**. In Lab C retrain with the same settings and download the project again. [6][7]
 
 ---
 
@@ -150,7 +150,7 @@ Six pairs + one trio = 15 students, seven teams. **Operator collects. Recorder w
 
 1. **Check two class names and camera framing (3 min) — why:** correct labels make the task clear.
 2. **Collect approximately 40–60 images per class (9 min) — why:** a starting target, not a guarantee; vary angle, distance and background for both classes. Use short capture bursts with deliberate changes between them, avoiding classmates' faces.
-3. **Train with default settings and download the project (5 min) — why:** learn from the examples and keep a recovery copy. Keep the training tab active. Do not use the reserved inputs.
+3. **Train with default settings and download the project (5 min).** Why: training learns from the examples; the project file keeps a recovery copy. Keep the training tab active. Do not use the reserved inputs.
 4. **Run ten development trials and log true class, predicted class and correctness (5 min) — why:** measure behaviour on fresh presentations instead of judging a moving preview bar. Use five per class and the agreed two-second rule.
 5. **Check the record and resolve blockers (3 min) — why:** every team needs a usable baseline before the break. Write the project filename and result mode.
 
@@ -201,11 +201,12 @@ Six pairs + one trio = 15 students, seven teams. **Operator collects. Recorder w
 
 **Students do — why:**
 
-1. **Rotate roles and choose one condition (3 min) — why:** background, presenter, distance **or** angle; changing several at once hides possible causes. Keep the other conditions and five-per-class order fixed.
-2. **Write a prediction and reason (2 min) — why:** make the expected effect visible before seeing the answer.
-3. **Run ten fresh development trials (8 min) — why:** use the same trial rule with the chosen condition changed; record true class, prediction and correctness.
-4. **Compare with Lab A and write a suspected cause (4 min) — why:** distinguish what was observed from an explanation not yet proved.
-5. **Share one result (3 min) — why:** include teams that improved or stayed the same. Keep the Lab B protocol for Lab C.
+Rotate roles and choose one condition: background, presenter, distance **or** angle. Keep the other conditions fixed; changing several at once hides possible causes.
+
+1. **Write your prediction and reason (5 min).** Why: commit before seeing results.
+2. **Run 10 fresh trials, 5 per object, using our trial rule (8 min).** Why: compare with Lab A fairly.
+3. **Fill the Lab B table (4 min).** Why: see which class was mistaken.
+4. **Write one suspected cause (3 min).** Why: choose a justified data repair. Keep the Lab B protocol for Lab C.
 
 **Checks:** ten trials, exactly one planned change, prediction recorded beforehand, actual count and suspected explanation separated.
 
@@ -240,10 +241,18 @@ Six pairs + one trio = 15 students, seven teams. **Operator collects. Recorder w
 
 **Students do — why:**
 
-1. **Rotate roles and make the chosen data repair (5 min) — why:** collect new training views or fix labels that address the suspected weakness; never import development or final test images.
-2. **Retrain (same settings), download the project (5 min) — why:** the new examples must affect the model before comparing it.
+Rotate roles before the repair. Never import development or final test images.
+
+1. **One data fix (5 min):** correct wrong labels, or add fresh views for a suspected gap — even if Lab B succeeded. Why: cover a condition our examples may be missing.
+2. **Retrain (same settings), download the project (5 min).** Why: compare the data repair while keeping training settings fixed.
 3. **Repeat ten development trials under Lab B's protocol (4 min) — why:** same condition, order, timing and presentation instructions allow a fairer before/after comparison. Record a separate count; improvement is not guaranteed.
-4. **Open the 10 reserved photos only now (6 min) — why:** Preview → File: upload each once, write the top class. Fill the final 2×2 table and accuracy. Report this separately from the repeated development score. **No changes after this.**
+
+**Final exam (6 min total):**
+
+1. **Open the 10 reserved photos only now.** Why: keep final answers out of our repair.
+2. **Preview → File: upload each once and record the top class.** Why: count one decision per photo. If scores tie, record the first listed class.
+3. **Fill the final table and accuracy; report separately.** Why: separate final evaluation from development.
+4. **Make no further changes using these results.** Why: preserve an untouched final test.
 
 **Checks:** data repair + reason recorded; Lab B and repeated-development protocols match; final matrix row totals 5 each, all cells total 10; diagonal sum equals final correct count. Keep failed trials as well as successes.
 
@@ -290,7 +299,7 @@ Six pairs + one trio = 15 students, seven teams. **Operator collects. Recorder w
 
 **Say:** “Answer on your own first, then compare with your partner. Tomorrow we collect motion examples, including idle.”
 
-**Students do — why:** answer the four worksheet questions (4 min), compare and share (3 min), then name the team's first gesture/idle examples (1 min) — everyone explains the reasoning, including students who did less operating.
+**Students do — why:** Answer individually (4 min), compare with a partner (1 min), discuss answers (2 min), then prepare for Day 3 (1 min). Why: everyone explains the ideas before the session ends.
 
 **Questions — match `exit`; answer alone, then compare:**
 

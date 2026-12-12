@@ -205,30 +205,30 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
 
 <section class="slide" id="auto-train" data-part="Part 2 · See training" data-src="[1] [5] [7]" data-title="The computer trains">
   <div class="kicker" data-anim="fade">Now let the computer do it · a simple model with one number</div>
-  <h2 data-anim="up">Training = <em>try, count mistakes, keep the best</em></h2>
+  <h2 data-anim="up">This simple model trains by <em>comparing thresholds</em></h2>
   <div class="box mt" data-anim="zoom" data-delay=".2" style="padding:22px 30px">
     <svg class="dia" id="auto-svg" viewBox="0 0 1600 400" style="width:100%;height:380px" aria-label="The computer sweeps thresholds and plots mistakes for each; the lowest point is chosen"></svg>
   </div>
   <div class="row mt" style="align-items:center;gap:24px"><button class="tbtn" id="auto-btn">▶ Train</button><div class="score" id="auto-out" style="font-size:28px">Press Train.</div></div>
   <span class="step demo" data-demo="auto"></span>
-  <div class="banner step" data-anim="up">The <b>examples stay the same</b>. Training changes the <b>model's number</b>. Teachable Machine changes many numbers to reduce its errors.</div>
+  <div class="banner step" data-anim="up">This demo changes <b>one number</b>. Teachable Machine reuses pretrained image features and trains a classifier to <b>reduce prediction error</b>.</div>
   <aside class="notes"><b>Do:</b> press Train (or →). The computer tries every threshold from 0 to 40 cm, counts mistakes on the labelled examples, and keeps the first with the fewest: 11.5 cm, 1 mistake.<br><b>Say:</b> "Day 1: we chose 10 cm. Today: the computer chose 11.5 cm from examples."<br><b>Honest note:</b> this demo checks thresholds in 0.5 cm steps and keeps the first with the fewest mistakes. Teachable Machine reuses pretrained image features and trains a classifier with an optimizer (Adam) and a different error measure (cross-entropy) [7]; it does not sweep thresholds. Same idea: predict, measure error, adjust [5].<br><b>Bridge:</b> "If training uses examples, which examples can we use to check it fairly?"</aside>
 </section>
 
 <section class="slide" id="exam" data-part="Part 2 · Fair testing" data-src="[1] [3] [7]" data-title="Practice, mock, final">
   <div class="kicker" data-anim="fade">Checking a model is like an exam</div>
-  <h2 data-anim="up">Never check a model on <em>its own practice questions</em></h2>
+  <h2 data-anim="up">Check the model on <em>new examples</em>, not only practice</h2>
   <div class="cols-3 mt">
     <div class="card" data-anim="up" data-delay=".2"><h3>Practice questions</h3><p><b>Training examples.</b> The model learns from these.</p></div>
     <div class="card amber step" data-anim="up"><h3>Mock exam</h3><p><b>Development checks</b> (often called validation). We look at them and improve.</p></div>
     <div class="card ok step" data-anim="up"><h3>Final exam</h3><p><b>Test examples.</b> Unseen. Used <b>once</b>, at the end. No changes after.</p></div>
   </div>
-  <div class="banner step" data-anim="up">Remember the Zib cards: <b>both rules fitted practice</b>. Only <b>new cards</b> showed which one learned the pattern.</div>
+  <div class="banner step" data-anim="up">Both rules fitted the practice cards. On <b>new cards</b>, the colour rule scored <b>3/6</b>; the antenna rule scored <b>6/6</b>.</div>
   <aside class="notes">Training / validation / test sets: Google MLCC [3]; glossary [1].<br><b>Say:</b> "If you study only the exact exam questions, a high score says nothing about what you understand."<br><b>Note:</b> Teachable Machine also holds back some photos inside the tool. Our own checks with the webcam are separate from that.<br><b>Bridge:</b> "So before we collect anything, we plan our final exam."</aside>
 </section>
 
 <section class="slide" id="plan-lab" data-part="Part 2 · Prepare" data-src="[3] [6] [14]" data-title="Prepare the experiment">
-  <div class="kicker" data-anim="fade">Before Lab A · 10 min</div>
+  <div class="kicker" data-anim="fade">Before Lab A · exam + planning: 10 min total</div>
   <h2 data-anim="up">Plan the experiment <em>before</em> you collect</h2>
   <div class="cols-3 mt">
     <div class="card" data-anim="up" data-delay=".2"><h3>1 · Two objects</h3><p><b>ESP32 board</b> vs <b>breadboard</b>.</p><p class="small">Backup: pen vs notebook.</p></div>
@@ -244,17 +244,17 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
   <h2 data-anim="up">Collect, train, <em>try</em></h2>
   <div class="cols-2 mt">
     <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3" style="padding-left:34px;font-size:26px;color:var(--body)">
-      <li class="step"><b>Get Started → Image Project → Standard</b><span class="why">Why: our input is a photo. No sign-in needed.</span></li>
+      <li class="step"><b>Get Started → Image Project → Standard image model</b><span class="why">Why: our input is a photo. No sign-in needed.</span></li>
       <li class="step"><b>Rename classes:</b> board, breadboard<span class="why">Why: these are your labels.</span></li>
       <li class="step"><b>Webcam → hold to record</b> 40–60 photos per class. Move the object.<span class="why">Why: different angles and distances = variety.</span></li>
-      <li class="step"><b>Train Model</b> (default settings), then <b>download the project</b>.<span class="why">Why: training runs in your browser; the file lets you recover.</span></li>
+      <li class="step"><b>Train Model</b> (default settings), then <b>download the project</b>.<span class="why">Why: training learns from the examples; the project file keeps a recovery copy.</span></li>
     </ol></div>
     <div class="card ok step" data-anim="right"><h3>Record 10 trials</h3>
-      <p><b>10 new showings</b>, 5 per object, alternating. Show once, wait <b>2 s</b>, write the <b>top class</b>, remove the object.</p>
+      <p><b>10 new showings</b>, 5 per object, alternating. Show once, wait <b>2 s</b>, write the <b>top class</b>, remove the object. If scores tie, record the first listed class.</p>
       <p class="small">Why: everyone counts the same way. 1 showing = 1 trial, not every video frame.</p>
       <h3 style="margin-top:22px">Checkpoint ✓</h3><p>10 trials written on the worksheet.</p></div>
   </div>
-  <aside class="notes"><b>Timing:</b> ~3 min setup, 9 collect, 5 train, 5 trials, 3 spare. Swap roles halfway.<br>Variety in examples matters more than repeating the same view (Edge Impulse motion tutorial: vary speed and orientation [10]; Hong et al. [12]).<br><b>If training is slow:</b> fewer photos (30/class) or use the fallback project.<br><b>Bridge:</b> "The preview looks great. But how do we judge it fairly?"</aside>
+  <aside class="notes"><b>Timing:</b> ~3 min setup, 9 collect, 5 train, 5 trials, 3 spare. Swap roles halfway.<br>Variety in examples matters more than repeating the same view (Edge Impulse motion tutorial: vary speed and orientation [10]; Hong et al. [12]).<br><b>Recovery:</b> menu → <b>Download project as file</b>; if the tab closes, <b>Open project from file</b>.<br><b>If training is slow:</b> fewer photos (30/class) or use the fallback project.<br><b>Bridge:</b> "The preview looks great. But how do we judge it fairly?"</aside>
 </section>
 
 <section class="slide dark" id="break" data-part="Break" data-title="Break">
@@ -302,10 +302,10 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
   <div class="kicker" data-anim="fade">Lab B · Investigate</div>
   <h2 data-anim="up">Change <em>one</em> thing. Predict first. Then test.</h2>
   <div class="cols-2 mt">
-    <div class="card" data-anim="left" data-delay=".2"><h3>Choose ONE change</h3><div class="row" style="flex-wrap:wrap;gap:12px;margin-top:8px"><span class="chip">background</span><span class="chip">who holds it</span><span class="chip">distance</span><span class="chip">angle</span><span class="chip">lighting</span></div>
+    <div class="card" data-anim="left" data-delay=".2"><h3>Choose ONE change</h3><div class="row" style="flex-wrap:wrap;gap:12px;margin-top:8px"><span class="chip">background</span><span class="chip">who holds it</span><span class="chip">distance</span><span class="chip">angle</span></div>
       <p class="small" style="margin-top:18px">Why only one: then the cause is easier to find.</p></div>
     <div class="card amber step" data-anim="right"><h3>Steps</h3><ul class="dots">
-      <li>Write your <b>prediction</b>: will it still work?</li><li>Run <b>10 trials</b> (5 per object)</li><li>Fill the 2 × 2 table</li><li>Write <b>one suspected cause</b></li></ul></div>
+      <li>Write your <b>prediction</b> and reason<span class="why">Why: commit before seeing results.</span></li><li>Run <b>10 fresh trials</b>, 5 per object, same trial rule<span class="why">Why: compare with Lab A fairly.</span></li><li>Fill the Lab B 2 × 2 table<span class="why">Why: see which class was mistaken.</span></li><li>Write <b>one suspected cause</b><span class="why">Why: choose a justified data repair.</span></li></ul></div>
   </div>
   <div class="banner step" data-anim="up">If it still works, that is a result too. <b>Ask why.</b></div>
   <aside class="notes"><b>Why:</b> a change of condition shows what the model really relies on (testing on unseen conditions, Edge Impulse [9]).<br>Ten trials suggest a cause; they do not prove it. Students use the Lab B table on the worksheet.<br><b>If no pair finds a failure:</b> show the prepared failure example (model trained on one background, tested on another).<br><b>Bridge:</b> "Let's collect the causes you found."</aside>
@@ -333,7 +333,7 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
   </div>
   <svg width="0" height="0" style="position:absolute"><defs><g id="dots"><g fill="#2B94EF"><circle cx="60" cy="50" r="11"/><circle cx="90" cy="120" r="11"/><circle cx="130" cy="200" r="11"/><circle cx="60" cy="210" r="11"/><circle cx="160" cy="150" r="11"/><circle cx="200" cy="230" r="11"/><circle cx="140" cy="100" r="11"/></g><g fill="#FFC978" stroke="#B87503" stroke-width="2"><circle cx="250" cy="60" r="11"/><circle cx="330" cy="120" r="11"/><circle cx="300" cy="40" r="11"/><circle cx="350" cy="200" r="11"/><circle cx="260" cy="150" r="11"/><circle cx="200" cy="40" r="11"/><circle cx="160" cy="65" r="11"/></g></g></defs></svg>
   <p class="note step" data-anim="fade">A Lab B failure does not prove overfitting. First check <b>labels, framing and missing views</b>.</p>
-  <aside class="notes">Overfitting and underfitting: Google MLCC [4]; glossary [1]. Pictures only, no maths.<br><b>Say:</b> "Overfitting = memorising the practice questions. Underfitting = not studying enough to see the pattern."<br><b>Bridge:</b> "Before we repair: why does a mistake matter at all?"</aside>
+  <aside class="notes">Overfitting and underfitting: Google MLCC [4]; glossary [1]. Pictures only, no maths.<br><b>Say:</b> "Overfitting = memorising the practice questions. Underfitting = missing useful patterns even in practice."<br><b>Bridge:</b> "Before we repair: why does a mistake matter at all?"</aside>
 </section>
 
 <section class="slide" id="cost" data-part="Part 3 · Explain" data-src="[14]" data-title="What a mistake costs">
@@ -352,11 +352,11 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
   <h2 data-anim="up">Fix the <em>data</em>, not the luck</h2>
   <div class="cols-2 mt">
     <div class="card" data-anim="left" data-delay=".2"><h3>Repair</h3><ol class="steps3" style="padding-left:34px;font-size:26px;color:var(--body)">
-      <li class="step"><b>One data fix:</b> correct wrong labels, or add fresh views of the weak condition<span class="why">Why: act on what Lab B showed.</span></li>
-      <li class="step"><b>Retrain</b> (same settings), download the project<span class="why">Why: only the data changed, so we can see its effect.</span></li>
+      <li class="step"><b>One data fix:</b> correct wrong labels, or add fresh views for a suspected gap, even if Lab B succeeded<span class="why">Why: cover a condition our examples may be missing.</span></li>
+      <li class="step"><b>Retrain</b> (same settings), download the project<span class="why">Why: compare the data repair while keeping training settings fixed.</span></li>
       <li class="step">Repeat <b>Lab B's 10 trials</b> the same way, with new showings<span class="why">Why: same check before and after = a fair comparison.</span></li>
     </ol></div>
-    <div class="card ok step" data-anim="right"><h3>Final exam</h3><ul class="dots"><li>Open the <b>10 reserved photos</b> only now</li><li>Preview → <b>File</b>: upload each once, write the top class</li><li>Fill the final 2 × 2 table, accuracy</li><li><b>No changes after this</b></li></ul>
+    <div class="card ok step" data-anim="right"><h3>Final exam</h3><ul class="dots"><li>Open the <b>10 reserved photos</b> only now<span class="why">Why: keep final answers out of our repair.</span></li><li>Preview → <b>File</b>: upload each once, record the top class (tie → first listed)<span class="why">Why: one decision per photo.</span></li><li>Fill the final table and accuracy; report it separately<span class="why">Why: final test ≠ development.</span></li><li><b>No changes after this</b><span class="why">Why: keep the final test untouched.</span></li></ul>
       <p class="small">10 trials = classroom evidence, not proof for real use.</p></div>
   </div>
   <aside class="notes"><b>Timing:</b> ~5 min repair, 5 retrain, 4 repeat checks, 6 final test and report.<br>Repair data before changing the model (Edge Impulse tutorial: add variation [10]). Untouched final test = test set [3]; per-class errors [9].<br><b>Report:</b> before/after development results and the final result are reported separately. Never train on development or final photos. Improvement is not guaranteed; an honest result is the goal.<br><b>Bridge:</b> "What was inside the model that learned all this?"</aside>
@@ -417,11 +417,11 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
     <div class="card amber" data-anim="up" data-delay=".4"><h3>New tomorrow</h3><p>Motion data from the sensor, windows, features.</p></div>
     <div class="card ok" data-anim="up" data-delay=".5"><h3>The goal</h3><p>The trained model runs <b>on the board</b>, with no internet: Edge AI.</p></div>
   </div>
-  <aside class="notes"><b>Do:</b> open the prepared Edge Impulse project. Show each stage for ~1 min: data acquisition, impulse design (window, processing block = features, learning block = classifier) [8], model testing with its confusion matrix [9], deployment.<br><b>Why a demo, not a lab:</b> students build this hands-on tomorrow with the real sensor; today they only need the map.<br><b>Same pipeline as the Coursera / Edge Impulse course [17] and the motion tutorial [10].</b></aside>
+  <aside class="notes"><b>Do:</b> open the prepared Edge Impulse project. Use 12 minutes, about 2 minutes each: data acquisition, impulse design (window, processing block = features, learning block = classifier) [8], model testing with its confusion matrix [9], deployment.<br><b>Why a demo, not a lab:</b> students build this hands-on tomorrow with the real sensor; today they only need the map.<br><b>Same pipeline as the Coursera / Edge Impulse course [17] and the motion tutorial [10].</b></aside>
 </section>
 
 <section class="slide" id="exit" data-part="Part 4 · Check" data-src="[1] [3] [14]" data-title="Exit ticket">
-  <div class="kicker" data-anim="fade">Exit ticket · answer alone, then compare · 5 min</div>
+  <div class="kicker" data-anim="fade">Exit ticket · 4 min alone + 1 min compare + 2 min discussion</div>
   <h2 data-anim="up">Explain it in <em>your own words</em></h2>
   <div class="cols-2 mt" style="row-gap:22px">
     <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><p style="margin-top:10px">Tomorrow's gesture model: what is the <b>input</b>, what is the <b>label</b>?</p><p class="small step">→ motion readings (a window); the gesture's name</p></div>
@@ -455,7 +455,7 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
     <tr><td><b>fast.ai</b> · Practical Deep Learning, Lesson 1</td><td>Show a working model <b>before</b> theory</td></tr>
     <tr><td><b>AI4K12</b> Big Idea 3 · Michaeli et al. 2023</td><td>Unplugged "be the learner" with labelled cards</td></tr>
     <tr><td><b>Google</b> ML Crash Course</td><td>Training as "predict, measure error, adjust"; data splits</td></tr>
-    <tr><td><b>Harvard</b> Fundamentals of TinyML</td><td>Explain one idea, then use it; responsible AI: whose conditions are missing, what errors cost</td></tr>
+    <tr><td><b>Harvard</b> Fundamentals of TinyML</td><td>Responsible AI design; our discussion asks whose conditions are missing and what errors could cost</td></tr>
     <tr><td><b>Coursera / Edge Impulse</b> Embedded ML</td><td>The pipeline we tour; motion comes on Day 3</td></tr>
     <tr><td><b>Andrew Ng</b> ML Specialization · <b>Stanford</b> CS231n · <b>Helsinki</b> Elements of AI</td><td>Supervised classification first; maths of networks later</td></tr>
     <tr><td>Hong et al. CHI 2020 · Sulmont et al. TOCE 2019</td><td>Beginner misconceptions we target on purpose</td></tr>
