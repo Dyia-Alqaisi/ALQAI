@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 6 · Two senses, one decision (project + demo day)</title>
+<!-- ALQ-AI Deck Engine. Keys: → next · ← back · O overview · P presenter notes · A show all · M motion · ? help -->
+<meta name="deck-footer" content="Day 6 · Two senses, one decision">
+<meta name="deck-logo" content="../../assets/ALQAI-Full-Light-Surface.png">
+<link rel="stylesheet" href="../../../deck-engine/deck.css">
+<style>
+.why{display:block;font-size:22px;color:var(--mute);font-weight:400;margin-top:2px}
+.steps3{padding-left:34px;font-size:25px;color:var(--body)}.steps3 li{margin:8px 0}
+.help-link{position:absolute;right:100px;top:132px;font:700 21px Plex,Arial;color:var(--cyan);text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:6px 14px;background:#fff;z-index:12}
+#back-btn{position:fixed;left:20px;bottom:20px;z-index:30;display:none;font:700 18px Plex,Arial;padding:12px 18px;border-radius:12px;border:none;background:var(--cyan);color:#fff;cursor:pointer}
+.tbtn{font:700 22px Plex,Arial;padding:12px 22px;border-radius:14px;border:none;cursor:pointer;background:var(--navy);color:#fff;position:relative;z-index:12}
+.tbtn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}.tbtn.on{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.tbtn:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
+.led{display:inline-block;width:34px;height:34px;border-radius:50%;background:#333;vertical-align:middle;box-shadow:inset 0 -4px 8px rgba(0,0,0,.4);transition:background .3s,box-shadow .3s}
+.tt{border-collapse:collapse;font-size:28px;text-align:center}.tt th,.tt td{border:2px solid #fff;padding:14px 26px}
+.tt th{background:var(--ice);color:var(--navy)}.tt .y{background:#E3F6EE;color:var(--green);font-weight:700}.tt .n{background:#F6F9FD;color:var(--mute)}
+.tt .q{background:#FDF1DC;color:var(--amber);font-weight:700;cursor:pointer}
+.sim{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:24px}
+.sim .card{padding:20px 22px}
+.gate{font-size:30px;font-weight:700;text-align:center;padding:16px;border-radius:16px;background:var(--ice);color:var(--navy);transition:all .3s}
+.gate.ok{background:#E3F6EE;color:var(--green)}.gate.no{background:#FDE7E7;color:var(--red)}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+.chk{display:flex;gap:10px;align-items:center;font-size:23px;margin:8px 0;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--cyan)}
+.trial{display:grid;grid-template-columns:repeat(20,1fr);gap:5px}
+.trial div{height:38px;border-radius:7px;display:grid;place-items:center;font-size:15px;font-weight:700;background:rgba(11,31,75,.07);color:var(--mute)}
+.trial .g{background:#E3F6EE;color:var(--green)}.trial .r{background:#FDE7E7;color:var(--red)}.trial .y{background:#FDF1DC;color:var(--amber)}
+.timer{font:700 150px/1 Plex,Arial;color:var(--navy);text-align:center;letter-spacing:-.02em}
+.timer.warn{color:var(--amber)}.timer.over{color:var(--red)}
+.tl{display:flex;height:40px;border-radius:12px;overflow:hidden;font-size:17px;font-weight:700;color:#fff}
+.tl span{display:grid;place-items:center}
+.refs{font-size:21px!important;overflow-wrap:anywhere}
+@media print{.help-link,#back-btn,.tbtn{display:none!important}}
+</style>
+</head>
+<body>
+<main class="deck">
+<!-- ===================== PART 1 · WHY TWO SENSES ===================== -->
+
+<section class="slide dark" id="two-senses" data-part="Day 6 of 6" data-src="[1] [2]" data-title="Cover">
+  <div class="kicker" data-anim="fade">Edge AI on the ESP32-S3 · IEEE RAS UJ × ALQ-AI</div>
+  <h1 data-anim="up" data-delay=".1" style="margin-top:18px">Two senses,<br><em>one decision</em></h1>
+  <div class="bar" data-anim="left" data-delay=".3"></div>
+  <p class="lead" data-anim="up" data-delay=".4" style="max-width:780px">Reuse a model that works. Add <b>one permission rule</b>. Measure what changed. Explain <b>one limit</b>. Then show it.</p>
+  <div class="turntable" data-anim="zoom" data-delay=".5" data-sprite="../../assets/3d/mpu6050-turn.webp" data-frames="36" data-cols="6" data-spin="9" style="position:absolute;right:420px;top:250px;width:420px;height:420px"></div>
+  <div class="turntable" data-anim="zoom" data-delay=".6" data-sprite="../../assets/3d/hcsr04-turn.webp" data-frames="36" data-cols="6" data-spin="11" style="position:absolute;right:90px;top:400px;width:420px;height:420px"></div>
+  <div class="map" data-anim="fade" data-delay=".7" style="position:absolute;left:100px;bottom:120px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="done">4 Sound</span><span class="done">5 Vision</span><span class="here">6 Project</span></div>
+  <aside class="notes"><b>Say:</b> "Five days, five senses and skills. Today you combine two of them, test the combination honestly, and present it."<br><b>Do:</b> drag the 3D IMU and sonar: the default build uses exactly these two.<br><b>Bridge:</b> "What can one sense get wrong?"</aside>
+</section>
+
+<section class="slide" id="one-sense-fails" data-part="Part 1 · The problem" data-src="[3]" data-title="One sense fails">
+  <div class="kicker" data-anim="fade">What can one sense get wrong?</div>
+  <h2 data-anim="up">The model was right. <em>The action was wrong.</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Demo</h3><p>The trainer waves the IMU <b>across the room</b>, talking to someone. The board sees "wave", sure twice → the light turns on.</p><p class="note">Nobody was at the device. Nobody wanted that action.</p></div>
+    <div class="card warn step" data-anim="right"><h3>What was missing?</h3><ul class="dots"><li>The gesture model only knows <b>motion</b></li><li>It cannot know <b>where</b> the person is</li><li>A second sense can say: "an object is <b>near, now</b>"</li></ul></div>
+  </div>
+  <aside class="notes"><b>Do:</b> trainer board with the Day 3 model (baseline mode). Wave while standing 2 m away: the action happens. Ask: "Was the model wrong?" (No: it was a wave.) "Was the action wrong?" (Yes: wrong situation.)<br>Real systems combine sensors because each one misses something [3].<br><b>Bridge:</b> "What do we already have?"</aside>
+</section>
+
+<section class="slide" id="six-day-toolbox" data-part="Part 1 · The problem" data-src="[1] [2]" data-title="Toolbox">
+  <div class="kicker" data-anim="fade">What evidence do we already have?</div>
+  <h2 data-anim="up">Your <em>toolbox</em> after five days</h2>
+  <div class="cols-4 mt">
+    <div class="card" data-anim="up" data-delay=".1" style="text-align:center"><img src="../../assets/3d/hcsr04-hero.webp" alt="3D ultrasonic sensor" style="width:170px;height:170px;object-fit:contain"><h3>Distance</h3><p>Day 1 · a rule, no AI</p></div>
+    <div class="card" data-anim="up" data-delay=".15" style="text-align:center"><img src="../../assets/3d/mpu6050-hero.webp" alt="3D IMU" style="width:170px;height:170px;object-fit:contain"><h3>Motion</h3><p>Day 3 · your gesture model</p></div>
+    <div class="card" data-anim="up" data-delay=".2" style="text-align:center"><img src="../../assets/3d/inmp441-hero.webp" alt="3D microphone" style="width:170px;height:170px;object-fit:contain"><h3>Sound</h3><p>Day 4 · pre-trained voice</p></div>
+    <div class="card" data-anim="up" data-delay=".25" style="text-align:center"><img src="../../assets/3d/camera-hero.webp" alt="3D camera" style="width:170px;height:170px;object-fit:contain"><h3>Vision</h3><p>Day 5 · your picture model</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Today: <b>one AI sense + distance</b>. No new training. No new installation.</div>
+  <aside class="notes">Day 2's learning ideas (training vs test, honest counting) are the glue for today's test.<br><b>Bridge:</b> "How does a prediction become an action?"</aside>
+</section>
+
+<section class="slide" id="prediction-to-action" data-part="Part 2 · Rules" data-src="[4]" data-title="Prediction → action">
+  <div class="kicker" data-anim="fade">How do we combine two answers?</div>
+  <h2 data-anim="up">Model → policy → <em>permission</em> → action</h2>
+  <svg class="dia mt" viewBox="0 0 1700 360" style="width:100%;height:360px" data-anim="zoom" data-delay=".2" aria-label="A model result passes through the policy, then the distance permission, then becomes an action">
+    <g font-size="28" font-weight="700" text-anchor="middle">
+      <rect x="20" y="110" width="280" height="140" rx="18" fill="#16337A"/><text x="160" y="170" fill="#fff">model</text><text x="160" y="210" font-size="22" font-weight="400" fill="#A8D8F7">"wave 0.94"</text>
+      <rect x="410" y="110" width="320" height="140" rx="18" fill="#2B94EF"/><text x="570" y="170" fill="#fff">policy</text><text x="570" y="210" font-size="22" font-weight="400" fill="#fff">sure, twice, ready</text>
+      <rect x="840" y="110" width="360" height="140" rx="18" fill="#B87503"/><text x="1020" y="170" fill="#fff">permission (NEW)</text><text x="1020" y="210" font-size="22" font-weight="400" fill="#fff">near · fresh · valid</text>
+      <rect x="1310" y="110" width="360" height="140" rx="18" fill="#1E9E6A"/><text x="1490" y="170" fill="#fff">action</text><text x="1490" y="210" font-size="22" font-weight="400" fill="#fff">RGB green</text>
+    </g>
+    <g stroke="#0B1F4B" stroke-width="4" fill="none" stroke-dasharray="12 10"><path d="M300 180 H410"/><path d="M730 180 H840"/><path d="M1200 180 H1310"/><animate attributeName="stroke-dashoffset" from="44" to="0" dur="1s" repeatCount="indefinite"/></g>
+    <text x="850" y="330" text-anchor="middle" font-size="26" fill="#5E6F92">"The model asks for an action. The distance sensor decides whether it is allowed now."</text>
+  </svg>
+  <aside class="notes">The model and its Day 3 / Day 5 policy stay unchanged. We add one gate after the policy. Describe it precisely: "a model decision gated by distance" [4].<br><b>Bridge:</b> "When should both agree?"</aside>
+</section>
+
+<section class="slide" id="and-rule" data-part="Part 2 · Rules" data-src="[4]" data-title="AND rule">
+  <div class="kicker" data-anim="fade">When should both inputs agree?</div>
+  <h2 data-anim="up">The <em>AND</em> rule: predict all four</h2>
+  <div class="row mt" style="gap:60px;align-items:center">
+    <table class="tt" data-anim="zoom" data-delay=".2" id="and-tt"><tr><th>Gesture "wave"<br>sure twice?</th><th>Near<br>(&lt; 25 cm)?</th><th>Action?</th></tr>
+      <tr><td>yes</td><td>yes</td><td class="q" data-a="y">?</td></tr>
+      <tr><td>yes</td><td>no</td><td class="q" data-a="n">?</td></tr>
+      <tr><td>no</td><td>yes</td><td class="q" data-a="n">?</td></tr>
+      <tr><td>no</td><td>no</td><td class="q" data-a="n">?</td></tr></table>
+    <div style="flex:1"><p class="lead" style="margin:0">Teams write their 4 answers first.</p><p class="note">Click a "?" (or press →) to reveal.</p>
+      <div class="card ok step mt" data-anim="up"><h3>Only one row acts</h3><p>Both must say yes. Distance <b>alone</b> never acts.</p></div></div>
+  </div>
+  <span class="step demo" data-demo="and"></span>
+  <aside class="notes">Truth table for logical AND. Row 3 matters: being near is not a request.<br><b>Bridge:</b> "Try to break it in the simulator."</aside>
+</section>
+
+<section class="slide" id="fusion-simulator" data-part="Part 2 · Rules" data-src="[4]" data-title="Simulator">
+  <div class="kicker" data-anim="fade">Can you predict the action?</div>
+  <h2 data-anim="up">Fusion simulator: <em>predict, then reveal</em></h2>
+  <div class="sim mt" data-anim="up" data-delay=".2">
+    <div class="card"><h3>A · model</h3>
+      <label class="chk"><input type="checkbox" id="sA" checked> "wave", sure twice</label>
+      <h3 class="mt">B · distance</h3>
+      <input type="range" id="sD" min="2" max="120" value="15" aria-label="distance in centimetres"><div class="row" style="justify-content:space-between;font-size:22px"><span>2 cm</span><b id="sDv">15 cm</b><span>120 cm</span></div>
+      <label class="chk"><input type="checkbox" id="sE"> no echo (nothing in front)</label>
+      <label class="chk"><input type="checkbox" id="sS"> reading is old (&gt; 250 ms)</label></div>
+    <div class="card"><h3>Rule</h3>
+      <div style="display:flex;flex-direction:column;gap:10px"><button class="tbtn on" data-rule="and">AND (today)</button><button class="tbtn ghost" data-rule="base">model only (baseline)</button></div>
+      <h3 class="mt">Your prediction</h3>
+      <div style="display:flex;gap:10px"><button class="tbtn ghost" data-pred="1">acts</button><button class="tbtn ghost" data-pred="0">blocked</button></div></div>
+    <div class="card"><h3>Board says</h3><div class="gate" id="sOut">predict first ↖</div>
+      <p class="mt" style="font-size:22px;font-family:Consolas,monospace;color:var(--navy)" id="sLog"></p>
+      <p style="font-size:26px">RGB <span class="led" id="sLed" style="width:54px;height:54px"></span></p></div>
+  </div>
+  <p class="note">Rule simulation (same rule as the templates), not the real sensors.</p>
+  <aside class="notes"><b>Do:</b> set a case, ask teams to predict (acts / blocked), then click. Try: far; no echo ("nothing there" must not mean near); old reading; baseline mode (the sonar is ignored).<br>Threshold 25 cm = F3 default; teams may choose their own on the design sheet.<br><b>Bridge:</b> "Must both happen at the same time?"</aside>
+</section>
+
+<section class="slide" id="sequence-window" data-part="Part 2 · Rules" data-src="[4]" data-title="Sequence">
+  <div class="kicker" data-anim="fade">Must the inputs happen at the same time?</div>
+  <h2 data-anim="up">Other rules exist: <em>sequence</em> with a time window</h2>
+  <svg class="dia mt" viewBox="0 0 1700 300" style="width:100%;height:300px" data-anim="zoom" data-delay=".2" aria-label="An event opens a window; a second event inside the window acts">
+    <line x1="60" y1="200" x2="1640" y2="200" stroke="#D3E4F5" stroke-width="6"/>
+    <rect x="300" y="140" width="700" height="120" rx="16" fill="#E6F2FC" stroke="#2B94EF" stroke-width="3" stroke-dasharray="10 8"/>
+    <text x="650" y="125" text-anchor="middle" font-size="26" font-weight="700" fill="#1E4FA8">window: 5 s</text>
+    <circle cx="300" cy="200" r="22" fill="#B87503"/><text x="300" y="300" text-anchor="middle" font-size="24" font-weight="700" fill="#B87503">A: gesture</text>
+    <circle cx="760" cy="200" r="22" fill="#1E9E6A"><animate attributeName="r" values="18;26;18" dur="1.4s" repeatCount="indefinite"/></circle><text x="760" y="300" text-anchor="middle" font-size="24" font-weight="700" fill="#1E9E6A">B inside → act</text>
+    <circle cx="1320" cy="200" r="22" fill="#D64545"/><text x="1320" y="300" text-anchor="middle" font-size="24" font-weight="700" fill="#D64545">B too late → nothing</text>
+  </svg>
+  <p class="note step" data-anim="fade">Day 4 already used this: "Hi ESP" opens a window for one command. Today we build only AND.</p>
+  <aside class="notes">Keep brief (2–3 min): it shows that fusion rules are design choices. Example: a gesture opens a 5 s voice window.<br><b>Bridge:</b> "What should cancel permission?"</aside>
+</section>
+
+<section class="slide" id="veto-and-expiry" data-part="Part 2 · Rules" data-src="[4]" data-title="Veto + expiry">
+  <div class="kicker" data-anim="fade">What should cancel permission?</div>
+  <h2 data-anim="up">Old or missing evidence <em>never counts</em></h2>
+  <div class="cols-3 mt">
+    <div class="card warn" data-anim="up" data-delay=".1"><h3>No echo</h3><p>The sonar heard nothing back. That means "unknown", <b>not</b> "0 cm, near".</p></div>
+    <div class="card amber" data-anim="up" data-delay=".2"><h3>Stale</h3><p>A reading older than <b>250 ms</b> may describe a hand that already left.</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><h3>Veto</h3><p>One sense can <b>stop</b> an action, e.g. "too close to the motor".</p></div>
+  </div>
+  <div class="banner step" data-anim="up">The templates measure distance <b>every 100 ms</b> and check it <b>at the moment of the decision</b>.</div>
+  <aside class="notes">100 ms and 250 ms are rehearsal starting values, not measured performance. With the camera (F1) a frame takes a few hundred ms, so the distance is read again after the model answers.<br><b>Bridge:</b> "Can an extra condition make us miss something?"</aside>
+</section>
+
+<section class="slide" id="fusion-tradeoff" data-part="Part 2 · Rules" data-src="[5]" data-title="Trade-off">
+  <div class="kicker" data-anim="fade">Can an extra condition make us miss something?</div>
+  <h2 data-anim="up">Fewer false actions, <em>maybe more misses</em></h2>
+  <div class="cols-2 mt">
+    <div class="card ok" data-anim="left" data-delay=".2"><h3>May go down ↓</h3><p><b>False actions</b>: acting when nobody near wanted it.</p></div>
+    <div class="card warn" data-anim="right" data-delay=".3"><h3>May go up ↑</h3><p><b>Misses</b>: no action for a target inside the permitted distance, e.g. a hand at 10 cm that the sonar failed to detect.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">"May": you will <b>measure</b> it today. An unexpected result is a valid finding.</div>
+  <aside class="notes">Same trade-off as Day 3's threshold and Day 4's false accepts / false rejects. Never claim fusion "is better": claim what your counts show.<br><b>Bridge:</b> "Which build will you test?"</aside>
+</section>
+
+<!-- ===================== PART 3 · BUILD ===================== -->
+
+<section class="slide" id="choose-a-build" data-part="Part 3 · Build" data-src="[1] [2] [6]" data-title="Choose a build">
+  <div class="kicker" data-anim="fade">Which prepared build will we test?</div>
+  <h2 data-anim="up">Two prepared templates. <em>F3 is the default.</em></h2>
+  <div class="cols-2 mt">
+    <div class="card ok" data-anim="left" data-delay=".2"><h3>F3 · gesture + distance (default)</h3><p>Your Day 3 model. Act on <b>one</b> chosen gesture only when a hand or object is <b>&lt; 25 cm</b> from the sonar.</p><p class="small">01_gesture_sonar_gate · IMU 41/42 · sonar 47/21</p></div>
+    <div class="card" data-anim="right" data-delay=".3"><h3>F1 · camera + distance</h3><p>Your Day 5 model. Act on <b>"servo"</b> only when it is <b>&lt; 20 cm</b> away.</p><p class="small">02_camera_sonar_gate · camera · sonar 47/21</p></div>
+  </div>
+  <p class="note step" data-anim="fade">Voice + distance exists as a trainer extension (appendix): more pins and a harder state machine.</p>
+  <aside class="notes">No path runs ESP-SR and Edge Impulse together: each template has one ML workload plus the sonar [6]. Offer F1 only to teams whose Day 5 model passed its test and whose laptop already compiled it.<br><b>Bridge:</b> "What exactly should your build do?"</aside>
+</section>
+
+<section class="slide" id="design-sheet" data-part="Part 3 · Build" data-src="[5]" data-title="Design sheet">
+  <div class="kicker" data-anim="fade">What exactly should your build do?</div>
+  <h2 data-anim="up">Fill the <em>design sheet</em> before touching wires</h2>
+  <table class="t mt" data-anim="up" data-delay=".2"><tr><th>Question</th><th>Example (F3)</th></tr>
+    <tr><td>Sense A (AI) + target</td><td>IMU gesture model · target = <b>wave</b></td></tr>
+    <tr><td>Sense B (permission)</td><td>sonar · near = <b>&lt; 25 cm</b></td></tr>
+    <tr><td>Action</td><td>RGB green, once; ready again after idle</td></tr>
+    <tr><td>What does B <b>block</b>?</td><td>a wave made far away from the device</td></tr>
+    <tr><td>One expected limit</td><td>a hand at 24 vs 26 cm may flip the result</td></tr></table>
+  <aside class="notes">Trainer approves each sheet (clear action condition + blocked case) before Lab 1. Roles: builder ↔ checker, swap at the break.<br><b>Bridge:</b> "Which pins and wires does it need?"</aside>
+</section>
+
+<section class="slide" id="wire-and-check" data-part="Part 3 · Build" data-src="[7] [8]" data-title="Wiring">
+  <div class="kicker" data-anim="fade">Which pins and wires? · power OFF while wiring</div>
+  <h2 data-anim="up">Same pins as <em>Day 1 + Day 3</em></h2>
+  <div class="cols-2 mt">
+    <table class="t" data-anim="up" data-delay=".2"><tr><th>Part</th><th>Pin</th><th>Day</th></tr>
+      <tr><td>MPU6050 SDA / SCL (F3)</td><td>41 / 42</td><td>3</td></tr>
+      <tr><td>HC-SR04 TRIG</td><td>47</td><td>1</td></tr>
+      <tr><td>HC-SR04 ECHO → <b>divider</b> → </td><td>21</td><td>1</td></tr>
+      <tr><td>HC-SR04 VCC / GND</td><td>5V / GND</td><td>1</td></tr>
+      <tr><td>RGB light</td><td>48 (onboard)</td><td>—</td></tr></table>
+    <div>
+      <div class="card warn" data-anim="right" data-delay=".3"><h3>Unplug first</h3><p>Day 4 mic (it uses 47/21) and the servo on GPIO 2.</p></div>
+      <div class="card amber mt step" data-anim="up"><h3>Keep the divider</h3><p>ECHO gives 5 V; the board takes 3.3 V. Common ground for everything.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Pins checked against board limits: camera 4–13, 15–18; flash/PSRAM 26–37; strapping 0, 3, 45, 46; USB 19/20 [7][8]. Full map: appendix "pins".<br><b>Bridge:</b> "Does each input work on its own?"</aside>
+</section>
+
+<section class="slide" id="lab-inputs" data-part="Lab 1 · 10 min" data-src="[7]" data-title="Lab 1: inputs">
+  <div class="kicker" data-anim="fade">Lab 1 · Prove both inputs</div>
+  <h2 data-anim="up">Each sense works <em>on its own</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Power off, connect only today's parts<span class="why">Why: earlier wiring may share today's pins.</span></li>
+      <li class="step">Upload; Serial Monitor (F3 <b>115200</b> · F1 <b>921600</b>); send <b>d</b>, move your hand<span class="why">Why: fusion cannot repair a broken sensor.</span></li>
+      <li class="step">Point the sonar at nothing far away<span class="why">Why: "no echo" must show as no-echo, never as near.</span></li>
+      <li class="step">Watch model lines (actions still <b>off</b>)<span class="why">Why: check sense A before any action.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>near, far and no-echo readings</li><li>Model lines appear and change</li><li>Actions off: F3 dim white; F1 off</li></ul></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 10 min. Libraries and Day 3/5 exports must already be installed on every laptop (trainer prep).<br><b>Bridge:</b> "Does your original model still behave?"</aside>
+</section>
+
+<section class="slide" id="lab-model" data-part="Lab 2 · 15 min" data-src="[1]" data-title="Lab 2: model">
+  <div class="kicker" data-anim="fade">Lab 2 · Keep the original behaviour</div>
+  <h2 data-anim="up">Same model, same rule, <em>baseline first</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Set your target in the sketch, upload<span class="why">Why: only the chosen gesture may act in the test.</span></li>
+      <li class="step">Send <b>b</b> (baseline), then <b>a</b> (actions on)<span class="why">Why: see the model's behaviour without the sonar.</span></li>
+      <li class="step">Target → green once; idle → ready<span class="why">Why: you need a working baseline to compare.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><p>Serial shows three separate things:</p><ul class="dots"><li>model result</li><li>policy (sure, twice, ready)</li><li>distance and its reason</li></ul></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 15 min. Do NOT change the threshold or the rule today: changing the model policy and adding the sonar together would make the comparison unclear.<br><b>Bridge:</b> "Where does distance enter?"</aside>
+</section>
+
+<section class="slide" id="lab-permission" data-part="Lab 3 · 20 min" data-src="[4]" data-title="Lab 3: permission">
+  <div class="kicker" data-anim="fade">Lab 3 · Add one permission rule</div>
+  <h2 data-anim="up">Send <b>f</b>: now the sonar <em>decides</em></h2>
+  <div class="row mt" style="gap:40px;align-items:flex-start">
+    <pre class="box" data-anim="left" data-delay=".2" style="flex:1.2;font:22px/1.55 Consolas,monospace;color:var(--navy);margin:0">sonar::Why w = sonar::check(NEAR_CM, dist);
+bool permit = !fusion || w == sonar::NEAR;
+if (!permit) {            <span style="color:#9b2fae">// purple</span>
+  Serial.print("### BLOCKED ..."); return;
+}
+Serial.print(">>> ACTION ...");  <span style="color:#1E9E6A">// green</span></pre>
+    <div class="card ok step" style="flex:1" data-anim="right"><h3>Show three cases ✓</h3><ul class="dots"><li>target + <b>near</b> → green</li><li>target + <b>far</b> → purple, BLOCKED</li><li>other gesture + near → nothing</li></ul></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 20 min. F3: keep the IMU moving the way it was trained; use the other hand or a flat object over the sonar. F1: frame camera and sonar so the same object can satisfy both: seeing the same scene does not prove both measured the same object.<br><b>Bridge:</b> "Are both pieces of evidence fresh?"</aside>
+</section>
+
+<section class="slide" id="fresh-and-ready" data-part="Part 3 · Build" data-src="[4]" data-title="Fresh + ready">
+  <div class="kicker" data-anim="fade">Are both pieces of evidence fresh?</div>
+  <h2 data-anim="up">The full rule, <em>step by step</em></h2>
+  <div class="cols-4 mt">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><h3 style="margin-top:12px">Sure</h3><p>score ≥ 0.80</p></div>
+    <div class="card" data-anim="up" data-delay=".15"><div class="num">2</div><h3 style="margin-top:12px">Twice</h3><p>same answer two times in a row</p></div>
+    <div class="card amber" data-anim="up" data-delay=".2"><div class="num">3</div><h3 style="margin-top:12px">Near now</h3><p>valid, ≤ 250 ms old, F3 &lt; 25 cm · F1 &lt; 20 cm</p></div>
+    <div class="card ok" data-anim="up" data-delay=".25"><div class="num">4</div><h3 style="margin-top:12px">Once</h3><p>then wait for idle / object removed</p></div>
+  </div>
+  <div class="banner step" data-anim="up">A <b>blocked</b> request stays ready: move near within your response window and it can still act.</div>
+  <aside class="notes">Rule 4 prevents repeated actions from one presentation (F3: idle twice re-arms. F1: two consecutive background predictions, each scoring ≥ 0.80, re-arm it; uncertainty and errors do not).<br><b>Bridge:</b> "What happens when evidence is missing?"</aside>
+</section>
+
+<section class="slide" id="lab-failure-check" data-part="Lab 4 · 10 min" data-src="[4]" data-title="Lab 4: failures">
+  <div class="kicker" data-anim="fade">Lab 4 · Check failure and repeat behaviour</div>
+  <h2 data-anim="up">Try to make it act <em>wrongly</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Target gesture, sonar pointing at nothing<span class="why">Why: missing evidence must block.</span></li>
+      <li class="step">Hand near, but idle or another gesture<span class="why">Why: distance alone must not act.</span></li>
+      <li class="step">Keep the target going after an action<span class="why">Why: one presentation = one action.</span></li>
+      <li class="step"><b>Freeze</b> at minute 95: write target, NEAR_CM, mode<span class="why">Why: the test must measure one fixed system.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>No action from no-echo or stale</li><li>No action from distance alone</li><li>No repeated actions</li><li>Settings written down</li></ul></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 10 min, then 5 min to freeze and prepare the trial sheet.<br><b>Bridge:</b> "Is it ready for a fair test?"</aside>
+</section>
+
+<section class="slide dark" id="freeze-and-break" data-part="Break" data-title="Freeze + break">
+  <div style="display:grid;place-items:center;height:760px;text-align:center">
+    <div><h1 data-anim="zoom" style="font-size:120px">Freeze · Break <em>10 min</em></h1>
+    <p class="lead" data-anim="up" data-delay=".3" style="margin:30px auto 0">Outputs <b>off</b> (send <b>o</b>). Settings written. Back in 10: <b>how will we compare both versions fairly?</b></p></div>
+  </div>
+  <aside class="notes">Trainer: check each team's frozen settings (target, NEAR_CM, response window) and that the trial sheet has expected outcomes written in advance.</aside>
+</section>
+
+<!-- ===================== PART 4 · TEST ===================== -->
+
+<section class="slide" id="fair-comparison" data-part="Part 4 · Test" data-src="[5]" data-title="Fair comparison">
+  <div class="kicker" data-anim="fade">How will we compare both versions?</div>
+  <h2 data-anim="up">Same trials, <em>gate off vs gate on</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Baseline · send b</h3><p>Model + policy only. Sonar ignored (still printed).</p></div>
+    <div class="card ok" data-anim="right" data-delay=".3"><h3>Fusion · send f</h3><p>Model + policy <b>AND</b> distance permission.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Same model, light, performer, target, reset and response window. <b>Only the gate changes.</b></div>
+  <aside class="notes">Write the intended behaviour first: "Act only for our selected target when it is inside the permitted distance." Both modes are judged against this same goal [5].<br><b>Bridge:</b> "Which cases should act, and which should stay quiet?"</aside>
+</section>
+
+<section class="slide" id="trial-matrix" data-part="Part 4 · Test" data-src="[5]" data-title="Trial matrix">
+  <div class="kicker" data-anim="fade">Which cases should act or stay quiet?</div>
+  <h2 data-anim="up">20 trials per mode: <em>8 should act, 12 should not</em></h2>
+  <table class="t mt" data-anim="up" data-delay=".2"><tr><th>Condition</th><th>Trials per mode</th><th>Expected</th></tr>
+    <tr><td>Target, clearly <b>near</b> (e.g. 10 cm)</td><td>8</td><td class="ok">act</td></tr>
+    <tr><td>Target, clearly <b>far</b> (e.g. 60 cm)</td><td>4</td><td>no action</td></tr>
+    <tr><td>Non-target / idle, near</td><td>4</td><td>no action</td></tr>
+    <tr><td>Non-target / idle, far</td><td>4</td><td>no action</td></tr></table>
+  <p class="note step" data-anim="fade">Mark near and far with a ruler, <b>far from the threshold</b>. 20 × 2 modes = 40 runs.</p>
+  <aside class="notes">Expected outcomes are written before looking at the board. Boundary (24 vs 26 cm) and no-echo checks are separate extra tests, not mixed into these denominators.<br><b>Bridge:</b> "What must we record on every run?"</aside>
+</section>
+
+<section class="slide" id="run-and-record" data-part="Lab 5 · 25 min" data-src="[5]" data-title="Lab 5: run + record">
+  <div class="kicker" data-anim="fade">Lab 5 · Run and record (15 min) · calculate (10 min)</div>
+  <h2 data-anim="up">Every run counts, <em>including the bad ones</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Rules</h3><ol class="steps3">
+      <li>Alternate: b, f, f, b, b, f…<span class="why">Why: tiredness and light change hit both modes equally.</span></li>
+      <li>Fixed window (e.g. 8 s), reset to idle each run<span class="why">Why: same chance for every trial.</span></li>
+      <li>Operator ≠ recorder; write ACTION / BLOCKED / nothing<span class="why">Why: the recorder does not hope for a result.</span></li>
+      <li>No retries. Extra repeated actions written separately<span class="why">Why: a retry hides a failure.</span></li></ol></div>
+    <div class="card ok step" data-anim="right"><h3>Your sheet</h3><div class="trial" id="trial-a"></div><p class="small">baseline (example)</p><div class="trial mt" id="trial-b"></div><p class="small">fusion (example)</p></div>
+  </div>
+  <span class="step demo" data-demo="tr"></span>
+  <aside class="notes">After the break, send <b>a</b> to enable actions. Before every run, select b or f and establish neutral: F3 requires idle sure twice; F1 requires background sure twice. Start the fixed response window only after neutral is established (WHY: each run needs the same opportunity to act). Record A if any ACTION occurs during the window, even after BLOCKED; otherwise B if blocked, or – if nothing happens. Count each no-action trial with A once as a false action; record additional actions separately.<br>Grid: first 8 cells should act (green = acted, amber = missed); last 12 should not (green = stayed quiet, red = false action). Example data, illustrative only.<br><b>Bridge:</b> "What do the counts tell us?"</aside>
+</section>
+
+<section class="slide" id="results-with-denominators" data-part="Part 4 · Test" data-src="[5]" data-title="Results">
+  <div class="kicker" data-anim="fade">What do the counts tell us?</div>
+  <h2 data-anim="up">Report <em>with denominators</em></h2>
+  <table class="t mt" data-anim="up" data-delay=".2"><tr><th>Measure</th><th>Baseline</th><th>Fusion</th></tr>
+    <tr class="step"><td>False actions (should not act)</td><td><b>5 / 12</b></td><td><b>1 / 12</b></td></tr>
+    <tr class="step"><td>Misses (should act)</td><td>1 / 8</td><td>2 / 8</td></tr>
+    <tr class="step"><td>Successful actions</td><td>7 / 8</td><td>6 / 8</td></tr></table>
+  <div class="banner step" data-anim="up">"In our test, the gate reduced false actions from 5/12 to 1/12. Misses went from 1/8 to 2/8."</div>
+  <aside class="notes">Illustrative numbers only. 20 trials per mode is a small classroom comparison: it does not establish performance everywhere.<br><b>Bridge:</b> "Was the gate useful for your goal?"</aside>
+</section>
+
+<section class="slide" id="explain-the-result" data-part="Part 4 · Test" data-src="[5]" data-title="Explain">
+  <div class="kicker" data-anim="fade">Was the extra gate useful for your goal?</div>
+  <h2 data-anim="up">Benefit, cost, <em>one limit</em></h2>
+  <div class="cols-3 mt">
+    <div class="card ok" data-anim="up" data-delay=".1"><h3>Benefit</h3><p>Which unwanted actions did the gate stop?</p></div>
+    <div class="card warn" data-anim="up" data-delay=".2"><h3>Cost</h3><p>Which real requests did it block? Why?</p></div>
+    <div class="card amber" data-anim="up" data-delay=".3"><h3>Limit</h3><p>e.g. sonar says "<b>something</b> is near", not "a <b>person</b> is near".</p></div>
+  </div>
+  <p class="note step" data-anim="fade">One improvement you would test next, with the data it needs.</p>
+  <aside class="notes">Sonar does not identify people: say "an object is near". Other limits: one room, one performer, 20 trials, threshold boundary.<br><b>Bridge:</b> "What evidence belongs in your demo?"</aside>
+</section>
+
+<!-- ===================== PART 5 · DEMO DAY ===================== -->
+
+<section class="slide" id="demo-card-and-rubric" data-part="Part 5 · Demo" data-src="[1] [2]" data-title="Demo card">
+  <div class="kicker" data-anim="fade">What evidence belongs in your demo?</div>
+  <h2 data-anim="up">3 minutes, <em>4 criteria</em></h2>
+  <div class="tl mt" data-anim="up" data-delay=".2"><span style="flex:30;background:#16337A">30 s purpose + rule</span><span style="flex:60;background:#2B94EF">60 s allowed + blocked case</span><span style="flex:60;background:#1E9E6A">60 s results</span><span style="flex:30;background:#B87503">30 s limit + next</span></div>
+  <table class="t mt" data-anim="up" data-delay=".3" style="font-size:21px"><tr><th>Criterion (0–2 each)</th><th>2 points means…</th></tr>
+    <tr><td>Clear decision</td><td>explains when it acts and what the second sense blocks</td></tr>
+    <tr><td>Working behaviour</td><td>shows an allowed action <b>and</b> a blocked action</td></tr>
+    <tr><td>Honest testing</td><td>both modes, false actions and misses, with denominators</td></tr>
+    <tr><td>Explanation + limit</td><td>explains the result, one limit and a sensible improvement</td></tr></table>
+  <p class="note">No extra points for more sensors, a bigger model or a moving motor.</p>
+  <aside class="notes">Rubric printable in the appendix. 10 min to prepare the demo card after Lab 5.<br><b>Bridge:</b> "Show us."</aside>
+</section>
+
+<section class="slide" id="team-demos" data-part="Demo day · 32 min" data-title="Team demos">
+  <div class="kicker" data-anim="fade">Demo day · 8 slots × (3 min + 1 min change)</div>
+  <h2 data-anim="up">Team <em id="tm-team">1</em> of 8</h2>
+  <div class="row mt" style="gap:60px;align-items:center">
+    <div style="flex:1"><div class="timer" id="tm-clock">3:00</div>
+      <div class="tl mt" id="tm-phase"><span style="flex:30;background:#16337A">rule</span><span style="flex:60;background:#2B94EF">allowed + blocked</span><span style="flex:60;background:#1E9E6A">results</span><span style="flex:30;background:#B87503">limit</span></div>
+      <div style="position:relative;height:16px"><div id="tm-head" style="position:absolute;top:0;left:0;width:4px;height:16px;background:var(--red)"></div></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px"><button class="tbtn" id="tm-go">▶ Start</button><button class="tbtn ghost" id="tm-next">Next team →</button><button class="tbtn ghost" id="tm-reset">Reset</button></div>
+  </div>
+  <aside class="notes">Keep this slide on screen during demos. Start runs the three-minute presentation timer (amber at 0:30, red when over). Allow one minute for changeover using a separate clock; "Next team" selects the next team and resets its timer to 3:00, paused. Strict timer: 8 × 4 = 32 min, 3 min buffer.</aside>
+</section>
+
+<section class="slide dark" id="next-build" data-part="Wrap-up" data-title="Next build">
+  <div class="kicker" data-anim="fade">Which failure would you test next?</div>
+  <h1 data-anim="up" style="font-size:92px">Six days, <em>one habit</em></h1>
+  <p class="lead" data-anim="up" data-delay=".2" style="max-width:1200px">Check the data. Test on something new. Count with denominators. Say what you <b>don't</b> know yet.</p>
+  <div class="map" data-anim="fade" data-delay=".4" style="margin-top:50px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="done">4 Sound</span><span class="done">5 Vision</span><span class="done">6 Project</span></div>
+  <div class="turntable" data-anim="zoom" data-delay=".4" data-sprite="../../assets/3d/esp32-turn.webp" data-frames="36" data-cols="6" data-spin="8" style="position:absolute;right:160px;top:520px;width:400px;height:400px"></div>
+  <aside class="notes">10 min: each student names one useful lesson (one sentence), trainer-provided feedback link, certificates (prepared in advance). Thank IEEE RAS UJ.<br>Further learning: Harvard TinyML, Coursera Embedded ML (refs).</aside>
+</section>
+
+<!-- ===================== APPENDIX ===================== -->
+
+<section class="slide" id="pins" data-appendix data-part="Appendix" data-src="[7] [8]" data-title="Pins">
+  <div class="kicker">Pin plan</div><h2 style="font-size:52px">Board limits and <em>the three template maps</em></h2>
+  <div class="cols-2 mt">
+    <table class="t" style="font-size:21px"><tr><th>Build</th><th>Connections</th></tr>
+      <tr><td>F3 gesture + sonar</td><td>IMU 41/42 · TRIG 47 · ECHO 21 (divider) · RGB 48</td></tr>
+      <tr><td>F1 camera + sonar</td><td>camera (fixed) · TRIG 47 · ECHO 21 (divider) · RGB 48</td></tr>
+      <tr><td>F2 voice + sonar (trainer)</td><td>mic 1/47/21 · TRIG 2 · ECHO 14 (divider) · RGB 48 · no LED on 2</td></tr></table>
+    <table class="t" style="font-size:21px"><tr><th>Never use</th><th>Why</th></tr>
+      <tr><td>4–13, 15–18</td><td>camera</td></tr><tr><td>26–37</td><td>flash / PSRAM</td></tr><tr><td>0, 3, 45, 46</td><td>strapping pins</td></tr><tr><td>19 / 20 · 43 / 44</td><td>USB · serial</td></tr><tr><td>38–40</td><td>SD card</td></tr></table>
+  </div>
+  <aside class="notes">Freenove board pin notes [7]; Espressif GPIO restrictions [8]. F2 alternative keeping LED 2: TRIG 14 / ECHO 41 (no IMU, no buzzer).</aside>
+</section>
+
+<section class="slide" id="f2-voice-sonar" data-appendix data-part="Appendix" data-src="[6]" data-title="F2 extension">
+  <div class="kicker">Trainer extension</div><h2 style="font-size:52px">F2: voice <em>only when something is near</em></h2>
+  <ul class="dots mt"><li>Speech processing keeps running all the time (no gaps)</li><li>Accept "Hi ESP" only with <b>fresh near</b> evidence; check distance again at the command</li><li>Back to wake mode after one command or a timeout (Day 4 rule)</li><li>Power off. Disconnect servo signal 2 and buzzer 14; remove all listening-LED code on 2. Use TRIG 2 and ECHO 14 through the divider. Why: each pin must have only one role.</li><li>Sonar measured outside the speech callback</li><li>Say "an object is near", never "a person is present"</li></ul>
+  <aside class="notes">Not a standard student path: extra pin changes and a more complex state machine. ESP-SR resource figures [6] are benchmark configurations, not our sketch.</aside>
+</section>
+
+<section class="slide" id="troubleshooting" data-appendix data-part="Appendix" data-src="[7]" data-title="Troubleshooting">
+  <div class="kicker">If something goes wrong</div><h2 style="font-size:52px">Troubleshooting: <em>symptom → cause → fix</em></h2>
+  <table class="t mt" style="font-size:20px">
+    <tr><th>Symptom</th><th>Possible cause</th><th>Fix</th></tr>
+    <tr><td>Always "no-echo"</td><td>TRIG/ECHO swapped, no 5 V, divider wrong</td><td>TRIG 47, ECHO 21 via divider, VCC 5V, common GND</td></tr>
+    <tr><td>Always "stale"</td><td>Sonar task did not start</td><td>Check the "# ready" line; re-upload</td></tr>
+    <tr><td>"reading missed" repeats (F3)</td><td>IMU wires loose</td><td>Check 41/42; run Day 3 01_i2c_scan</td></tr>
+    <tr><td>Never acts in fusion</td><td>Target far, NEAR_CM too small, sonar not facing the hand</td><td>Send d, watch distance during the gesture</td></tr>
+    <tr><td>Acts twice per presentation</td><td>Idle not reached / object not removed</td><td>Return to idle; F1: remove the object</td></tr>
+    <tr><td>Compile: header not found</td><td>Library name differs</td><td>Change the #include to your *_inferencing.h</td></tr>
+    <tr><td>Upload: "Access is denied"</td><td>Serial Monitor holds the port</td><td>Close the Serial Monitor</td></tr>
+  </table>
+</section>
+
+<section class="slide" id="refs" data-appendix data-part="Appendix · References" data-title="References">
+  <div class="kicker">Sources · accessed 2026-12-13</div><h2 style="font-size:50px">References</h2>
+<ul class="refs">
+<li><b>[1]</b> Harvard (edX / HarvardX) — <i>Deploying TinyML</i>. <a href="https://pll.harvard.edu/course/deploying-tinyml">pll.harvard.edu/course/deploying-tinyml</a></li>
+<li><b>[2]</b> Coursera / Edge Impulse — <i>Introduction to Embedded Machine Learning</i>. <a href="https://www.coursera.org/learn/introduction-to-embedded-machine-learning">coursera.org/learn/introduction-to-embedded-machine-learning</a></li>
+<li><b>[3]</b> MathWorks — <i>Sensor Fusion and Tracking</i> (overview). <a href="https://www.mathworks.com/products/sensor-fusion-and-tracking.html">mathworks.com/products/sensor-fusion-and-tracking.html</a></li>
+<li><b>[4]</b> ALQ-AI — Day 6 templates 01_gesture_sonar_gate, 02_camera_sonar_gate (rule as implemented), 2026.</li>
+<li><b>[5]</b> Edge Impulse — <i>Model testing</i>. <a href="https://docs.edgeimpulse.com/studio/projects/model-testing">docs.edgeimpulse.com/studio/projects/model-testing</a></li>
+<li><b>[6]</b> Espressif — <i>ESP-SR benchmark</i>. <a href="https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/benchmark/README.html">docs.espressif.com/projects/esp-sr/…/benchmark</a></li>
+<li><b>[7]</b> Freenove — <i>FNK0085 board documentation (pins)</i>. <a href="https://docs.freenove.com/projects/fnk0085/en/latest/fnk0085/codes/Python/Preface.html">docs.freenove.com/projects/fnk0085/…/Preface.html</a></li>
+<li><b>[8]</b> Espressif — <i>ESP-IDF GPIO (ESP32-S3)</i>. <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/gpio.html">docs.espressif.com/projects/esp-idf/…/gpio.html</a></li>
+</ul>
+<p class="note">How this day was built: deploy → integrate → test follows Harvard's Deploying TinyML [1] and Coursera/Edge Impulse [2]; the paired test uses the held-out testing idea from Edge Impulse [5]. 3D models: ALQ-AI, Blender.</p>
+</section>
+
+</main>
+<button id="back-btn">← Back to the lab</button>
+<script src="../../../deck-engine/deck.js"></script>
+<script src="../../../deck-engine/turntable.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const stop = el => ['click', 'pointerdown', 'keydown'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+  const ledOn = (el, c) => { el.style.background = c; el.style.boxShadow = c === '#333' ? 'inset 0 -4px 8px rgba(0,0,0,.4)' : `0 0 24px ${c}`; };
+
+  // AND truth table reveal
+  const reveal = (td, on) => { td.textContent = on ? (td.dataset.a === 'y' ? 'ACT' : 'no') : '?'; td.className = on ? (td.dataset.a === 'y' ? 'y' : 'n') : 'q'; };
+  document.querySelectorAll('#and-tt td[data-a]').forEach(td => { stop(td); td.addEventListener('click', () => reveal(td, true)); });
+
+  // fusion simulator (same rule as sonar_gate.h + template)
+  let rule = 'and', pred = null;
+  const evalSim = () => {
+    const a = $('sA').checked, d = +$('sD').value, noEcho = $('sE').checked, stale = $('sS').checked;
+    $('sDv').textContent = noEcho ? '— (no echo)' : d + ' cm';
+    const why = stale ? 'stale' : noEcho ? 'no-echo' : d < 25 ? 'near' : 'far';
+    const permit = rule === 'base' || why === 'near';
+    const acts = a && permit;
+    const msg = !a ? '(no request: model not sure twice)' : acts ? `>>> ACTION wave mode=${rule === 'base' ? 'baseline' : 'fusion'} dist=${noEcho ? '---' : d + 'cm'}(${why})` : `### BLOCKED wave mode=fusion dist=${noEcho ? '---' : d + 'cm'}(${why})`;
+    return { acts, blocked: a && !permit, msg };
+  };
+  const show = () => { const r = evalSim();
+    if (pred === null) { $('sOut').textContent = 'predict first ↖'; $('sOut').className = 'gate'; $('sLog').textContent = ''; ledOn($('sLed'), '#333'); return; }
+    const right = (pred === 1) === r.acts;
+    $('sOut').textContent = (r.acts ? 'ACTS' : r.blocked ? 'BLOCKED' : 'nothing') + (right ? ' · you were right ✓' : ' · surprise!');
+    $('sOut').className = 'gate ' + (r.acts ? 'ok' : 'no'); $('sLog').textContent = r.msg;
+    ledOn($('sLed'), r.acts ? '#26C281' : r.blocked ? '#A23BC8' : '#333'); };
+  ['sA', 'sD', 'sE', 'sS'].forEach(id => { stop($(id)); $(id).addEventListener('input', () => { pred = null; show(); }); });
+  document.querySelectorAll('[data-rule]').forEach(b => { stop(b); b.addEventListener('click', () => { rule = b.dataset.rule; document.querySelectorAll('[data-rule]').forEach(x => x.className = 'tbtn ' + (x === b ? 'on' : 'ghost')); pred = null; show(); }); });
+  document.querySelectorAll('[data-pred]').forEach(b => { stop(b); b.addEventListener('click', () => { pred = +b.dataset.pred; show(); }); });
+  show();
+
+  // example trial sheets: first 8 should act (g = acted, y = missed); last 12 should not (g = quiet, r = false action)
+  const A = 'gggggggy' + 'rrgg' + 'grgr' + 'grgg', B = 'ggggggyy' + 'gggg' + 'grgg' + 'gggg';
+  const fill = (el, s, on) => { el.innerHTML = [...s].map((c, i) => `<div class="${on ? c : ''}">${i < 8 ? '✓' : '·'}</div>`).join(''); };
+  const trials = on => { fill($('trial-a'), A, on); fill($('trial-b'), B, on); };
+  trials(false);
+
+  // demo timer
+  let team = 1, left = 180, tick = null;
+  const draw = () => { const m = Math.floor(Math.abs(left) / 60), s = Math.abs(left) % 60;
+    $('tm-clock').textContent = (left < 0 ? '+' : '') + m + ':' + String(s).padStart(2, '0');
+    $('tm-clock').className = 'timer' + (left < 0 ? ' over' : left <= 30 ? ' warn' : '');
+    $('tm-head').style.left = Math.min(100, (180 - left) / 180 * 100) + '%'; $('tm-team').textContent = team; };
+  const go = () => { if (tick) { clearInterval(tick); tick = null; $('tm-go').textContent = '▶ Start'; return; } $('tm-go').textContent = '❚❚ Pause'; tick = setInterval(() => { left--; draw(); }, 1000); };
+  [['tm-go', go], ['tm-next', () => { clearInterval(tick); tick = null; team = team % 8 + 1; left = 180; $('tm-go').textContent = '▶ Start'; draw(); }], ['tm-reset', () => { clearInterval(tick); tick = null; left = 180; $('tm-go').textContent = '▶ Start'; draw(); }]]
+    .forEach(([id, f]) => { stop($(id)); $(id).addEventListener('click', f); });
+  draw();
+
+  const demo = s => [...s.querySelectorAll('.demo.shown')].map(e => e.dataset.demo);
+  const sync = ev => { const s = ev.currentTarget, dm = demo(s);
+    if (s.id === 'and-rule') document.querySelectorAll('#and-tt td[data-a]').forEach(td => reveal(td, dm.includes('and')));
+    if (s.id === 'run-and-record') trials(dm.includes('tr')); };
+  ['and-rule', 'run-and-record'].forEach(id => { $(id).addEventListener('slideenter', sync); $(id).addEventListener('slidestep', sync); });
+  addEventListener('beforeprint', () => { trials(true); document.querySelectorAll('#and-tt td[data-a]').forEach(td => reveal(td, true)); });
+
+  let ret = null;
+  document.querySelectorAll('[id^="lab-"], #run-and-record').forEach(s => { const a = document.createElement('a'); a.href = '#troubleshooting'; a.className = 'help-link'; a.textContent = 'Stuck? Troubleshooting ↗'; a.addEventListener('click', () => { ret = location.hash.slice(1); }); s.append(a); });
+  const back = $('back-btn');
+  back.addEventListener('click', () => { if (ret) location.hash = ret; ret = null; back.style.display = 'none'; });
+  addEventListener('hashchange', () => { back.style.display = ret && location.hash.startsWith('#troubleshooting') ? 'block' : 'none'; });
+}
+</script>
+</body>
+</html>
