@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion collector · Day 3 · ALQ-AI × IEEE RAS UJ</title>
+<style>
+@font-face{font-family:"IBM Plex Sans";src:url(../../../deck-engine/fonts/IBMPlexSans-Regular.ttf) format("truetype");font-weight:400}
+@font-face{font-family:"IBM Plex Sans";src:url(../../../deck-engine/fonts/IBMPlexSans-Bold.ttf) format("truetype");font-weight:700}
+:root{--navy:#0B1F4B;--blue:#1E4FA8;--cyan:#2B94EF;--ice:#E6F2FC;--line:#D3E4F5;--body:#33425F;--mute:#5E6F92;--red:#D64545;--green:#1E9E6A;--amber:#B87503;--x:#D64545;--y:#1E9E6A;--z:#2B94EF}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,Segoe UI,sans-serif;color:var(--body);background:linear-gradient(180deg,#F5FAFF,#E9F3FD);min-height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--navy);color:#fff}
+header h1{font-size:20px;margin:0;letter-spacing:.02em}header small{opacity:.75}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:18px;padding:18px 24px;max-width:1500px;margin:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 8px 24px rgba(11,31,75,.06)}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.rec{background:var(--red);font-size:20px;padding:14px 22px;width:100%}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font-size:14px;color:var(--mute)}.status b{color:var(--navy)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--ice);color:var(--navy)}
+.pill.ok{background:#DDF3EA;color:var(--green)}.pill.bad{background:#FBE3E3;color:var(--red)}.pill.warn{background:#FFF1D9;color:var(--amber)}
+canvas{width:100%;height:300px;display:block;border-radius:10px;background:#FBFDFF;border:1px solid var(--line)}
+.legend{display:flex;gap:16px;font-size:14px;margin-top:6px}.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{background:#fff;color:var(--navy);border:1.5px solid var(--line);padding:8px 14px}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+label.f{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+input[type=text]{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;width:110px}
+.big{font-size:64px;font-weight:700;color:var(--red);text-align:center;height:76px}
+.bar{height:10px;background:var(--ice);border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .1s linear}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.c{text-align:center}.done{color:var(--green);font-weight:700}
+.note{font-size:13px;color:var(--mute);line-height:1.45}
+.warnbox{background:#FFF7E8;border:1px solid #F3D9A6;color:#7A4E00;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.list{max-height:330px;overflow:auto}
+.mini{width:120px;height:34px;border:0;background:none}
+.why{font-size:12.5px;color:var(--mute);margin-top:4px}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Motion collector</h1><small>Day 3 · Edge AI on the ESP32-S3 · records MPU6050 data as Edge Impulse CSV</small>
+  <span style="flex:1"></span><span class="pill" id="mode">not connected</span>
+</header>
+<main>
+<section>
+  <div class="card">
+    <h2><span class="num">1</span> Connect the board</h2>
+    <div class="row">
+      <button id="connect">Connect board</button>
+      <button class="ghost" id="disconnect" disabled>Disconnect</button>
+      <button class="ghost" id="demo">Demo (no board)</button>
+      <span class="status" id="stat">Board must run <b>02_imu_stream</b>. Close the Arduino Serial Monitor first.</span>
+    </div>
+    <div class="why">Why: the board sends 50 readings per second over USB. Only one program can use the USB port at a time.</div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2><span class="num">2</span> Look at the live waves <span style="flex:1"></span><span class="status" id="rate">—</span></h2>
+    <canvas id="plot" width="1400" height="420"></canvas>
+    <div class="legend"><span><i style="background:var(--x)"></i>X</span><span><i style="background:var(--y)"></i>Y</span><span><i style="background:var(--z)"></i>Z</span><span class="status">dashed lines = ±9.8 m/s² (1 g, gravity)</span></div>
+    <div class="why">Check before recording: lying still, one axis shows about 9.8 (gravity) and the others about 0. Tilt the board: gravity moves to another axis.</div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2><span class="num">4</span> Your recordings</h2>
+    <div class="list"><table id="recs"><thead><tr><th>File</th><th>Wave</th><th>Rows</th><th>Rate</th><th>Check</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="margin-top:10px">
+      <button class="ghost" id="dlall">Download all accepted (board only)</button>
+      <button class="ghost" id="manifest">Download list (manifest.csv)</button>
+      <button class="ghost" id="clear">Delete all</button>
+    </div>
+    <div class="warnbox"><b>Uploading:</b> Edge Impulse → Data acquisition → Upload data. Upload the <b>training</b> files with “Training”, and the <b>test</b> files with “Testing”. The word in the file name does <b>not</b> choose the category for you. The label is the first word of the file name (e.g. <code>wave</code>).</div>
+  </div>
+</section>
+
+<aside>
+  <div class="card">
+    <h2><span class="num">3</span> Record one example</h2>
+    <label class="f">Gesture (label)</label>
+    <div class="seg" id="labels"><button data-v="wave" class="on">wave</button><button data-v="updown">updown</button><button data-v="circle">circle</button><button data-v="idle">idle</button></div>
+    <label class="f">Category</label>
+    <div class="seg" id="cats"><button data-v="training" class="on">training</button><button data-v="test">test (sealed)</button></div>
+    <div class="row">
+      <div><label class="f">Team</label><input type="text" id="team" value="T01"></div>
+      <div><label class="f">Person</label><div class="seg" id="who"><button data-v="A" class="on">A</button><button data-v="B">B</button></div></div>
+    </div>
+    <label class="f" id="speedlbl">Speed</label>
+    <div class="seg" id="speed"><button data-v="slow" class="on">slow</button><button data-v="fast">fast</button></div>
+    <label class="f">Orientation</label>
+    <div class="seg" id="orient"><button data-v="A" class="on">A · flat</button><button data-v="B">B · upright</button></div>
+    <div class="big" id="count"></div>
+    <button class="rec" id="rec" disabled>● Record 10 s</button>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="why">Why 10 s: enough for several 2-second windows. Why vary speed and orientation: the model must work for any of them (Day 2: variety beats repetition).</div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Progress · target per gesture</h2>
+    <table id="matrix"><thead><tr><th>Gesture</th><th class="c">Training<br>(8)</th><th class="c">Test<br>(2)</th></tr></thead><tbody></tbody></table>
+    <p class="note">Training: 4 per person = slow/fast × orientation A/B. Test: 1 per person, kept aside until the final check.</p>
+  </div>
+</aside>
+</main>
+
+<script>
+(() => {
+const LABELS = ['wave', 'updown', 'circle', 'idle'], TARGET = { training: 8, test: 2 };
+const HZ = 50, DT = 20, REC_S = 10, PLOT_S = 4;
+const $ = s => document.querySelector(s);
+const sel = id => $(`#${id} .on`).dataset.v;
+document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  if (g.id === 'labels') idleUI();
+}));
+function idleUI() {
+  const idle = sel('labels') === 'idle';
+  $('#speedlbl').textContent = idle ? 'Idle type' : 'Speed';
+  const [a, b] = $('#speed').querySelectorAll('button');
+  a.textContent = idle ? 'on desk' : 'slow'; a.dataset.v = idle ? 'desk' : 'slow';
+  b.textContent = idle ? 'held still' : 'fast'; b.dataset.v = idle ? 'held' : 'fast';
+}
+
+// ---------- data stream ----------
+const buf = [];                 // {t, x, y, z} recent samples for the plot
+let countdown = null, lastSampleAt = 0;
+let recording = null, port = null, reader = null, demoTimer = null, lastT = null, bad = 0, resets = 0;
+function onSample(t, x, y, z) {
+  if (lastT !== null && t <= lastT) { resets++; if (recording) recording.resets++; }
+  lastT = t; lastSampleAt = performance.now();
+  buf.push({ t, x, y, z }); while (buf.length > HZ * PLOT_S) buf.shift();
+  if (recording) {
+    if (recording.rows.length >= HZ * REC_S) return;
+    recording.rows.push([t, x, y, z]);
+    $('#prog').style.width = (recording.rows.length / (HZ * REC_S) * 100) + '%';
+    if (recording.rows.length >= HZ * REC_S) finishRecording();
+  }
+}
+function parseLine(line) {
+  line = line.trim();
+  if (!line || line[0] === '#') return;
+  const p = line.split(',');
+  if (p.length !== 4) { bad++; if (recording) recording.bad++; return; }
+  const v = p.map(x => x.trim() === '' ? NaN : Number(x));
+  if (!v.every(Number.isFinite)) { bad++; if (recording) recording.bad++; return; }
+  onSample(v[0], v[1], v[2], v[3]);
+}
+// Web Serial: open → read lines → close cleanly (Chrome guide: cancel reader, await pipe, release, close)
+let pipeDone = null, closing = null;
+$('#connect').onclick = async () => {
+  if (!('serial' in navigator)) { alert('This browser has no Web Serial. Use Chrome or Edge on a laptop.'); return; }
+  if (closing) await closing;
+  if (recording || countdown) { alert('Wait until the recording ends.'); return; }
+  if (port) { $('#stat').textContent = 'Still connected to the old port: press Disconnect first, or unplug the board.'; return; }
+  try {
+    stopDemo();
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    setMode('board', 'ok');
+    $('#connect').disabled = true; $('#disconnect').disabled = false; $('#rec').disabled = false;
+    $('#stat').innerHTML = 'Connected. Waiting for <b>t,ax,ay,az</b> lines…';
+    const dec = new TextDecoderStream(); pipeDone = port.readable.pipeTo(dec.writable).catch(() => {});
+    reader = dec.readable.getReader(); let rest = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      rest += value; const lines = rest.split('\n'); rest = lines.pop();
+      lines.forEach(parseLine);
+    }
+  } catch (e) { if (port) $('#stat').textContent = 'Connection lost: ' + e.message; else $('#stat').textContent = 'Not connected: ' + e.message; }
+  finally { await cleanup(); }
+};
+function cleanup() {                       // one cleanup at a time; resolves when the port is really closed
+  if (closing) return closing;
+  closing = (async () => {
+    if (recording || countdown) abortRecording('board disconnected');
+    const r = reader, p = port;
+    try { if (r) await r.cancel(); } catch (e) {}
+    try { if (pipeDone) await pipeDone; } catch (e) {}
+    try { if (r) r.releaseLock(); } catch (e) {}
+    let closed = true;
+    try { if (p) await p.close(); } catch (e) { closed = false; }
+    reader = null; pipeDone = null;
+    if (closed) port = null;                 // on failure keep the port so "Disconnect" can try again
+    if (!demoTimer) { setMode('not connected', ''); $('#rec').disabled = true; }
+    $('#connect').disabled = !closed; $('#disconnect').disabled = closed;   // failed close: Disconnect stays active to retry
+    return closed;
+  })();
+  closing.finally(() => { closing = null; });
+  return closing;
+}
+$('#disconnect').onclick = async () => {
+  $('#stat').textContent = 'Disconnecting…';
+  const ok = await cleanup();
+  $('#stat').innerHTML = ok ? 'Disconnected. You can now use the Arduino IDE.' : 'Could not close the port. Unplug the board, then plug it in again.';
+};
+navigator.serial && navigator.serial.addEventListener('disconnect', async () => { await cleanup(); $('#stat').textContent = 'Board unplugged or reset. Press Connect again.'; });
+
+// demo: synthetic motion so the page works without a board (marked clearly as DEMO)
+function stopDemo() { clearInterval(demoTimer); demoTimer = null; }
+$('#demo').onclick = () => {
+  if (demoTimer) { stopDemo(); setMode('not connected', ''); $('#rec').disabled = !port; $('#demo').textContent = 'Demo (no board)'; return; }
+  let t = 0; setMode('DEMO data', 'warn'); $('#rec').disabled = false; $('#demo').textContent = 'Stop demo';
+  $('#stat').innerHTML = '<b>Demo:</b> fake signals that follow the selected gesture. Not for real training.';
+  demoTimer = setInterval(() => { for (let k = 0; k < 5; k++) { const s = t / 1000, g = sel('labels'), f = sel('speed') === 'fast' ? 2 : 1, n = () => (Math.random() - .5) * .35;
+    let x = n(), y = n(), z = 9.8 + n();
+    if (g === 'wave') x += 6 * Math.sin(2 * Math.PI * 1.2 * f * s);
+    if (g === 'updown') z += 5 * Math.sin(2 * Math.PI * 1.1 * f * s);
+    if (g === 'circle') { x += 4 * Math.sin(2 * Math.PI * .9 * f * s); y += 4 * Math.cos(2 * Math.PI * .9 * f * s); }
+    if (sel('orient') === 'B') [y, z] = [z, y];
+    onSample(t, +x.toFixed(3), +y.toFixed(3), +z.toFixed(3)); t += DT; } }, 100);
+};
+function setMode(txt, cls) { const m = $('#mode'); m.textContent = txt; m.className = 'pill ' + cls; }
+
+// ---------- plot ----------
+const cv = $('#plot'), cx = cv.getContext('2d');
+function draw() {
+  const W = cv.width, H = cv.height, R = 20;           // ±20 m/s² (≈ ±2 g) visible
+  cx.clearRect(0, 0, W, H);
+  const yOf = v => H / 2 - v / R * (H / 2 - 10);
+  cx.strokeStyle = '#E3EDF8'; cx.lineWidth = 1;
+  for (let v = -20; v <= 20; v += 5) { cx.beginPath(); cx.moveTo(0, yOf(v)); cx.lineTo(W, yOf(v)); cx.stroke(); }
+  cx.setLineDash([10, 8]); cx.strokeStyle = '#9DB4D3';
+  [9.8, -9.8].forEach(v => { cx.beginPath(); cx.moveTo(0, yOf(v)); cx.lineTo(W, yOf(v)); cx.stroke(); });
+  cx.setLineDash([]); cx.fillStyle = '#5E6F92'; cx.font = '22px IBM Plex Sans, sans-serif';
+  cx.fillText('+1 g', 8, yOf(9.8) - 6); cx.fillText('0', 8, yOf(0) - 6); cx.fillText('−1 g', 8, yOf(-9.8) - 6);
+  if (buf.length > 1) {
+    const n = HZ * PLOT_S, x0 = W - (buf.length - 1) / (n - 1) * W;
+    [['x', '#D64545'], ['y', '#1E9E6A'], ['z', '#2B94EF']].forEach(([k, c]) => {
+      cx.strokeStyle = c; cx.lineWidth = 3.5; cx.beginPath();
+      buf.forEach((s, i) => { const px = x0 + i / (n - 1) * W, py = yOf(Math.max(-R, Math.min(R, s[k]))); i ? cx.lineTo(px, py) : cx.moveTo(px, py); });
+      cx.stroke();
+    });
+    const a = buf[0], b = buf[buf.length - 1], span = b.t - a.t;
+    const hz = span > 0 ? ((buf.length - 1) / span * 1000) : 0;
+    $('#rate').innerHTML = `<b>${hz.toFixed(1)} Hz</b> (from board time) · X ${b.x.toFixed(1)} · Y ${b.y.toFixed(1)} · Z ${b.z.toFixed(1)} m/s²` + (bad ? ` · <span class="pill bad">${bad} bad lines</span>` : '');
+  }
+  if (recording) { cx.fillStyle = 'rgba(214,69,69,.08)'; cx.fillRect(0, 0, W, H); }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// ---------- recording ----------
+let store = JSON.parse(localStorage.getItem('alq-d3-recs') || '[]');
+const save = () => { try { localStorage.setItem('alq-d3-recs', JSON.stringify(store)); } catch (e) { alert('Browser storage is full: download and delete old recordings.'); } };
+$('#rec').onclick = () => {
+  if (recording || countdown) return;
+  $('#rec').disabled = true; $('#demo').disabled = true; let c = 3; $('#count').textContent = c;
+  countdown = setInterval(() => { c--; if (c > 0) { $('#count').textContent = c; return; }
+    clearInterval(countdown); countdown = null; $('#count').textContent = 'GO'; lastSampleAt = performance.now();
+    recording = { rows: [], bad: 0, resets: 0, meta: { label: sel('labels'), category: sel('cats'), team: ($('#team').value || 'T00').replace(/[^\w-]/g, ''), person: sel('who'), speed: sel('speed'), orient: sel('orient'), source: demoTimer ? 'DEMO' : 'board' } };
+  }, 800);
+};
+setInterval(() => { if (recording && performance.now() - lastSampleAt > 1000) abortRecording('no data for 1 s'); }, 250);
+function abortRecording(why) { if (countdown) { clearInterval(countdown); countdown = null; } $('#demo').disabled = false; recording = null; $('#count').textContent = ''; $('#prog').style.width = '0'; $('#rec').disabled = false; alert('Recording stopped: ' + why + '. Record it again.'); }
+function finishRecording() {
+  const r = recording; recording = null; $('#demo').disabled = false;
+  $('#count').textContent = ''; $('#prog').style.width = '0'; $('#rec').disabled = false;
+  const t0 = r.rows[0][0];
+  const rows = r.rows.map(([t, x, y, z]) => [t - t0, x, y, z]);       // rebase time to 0, keep real gaps
+  let gaps = 0; for (let i = 1; i < rows.length; i++) if (rows[i][0] - rows[i - 1][0] !== DT) gaps++;
+  const span = rows[rows.length - 1][0], hz = (rows.length - 1) / span * 1000;
+  const ok = rows.length === HZ * REC_S && gaps === 0 && r.resets === 0 && r.bad === 0;
+  const n = store.filter(s => s.meta.team === r.meta.team).length + 1;
+  const name = `${r.meta.label}.${r.meta.team}-${r.meta.person}-${r.meta.speed}-${r.meta.orient}-${r.meta.category}-${String(n).padStart(3, '0')}${r.meta.source === 'DEMO' ? '-DEMO' : ''}.csv`;
+  store.push({ name, meta: r.meta, rows, gaps, hz, bad: r.bad, resets: r.resets, ok, when: new Date().toISOString() });
+  save(); render();
+  if (ok) download(store[store.length - 1]);
+}
+function csv(rec) { return 'timestamp,accX,accY,accZ\n' + rec.rows.map(r => r.join(',')).join('\n') + '\n'; }
+function download(rec) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv(rec)], { type: 'text/csv' })); a.download = rec.name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function sparkline(rec) {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 68; c.className = 'mini';
+  const g = c.getContext('2d'), R = 20, yOf = v => 34 - v / R * 32;
+  [[1, '#D64545'], [2, '#1E9E6A'], [3, '#2B94EF']].forEach(([k, col]) => { g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath();
+    rec.rows.forEach((r, i) => { const x = i / (rec.rows.length - 1) * 240, y = yOf(Math.max(-R, Math.min(R, r[k]))); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); });
+  return c;
+}
+function render() {
+  const tb = $('#recs tbody'); tb.innerHTML = '';
+  store.slice().reverse().forEach(rec => {
+    const tr = document.createElement('tr');
+    const why = rec.ok ? '<span class="pill ok">OK</span>' :
+      `<span class="pill bad">record again</span><div class="note">${rec.rows.length} rows${rec.gaps ? ', ' + rec.gaps + ' gaps' : ''}${rec.bad ? ', ' + rec.bad + ' bad lines' : ''}${rec.resets ? ', board reset' : ''}</div>`;
+    tr.innerHTML = `<td style="font-family:monospace;font-size:12.5px">${rec.name}</td><td></td><td>${rec.rows.length}</td><td>${rec.hz.toFixed(1)} Hz</td><td>${why}</td><td class="row"></td>`;
+    tr.children[1].appendChild(sparkline(rec));
+    const dl = document.createElement('button'); dl.className = 'ghost'; dl.textContent = '⬇'; dl.title = 'Download again'; dl.onclick = () => download(rec);
+    const del = document.createElement('button'); del.className = 'ghost'; del.textContent = '✕'; del.title = 'Discard';
+    del.onclick = () => { store = store.filter(s => s !== rec); save(); render(); };
+    tr.children[5].append(dl, del); tb.appendChild(tr);
+  });
+  const mb = $('#matrix tbody'); mb.innerHTML = '';
+  LABELS.forEach(l => {
+    const cnt = c => store.filter(s => s.ok && s.meta.label === l && s.meta.category === c && s.meta.source === 'board').length;
+    const cell = c => { const k = cnt(c); return `<td class="c ${k >= TARGET[c] ? 'done' : ''}">${k} / ${TARGET[c]}${k >= TARGET[c] ? ' ✓' : ''}</td>`; };
+    mb.insertAdjacentHTML('beforeend', `<tr><td><b>${l}</b></td>${cell('training')}${cell('test')}</tr>`);
+  });
+}
+$('#dlall').onclick = async () => { for (const r of store.filter(s => s.ok && s.meta.source !== 'DEMO')) { download(r); await new Promise(z => setTimeout(z, 350)); } };
+$('#manifest').onclick = () => {
+  const head = 'file,label,category,team,person,speed_or_idle,orientation,source,rows,hz,gaps,bad_lines,resets,accepted,recorded_at\n';
+  const body = store.map(s => [s.name, s.meta.label, s.meta.category, s.meta.team, s.meta.person, s.meta.speed, s.meta.orient, s.meta.source, s.rows.length, s.hz.toFixed(2), s.gaps, s.bad, s.resets, s.ok, s.when].join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([head + body + '\n'], { type: 'text/csv' })); a.download = 'manifest.csv'; a.click();
+};
+$('#clear').onclick = () => { if (confirm('Delete all recordings stored in this browser? Downloaded files are not affected.')) { store = []; save(); render(); } };
+render(); idleUI();
+if (!window.isSecureContext) $('#stat').innerHTML = '<b>Open this page from https:// or as a local file.</b> Web Serial needs a secure page.';
+})();
+</script>
+</body>
+</html>
