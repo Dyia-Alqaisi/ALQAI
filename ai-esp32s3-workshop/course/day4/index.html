@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 4 · Sound AI: an offline voice controller</title>
+<!-- ALQ-AI Deck Engine. Keys: → next · ← back · O overview · P presenter notes · A show all · M motion · ? help -->
+<meta name="deck-footer" content="Day 4 · Sound AI: an offline voice controller">
+<meta name="deck-logo" content="../../assets/ALQAI-Full-Light-Surface.png">
+<link rel="stylesheet" href="../../../deck-engine/deck.css">
+<style>
+.why{display:block;font-size:22px;color:var(--mute);font-weight:400;margin-top:2px}
+.steps3{padding-left:34px;font-size:25px;color:var(--body)}.steps3 li{margin:8px 0}
+.help-link{position:absolute;right:100px;top:132px;font:700 21px Plex,Arial;color:var(--cyan);text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:6px 14px;background:#fff;z-index:12}
+#back-btn{position:fixed;left:20px;bottom:20px;z-index:30;display:none;font:700 18px Plex,Arial;padding:12px 18px;border-radius:12px;border:none;background:var(--cyan);color:#fff;cursor:pointer}
+.tbtn{font:700 22px Plex,Arial;padding:12px 22px;border-radius:14px;border:none;cursor:pointer;background:var(--navy);color:#fff;position:relative;z-index:12}
+.tbtn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}.tbtn.on{background:var(--cyan);color:#fff}
+.tbtn:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
+.wire-wrap{position:relative}.wire-wrap img{width:100%;display:block;border-radius:16px;background:radial-gradient(circle at 50% 40%,#EEF5FC,#DCE8F5)}
+.wire-wrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sm{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.state{border-radius:18px;padding:18px;text-align:center;font-weight:700;font-size:26px;background:#fff;border:3px solid var(--line);color:var(--mute);transition:all .3s}
+.state.on{border-color:var(--cyan);color:var(--navy);box-shadow:0 0 0 8px rgba(43,148,239,.15)}
+.led{display:inline-block;width:34px;height:34px;border-radius:50%;background:#333;vertical-align:middle;box-shadow:inset 0 -4px 8px rgba(0,0,0,.4);transition:background .3s,box-shadow .3s}
+.log{font:22px Consolas,monospace;background:#0B1F4B;color:#A8D8F7;border-radius:16px;padding:16px 20px;height:250px;overflow:hidden;white-space:pre-wrap}
+.log b{color:#fff}.log .act{color:#7CE3B4}.log .bad{color:#FF9C9C}
+.gbtn{display:flex;gap:10px;flex-wrap:wrap}
+.outc{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.outc .card{padding:20px 18px}.outc .card p{font-size:23px}.outc h3{font-size:26px}
+.trials{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.trials div{height:40px;border-radius:8px;background:rgba(11,31,75,.07);display:grid;place-items:center;font-size:16px;font-weight:700;color:var(--mute)}
+.trials .g{background:#E3F6EE;color:var(--green)}.trials .r{background:#FDE7E7;color:var(--red)}.trials .y{background:#FDF1DC;color:var(--amber)}
+.refs{font-size:21px!important;overflow-wrap:anywhere}
+.spec-wrap{position:relative;border-radius:16px;overflow:hidden;border:1.5px solid var(--line)}
+.spec-wrap img,.spec-wrap canvas{display:block;width:100%;height:300px}
+.playhead{position:absolute;top:0;bottom:0;width:3px;background:var(--red);left:0;opacity:0}
+.flowx{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:700}
+.flowx span{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--navy);transition:all .3s}
+.flowx span.on{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.flowx i{color:var(--cyan);font-style:normal}
+@media print{.help-link,#back-btn,.tbtn{display:none!important}}
+</style>
+</head>
+<body>
+<main class="deck">
+<!-- ===================== PART 1 · A MODEL SOMEONE ELSE TRAINED ===================== -->
+
+<section class="slide dark" id="cover" data-part="Day 4 of 6" data-src="[1] [2]" data-title="Cover">
+  <div class="kicker" data-anim="fade">Edge AI on the ESP32-S3 · IEEE RAS UJ × ALQ-AI</div>
+  <h1 data-anim="up" data-delay=".1" style="margin-top:18px">Sound AI:<br><em>an offline voice<br>controller</em></h1>
+  <div class="bar" data-anim="left" data-delay=".3"></div>
+  <p class="lead" data-anim="up" data-delay=".4" style="max-width:820px">Say <b>"Hi ESP, turn on the blue light"</b>. No internet, no phone, no laptop. Then we try to <b>fool it</b>.</p>
+  <div class="turntable" data-anim="zoom" data-delay=".5" data-sprite="../../assets/3d/inmp441-turn.webp" data-frames="36" data-cols="6" data-spin="9" style="position:absolute;right:140px;top:240px;width:560px;height:560px"></div>
+  <div class="map" data-anim="fade" data-delay=".7" style="position:absolute;left:100px;bottom:120px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="here">4 Sound</span><span>5 Vision</span><span>6 Project</span></div>
+  <aside class="notes"><b>Say:</b> "Yesterday you trained your own model. Today you use a professional one, trained by Espressif, and you do the engineer's job: connect it, design its commands, and test it honestly."<br><b>Do:</b> drag the 3D microphone: this is the INMP441 you will wire.<br><b>Bridge:</b> "Let me show you the finished system first."</aside>
+</section>
+
+<section class="slide" id="demo" data-part="Part 1 · The goal" data-src="[1] [2]" data-title="Demo">
+  <div class="kicker" data-anim="fade">What will success look like?</div>
+  <h2 data-anim="up">Another person controls the light. <em>Random talk does nothing.</em></h2>
+  <div class="row mt" style="gap:40px;align-items:flex-start">
+    <div style="flex:1">
+      <div class="sm" data-anim="up" data-delay=".2">
+        <div class="state" id="d-s1">① say<br>"Hi ESP"</div><div class="state" id="d-s2">② small LED on:<br>listening</div><div class="state" id="d-s3">③ say<br>a command</div>
+      </div>
+      <div class="row mt" style="gap:30px;align-items:center;font-size:28px" data-anim="up" data-delay=".3"><span>listening LED <span class="led" id="d-led"></span></span><span>RGB light <span class="led" id="d-rgb" style="width:60px;height:60px"></span></span></div>
+      <span class="step demo" data-demo="d1"></span><span class="step demo" data-demo="d2"></span><span class="step demo" data-demo="d3"></span><span class="step demo" data-demo="d4"></span>
+    </div>
+    <div class="log" id="d-log" style="flex:1" data-anim="fade" data-delay=".3"></div>
+  </div>
+  <div class="banner step" data-anim="up"><b>Success</b> = the right colour for <b>both partners and a new person</b>, and <b>no action</b> for random speech or noise.</div>
+  <aside class="notes"><b>Do (real demo):</b> board on a power bank, no laptop. A student who did not build it says "Hi ESP", waits for the small LED, says "turn on the blue light". Then an unrelated sentence: nothing changes. Then wake and stay silent: the small LED times out, colour stays. If an attempt fails, ask: wake, command, or action stage?<br><b>Or press →</b> four times: the slide replays the same sequence (the replay shows example event labels; its timestamps are invented, not a captured board log).<br><b>Bridge:</b> "Who trained this model?"</aside>
+</section>
+
+<section class="slide" id="pretrained" data-part="Part 1 · The idea" data-src="[1] [2] [13]" data-title="Pre-trained">
+  <div class="kicker" data-anim="fade">Who trained this model?</div>
+  <h2 data-anim="up">Day 3: <em>we</em> trained. Day 4: <em>Espressif</em> trained, we engineer.</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Day 3 · our own model</h3><ul class="dots"><li>We recorded 40 examples</li><li>We trained in Edge Impulse</li><li>We tested and deployed</li></ul></div>
+    <div class="card ok" data-anim="right" data-delay=".3"><h3>Day 4 · a pre-trained model</h3><ul class="dots"><li>Espressif trained it on many voices</li><li><b>We</b> connect the microphone</li><li><b>We</b> design the commands (plain English)</li><li><b>We</b> test it like engineers</li></ul></div>
+  </div>
+  <div class="banner step" data-anim="up">Real products often start from a pre-trained model. The work that remains: <b>integration and honest testing</b>.</div>
+  <aside class="notes">ESP-SR ships pre-trained wake-word (WakeNet) and command (MultiNet) models [1][2]. Training our own keyword model is possible (Edge Impulse tutorial [13]) but needs much more varied data; we compare on the features slide.<br><b>Bridge:</b> "Before any model: what numbers represent sound?"</aside>
+</section>
+
+<section class="slide" id="samples" data-part="Part 1 · Sound as numbers" data-src="[1] [11]" data-title="Samples">
+  <div class="kicker" data-anim="fade">What numbers represent sound?</div>
+  <h2 data-anim="up"><em>16,000</em> numbers every second</h2>
+  <div class="box mt" data-anim="zoom" data-delay=".2"><svg class="dia" id="wave-svg" viewBox="0 0 1700 300" style="width:100%;height:300px" aria-label="Waveform of a computer voice saying Hi ESP, turn on the blue light"></svg></div>
+  <div class="row mt" style="gap:16px;align-items:center"><button class="tbtn" id="play1">▶ Play the sound</button><span class="note" style="margin:0">computer voice (Windows), 3.2 s, 16 kHz, 16-bit</span></div>
+  <div class="cols-3 mt">
+    <div class="card step" data-anim="up"><div class="num">1</div><h3 style="margin-top:12px">Sample</h3><p>One digital measurement of the mic signal at <b>one moment</b>.</p></div>
+    <div class="card step" data-anim="up"><div class="num">2</div><h3 style="margin-top:12px">16 kHz</h3><p>16,000 samples per second. Day 3: only 50.</p></div>
+    <div class="card ok step" data-anim="up"><div class="num">3</div><h3 style="margin-top:12px">16-bit</h3><p>Each number from −32,768 to +32,767.</p></div>
+  </div>
+  <aside class="notes">ESP-SR expects 16 kHz, signed 16-bit, mono audio [1]. The INMP441 produces 24-bit samples [11]; we convert to 16-bit for ESP-SR.<br><b>Ask:</b> "Day 3 had 50 readings per second. Why does sound need 16,000?" (sound changes thousands of times per second).<br><b>Bridge:</b> "How do 16,000 numbers per second reach the board?"</aside>
+</section>
+
+<section class="slide" id="i2s" data-part="Part 1 · Wires" data-src="[10] [11]" data-title="I2S">
+  <div class="kicker" data-anim="fade">How do the samples reach the board?</div>
+  <h2 data-anim="up">A digital mic talks <em>I²S</em>: three signal wires</h2>
+  <div class="box mt" data-anim="zoom" data-delay=".2"><svg class="dia" viewBox="0 0 1700 400" style="width:100%;height:400px" aria-label="I2S timing: a fast bit clock, a slower word select, and data bits">
+    <defs>
+      <pattern id="sck" width="40" height="60" patternUnits="userSpaceOnUse"><path d="M0 50 H10 V10 H30 V50 H40" fill="none" stroke="#E8A33B" stroke-width="4"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="40 0" dur=".5s" repeatCount="indefinite"/></pattern>
+      <pattern id="ws" width="640" height="60" patternUnits="userSpaceOnUse"><path d="M0 50 H320 V10 H640" fill="none" stroke="#1E9E6A" stroke-width="4"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="640 0" dur="8s" repeatCount="indefinite"/></pattern>
+      <pattern id="sd" width="160" height="60" patternUnits="userSpaceOnUse"><path d="M0 50 H40 V10 H80 V50 H120 V10 H160" fill="none" stroke="#2B94EF" stroke-width="4"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="160 0" dur="2s" repeatCount="indefinite"/></pattern>
+    </defs>
+    <text x="20" y="75" font-size="28" font-weight="700" fill="#B87503">SCK · GPIO 1</text><rect x="320" y="30" width="1360" height="60" fill="url(#sck)"/>
+    <text x="20" y="195" font-size="28" font-weight="700" fill="#1E9E6A">WS · GPIO 47</text><rect x="320" y="150" width="1360" height="60" fill="url(#ws)"/>
+    <text x="20" y="315" font-size="28" font-weight="700" fill="#1E4FA8">SD · GPIO 21</text><rect x="320" y="270" width="1360" height="60" fill="url(#sd)"/>
+    <text x="330" y="385" font-size="22" fill="#5E6F92">board sends the clocks → the mic answers with data bits</text>
+  </svg></div>
+  <div class="cols-3 mt">
+    <div class="card step" data-anim="up"><h3>SCK = bit clock</h3><p>Ticks once per bit.</p></div>
+    <div class="card step" data-anim="up"><h3>WS = word select</h3><p>Left or right channel. Our L/R pin → GND = <b>left</b>.</p></div>
+    <div class="card ok step" data-anim="up"><h3>SD = serial data</h3><p>The sound bits: 24-bit samples in 32-bit slots.</p></div>
+  </div>
+  <aside class="notes">INMP441: standard I²S, 24-bit two's-complement samples, 32 clocks per channel slot (64 per stereo frame); L/R low selects the left channel [11]. The Arduino I²S library receives 32-bit words and its 32→16 transform keeps the upper 16 bits [10].<br><b>Compare with Day 3:</b> I²C carried a few numbers on request; I²S streams continuously.<br><b>Bridge:</b> "Where do the six wires go?"</aside>
+</section>
+
+<section class="slide" id="wiring" data-part="Part 1 · Wires" data-src="[11]" data-title="Wiring">
+  <div class="kicker" data-anim="fade">Where do the wires go? · power OFF while wiring</div>
+  <h2 data-anim="up">Day 4 wiring: <em>6 wires</em>, light = onboard RGB</h2>
+  <div class="row" style="gap:30px;align-items:flex-start;margin-top:10px">
+    <div class="wire-wrap" data-anim="zoom" data-delay=".1" style="flex:1.65">
+      <img src="../../assets/3d/wiring-d4.webp" alt="3D render: ESP32-S3 board and INMP441 microphone on a breadboard with six wires">
+      <svg viewBox="0 0 1000 562.5" preserveAspectRatio="none" id="wire-tags"></svg>
+    </div>
+    <div style="flex:1">
+      <table class="t" data-anim="up" data-delay=".2"><tr><th>INMP441</th><th>ESP32-S3</th></tr><tr><td>VDD</td><td>3V3 (not 5V)</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>L/R</td><td>GND → left</td></tr><tr><td>SCK</td><td>GPIO 1</td></tr><tr><td>WS</td><td>GPIO 47</td></tr><tr><td>SD</td><td>GPIO 21</td></tr></table>
+      <div class="card warn mt step" data-anim="up" style="padding:18px 24px"><p style="font-size:23px">First <b>unplug</b>: Day 3 servo (GPIO 2), Day 1 button and ultrasonic (pins 1, 47, 21).</p></div>
+      <p class="note">Follow the <b>labels printed</b> on your board and mic, not hole positions in this picture.</p>
+    </div>
+  </div>
+  <aside class="notes">INMP441 supply 1.62–3.63 V, so 3V3 only; L/R to GND selects the left slot [11]. GPIO 2 is the onboard "listening" LED today, so the servo signal must be unplugged. Pins 1/47/21 were Day 1's button/TRIG/ECHO: remove those parts.<br><b>Mics are pre-soldered and tested</b> (no soldering lab: pressed-in pins caused intermittent sound in rehearsal).<br><b>Bridge:</b> "How do we check that the microphone works?"</aside>
+</section>
+
+<section class="slide" id="lab-a" data-part="Lab A · 18 min" data-src="[11]" data-title="Lab A: hear">
+  <div class="kicker" data-anim="fade">Lab A · Hear</div>
+  <h2 data-anim="up">Does the mic <em>react to your voice?</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step"><b>Power off</b>, unplug Day 1/3 parts, wire the mic<span class="why">Why: pins 1, 2, 47, 21 must have only today's job.</span></li>
+      <li class="step">Upload <b>01_mic_test</b>, open Serial Monitor<span class="why">Why: see one loudness number per moment.</span></li>
+      <li class="step"><b>Quiet</b> 5 s → <b>speak</b> → <b>clap</b><span class="why">Why: a working mic goes up and comes back down.</span></li>
+      <li class="step">Strange numbers? Run <b>02_mic_diagnose</b><span class="why">Why: it checks both channels and stuck values.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>Quiet: small and steady</li><li>Speech: clearly bigger</li><li>Clap: a jump, then back down</li><li>Not stuck, not always at maximum</li></ul>
+      <p class="small">"OK" or "VARYING DATA" alone is not proof. Require the same quiet → speech → quiet response for both partners.</p></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 18 min: 6 wiring, 6 upload + test, 6 diagnosis/buffer.<br>02_mic_diagnose's "REAL SOUND" is a hint, not proof: floating wires also produce changing numbers. Require the repeatable quiet → speech → quiet pattern.<br>03_wire_check is a trainer recovery tool (mic removed).<br><b>Bridge:</b> "Does a big number prove good audio?"</aside>
+</section>
+
+<section class="slide" id="signal-check" data-part="Part 1 · Check" data-src="[11]" data-title="Signal check">
+  <div class="kicker" data-anim="fade">Does a big number prove good audio?</div>
+  <h2 data-anim="up">No. Learn the <em>four faces</em> of a mic signal</h2>
+  <div class="cols-4 mt" id="faces"></div>
+  <div class="banner step" data-anim="up">Only the green one is ready for AI. <b>Same rule as Day 3: check the data before you trust the model.</b></div>
+  <aside class="notes">From our own rehearsal log: a mic with unsoldered pins gave "OK, sound heard" with huge random numbers (floating data line), then switched channels. Soldering fixed it.<br><b>Ask:</b> "Which face does your mic show when you are silent?"<br><b>Bridge:</b> "The signal is good. How can a model compare sounds?"</aside>
+</section>
+
+<section class="slide" id="features" data-part="Part 2 · Features" data-src="[14] [15]" data-title="Spectrogram">
+  <div class="kicker" data-anim="fade">How can a model compare sounds?</div>
+  <h2 data-anim="up">A <em>spectrogram</em>: which pitches, when</h2>
+  <div class="spec-wrap mt" data-anim="zoom" data-delay=".2"><img id="spec-img" src="../../assets/3d/spectrogram-hi-esp.webp" alt="Spectrogram of Hi ESP, pause, turn on the blue light"><canvas id="spec-live" style="display:none" width="1400" height="300"></canvas><div class="playhead" id="ph"></div></div>
+  <div class="row" style="justify-content:space-between;font-size:22px;color:var(--mute);margin-top:6px"><span>← time →</span><span>bottom = low pitch · top = high pitch (8 kHz) · dark = loud</span></div>
+  <div class="row mt" style="gap:14px;align-items:center"><button class="tbtn" id="play2">▶ Play + follow</button><button class="tbtn ghost" id="live-mic">🎤 Live: my laptop mic</button><span class="note" id="mic-txt" style="margin:0"></span></div>
+  <div class="cols-2 mt">
+    <p class="note step" data-anim="fade"><b>"Hi ESP"</b> and <b>"turn on the blue light"</b> make different shapes. Silence is white.</p>
+    <p class="note step" data-anim="fade"><b>MFE</b> and <b>MFCC</b> are common ways to summarise sound. Neither is a transcript. Different speech models use different feature processing.</p>
+  </div>
+  <aside class="notes">A spectrogram shows energy across frequency over time; MFE = energies in mel-spaced bands; MFCC = a compact transform of that, common for speech [14][15]. Neither is a transcript. WakeNet computes speech features from the same 16 kHz audio [2].<br><b>Do:</b> press Play (the red line follows the sound). Then "Live": students speak, whistle, clap and watch the shape. Mic permission needs Chrome/Edge; if blocked, stay with the recording.<br><b>Bridge:</b> "Could we train a keyword model ourselves, like Day 3?"</aside>
+</section>
+
+<section class="slide" id="ei-comparison" data-part="Part 2 · Compare" data-src="[13] [16] [19]" data-title="Train our own?">
+  <div class="kicker" data-anim="fade">Could we train a keyword model ourselves?</div>
+  <h2 data-anim="up">Yes, but it needs <em>much more data</em> than Day 3</h2>
+  <table class="t mt" data-anim="up" data-delay=".2"><tr><th></th><th>Train our own (Day 3 way)</th><th>Pre-trained ESP-SR (today)</th></tr>
+    <tr class="step"><td>Data</td><td>Many voices per word, plus <b>noise</b> and <b>unknown</b> words (EI suggests ≥ 10 min per class)</td><td>Already trained by Espressif</td></tr>
+    <tr class="step"><td>New command</td><td>Record + retrain</td><td><b>Type</b> a new English sentence</td></tr>
+    <tr class="step"><td>Language</td><td>Any, if you collect it (Arabic too)</td><td>English commands</td></tr>
+    <tr class="step"><td>Our job</td><td>Collect, train, test, deploy</td><td>Connect, design commands, <b>test</b></td></tr></table>
+  <p class="note step" data-anim="fade">Our own rehearsal: 2 words, ~95 phone clips, one voice → test 92 %, but silence was called "On" 3 times.</p>
+  <aside class="notes">Edge Impulse keyword-spotting tutorial: collect target keyword, noise and unknown classes, about 10 minutes per class for its example [13]; transfer learning for keywords still needs labelled examples [16]. Speech Commands: limited-vocabulary recognition must reject background and unknown speech [19].<br><b>Arabic:</b> ESP-SR has no Arabic commands; an Edge Impulse Arabic keyword is a Day 6 challenge.<br><b>Bridge:</b> "So what does ESP-SR do inside?"</aside>
+</section>
+
+<section class="slide" id="pipeline" data-part="Part 2 · Inside ESP-SR" data-src="[1] [2] [3] [4]" data-title="Pipeline">
+  <div class="kicker" data-anim="fade">What does ESP-SR already provide?</div>
+  <h2 data-anim="up">From sound <em>to action</em></h2>
+  <div class="flowx mt2" id="pipe" data-anim="up" data-delay=".2"><span>🎤 mic<br><small>16 kHz</small></span><i>→</i><span>AFE<br><small>clean up</small></span><i>→</i><span>VAD<br><small>speech?</small></span><i>→</i><span>WakeNet<br><small>"Hi ESP"?</small></span><i>→</i><span>MultiNet<br><small>which command?</small></span><i>→</i><span>our code<br><small>action</small></span></div>
+  <div class="cols-3 mt2">
+    <div class="card step" data-anim="up"><h3>VAD</h3><p>"Is someone speaking?" It does <b>not</b> know what was said.</p></div>
+    <div class="card step" data-anim="up"><h3>WakeNet</h3><p>Listens all the time, only for <b>"Hi ESP"</b>.</p></div>
+    <div class="card ok step" data-anim="up"><h3>MultiNet</h3><p>After the wake word: which of <b>our</b> sentences?</p></div>
+  </div>
+  <aside class="notes">AFE = audio front end that prepares mic audio [3]; VADNet = voice activity detection [4]; WakeNet9 "Hi ESP" [2]; MultiNet7 English command recognition [1]. Installed core 3.3.8 bundles wn9_hiesp, mn7_en and vadnet1_medium (verified in srmodels.bin).<br>This is a conceptual path. VAD and WakeNet work within the audio front end; the boxes do not mean six independent models running one after another.<br><b>Why two stages:</b> the wake word keeps the command model from reacting to every sentence in the room.<br><b>Bridge:</b> "What must be installed correctly for this to run?"</aside>
+</section>
+
+<section class="slide" id="settings" data-part="Part 2 · Setup" data-src="[7] [8] [9]" data-title="Settings">
+  <div class="kicker" data-anim="fade">What must be installed correctly?</div>
+  <h2 data-anim="up">The models live in a <em>special flash area</em></h2>
+  <div class="row mt" style="gap:40px;align-items:center">
+    <table class="t" data-anim="up" data-delay=".2" style="flex:1.2"><tr><th>Arduino Tools menu</th><th>Choose</th></tr>
+      <tr><td>Board</td><td>ESP32S3 Dev Module</td></tr><tr><td>PSRAM</td><td><b>OPI PSRAM</b></td></tr><tr><td>Flash Size</td><td>16MB</td></tr>
+      <tr><td>Partition Scheme</td><td><b>ESP SR 16M</b> (3MB APP / 6MB SPIFFS / 3.9MB MODEL)</td></tr></table>
+    <svg class="dia" viewBox="0 0 600 420" style="flex:1;height:420px" data-anim="zoom" data-delay=".3" aria-label="16 MB flash split into app, storage and a model area">
+      <rect x="40" y="20" width="200" height="380" rx="16" fill="#E6F2FC" stroke="#2B94EF" stroke-width="3"/>
+      <rect x="40" y="20" width="200" height="140" rx="16" fill="#2B94EF"/><text x="140" y="98" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">app</text>
+      <rect x="40" y="160" width="200" height="120" fill="#A8D8F7"/><text x="140" y="228" text-anchor="middle" font-size="24" font-weight="700" fill="#0B1F4B">storage</text>
+      <rect x="40" y="280" width="200" height="120" rx="16" fill="#1E9E6A"/><text x="140" y="348" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">model</text>
+      <text x="270" y="330" font-size="24" font-weight="700" fill="#1E9E6A">srmodels.bin</text><text x="270" y="362" font-size="22" fill="#5E6F92">written by Upload</text><text x="270" y="392" font-size="22" fill="#5E6F92">(only with ESP SR 16M)</text>
+      <text x="270" y="60" font-size="24" font-weight="700" fill="#0B1F4B">16 MB flash</text>
+    </svg>
+  </div>
+  <div class="banner step" data-anim="up">Wrong partition → the sketch compiles, but <b>"ESP-SR did not start"</b>. Pick it by its <b>name</b>.</div>
+  <aside class="notes">Core 3.3.8 boards.txt: "ESP SR 16M (3MB APP/6MB SPIFFS/3.9MB MODEL)", upload adds srmodels.bin at 0xC10000 [7][9]; the build copies srmodels.bin only when the sketch uses ESP_SR [8]. Other partition = no model area = start failure. Use the frozen core 3.3.8 settings. Other versions may change menus, partitions and model files; rehearse them separately before use.<br>Use core 3.3.8. Set Core Debug Level to Info for registration checks. Keep the rehearsed USB socket, port and CDC setting. Save the complete boot log.<br>A clean-board upload was part of the rehearsal gate (see guide).<br><b>Bridge:</b> "Let's run the whole path."</aside>
+</section>
+
+<section class="slide" id="lab-b" data-part="Lab B · 27 min" data-src="[1] [2] [7]" data-title="Lab B: deploy">
+  <div class="kicker" data-anim="fade">Lab B · Deploy</div>
+  <h2 data-anim="up">Upload, <em>wake it</em>, command it</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Open <b>03_voice_commands</b>, set the 4 Tools settings<span class="why">Why: the models need PSRAM and the model area.</span></li>
+      <li class="step"><b>Upload</b> (first time is slow), open Serial Monitor<span class="why">Why: the start messages list every command.</span></li>
+      <li class="step">Read the requested phrase list and the ESP-SR log, then <b>test every phrase</b><span class="why">Why: the list shows what we requested. "Ready" alone does not prove every phrase was accepted.</span></li>
+      <li class="step">"Hi ESP" → wait for small LED → "turn on the blue light"<span class="why">Why: two stages, one after the other.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>Each partner: one <b>WAKE → ACTION</b></li><li>Wake + silence → <b>TIMEOUT</b>, colour stays</li><li>Command <b>without</b> wake → nothing</li></ul><p class="small">Serial lines start with WAKE / TIMEOUT / ACTION: you will count them later.</p></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 27 min: 4 settings, ≈13 compile/upload, 7 checks, 3 recovery.<br>Speak at about 30 cm, normal voice, "Hi E-S-P" (say the letters). If wake fails often: check Lab A again before blaming the model.<br><b>Bridge (after break):</b> "Why are wake and command separate?"</aside>
+</section>
+
+<section class="slide dark" id="break" data-part="Break" data-title="Break">
+  <div style="display:grid;place-items:center;height:760px;text-align:center">
+    <div><h1 data-anim="zoom" style="font-size:130px">Break · <em>10 min</em></h1>
+    <p class="lead" data-anim="up" data-delay=".3" style="margin:30px auto 0">Back in 10 min: when should a recognised sentence <b>really</b> change the light?</p></div>
+  </div>
+  <aside class="notes">Trainer: fix stations that have no WAKE → ACTION yet; swap prepared boards if needed.</aside>
+</section>
+
+<!-- ===================== PART 3 · DESIGN THE INTERFACE ===================== -->
+
+<section class="slide" id="wake-command" data-part="Part 3 · Design" data-src="[1] [2]" data-title="Wake then command">
+  <div class="kicker" data-anim="fade">Why are wake and command separate?</div>
+  <h2 data-anim="up">Try it: <em>can you fool the board?</em></h2>
+  <div class="row mt" style="gap:40px;align-items:flex-start">
+    <div style="flex:1">
+      <div class="sm" style="grid-template-columns:1fr 1fr" data-anim="up" data-delay=".2"><div class="state on" id="s-wait">waiting for<br>"Hi ESP"</div><div class="state" id="s-listen">listening for<br>a command</div></div>
+      <div class="row mt" style="gap:24px;align-items:center;font-size:26px"><span>listening LED <span class="led" id="s-led"></span></span><span>RGB <span class="led" id="s-rgb" style="width:56px;height:56px"></span></span></div>
+      <div class="gbtn mt" id="sim-btns" data-anim="up" data-delay=".3">
+        <button class="tbtn" data-say="wake">"Hi ESP"</button><button class="tbtn" data-say="blue">"…blue light"</button><button class="tbtn" data-say="red">"…red light"</button><button class="tbtn" data-say="off">"…off"</button>
+        <button class="tbtn ghost" data-say="talk">random talk</button><button class="tbtn ghost" data-say="wait">stay silent</button>
+      </div>
+    </div>
+    <div class="log" id="s-log" style="flex:1;height:340px" data-anim="fade" data-delay=".3"></div>
+  </div>
+  <p class="note">Rule simulation, not speech recognition. The buttons choose events; the times are illustrative. Use the board to measure recognition and timeout behaviour.</p>
+  <aside class="notes"><b>Do:</b> let students click: say a command without "Hi ESP" (ignored), random talk while listening (no action, then timeout), two commands after one wake (only the first acts).<br><b>Why separate:</b> the wake word is a gate: the command model only listens for a few seconds after it.<br><b>Bridge:</b> "When should the output change?"</aside>
+</section>
+
+<section class="slide" id="policy" data-part="Part 3 · Design" data-src="[5]" data-title="One action per wake">
+  <div class="kicker" data-anim="fade">When should the output change?</div>
+  <h2 data-anim="up"><em>One action</em> per "Hi ESP"</h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><h3 style="margin-top:12px">Wake opens a short window</h3><p>Small LED on. Only now are commands heard.</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">2</div><h3 style="margin-top:12px">One command → one action</h3><p>Then back to waiting. A 2nd command needs a 2nd "Hi ESP".</p></div>
+    <div class="card ok" data-anim="up" data-delay=".3"><div class="num">3</div><h3 style="margin-top:12px">Timeout keeps the light</h3><p>No command → small LED off, colour <b>unchanged</b>.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Day 3 rule: <b>sure, twice, ready</b>. Day 4 rule: <b>wake, once, back to waiting</b>. Both trade speed for fewer accidents.</div>
+  <aside class="notes">The ESP-SR wrapper switches between wake-word mode and command mode; our callback returns to wake mode after one command or a timeout [5].<br><b>Ask:</b> "What would happen in a classroom if commands were accepted all the time?"<br><b>Bridge:</b> "How do our sentences select an action?"</aside>
+</section>
+
+<section class="slide" id="command-map" data-part="Part 3 · Design" data-src="[1] [5] [6]" data-title="Command map">
+  <div class="kicker" data-anim="fade">How do phrases select actions?</div>
+  <h2 data-anim="up">Sentences → <em>action ID</em> → colour</h2>
+  <div class="row mt" style="gap:40px;align-items:flex-start">
+    <pre class="box" data-anim="left" data-delay=".2" style="flex:1.2;font:24px/1.55 Consolas,monospace;color:var(--navy);margin:0">enum { ACT_RED, ACT_GREEN, ACT_BLUE, ACT_OFF };
+
+{ACT_RED,   <b>"Turn on the red light"</b>},
+{ACT_GREEN, <b>"Turn on the green light"</b>},
+{ACT_BLUE,  <b>"Turn on the blue light"</b>},
+{ACT_OFF,   <b>"Turn off the light"</b>},
+<span style="color:var(--green)">{ACT_OFF,   "Lights off"},   // alias</span></pre>
+    <div style="flex:1">
+      <div class="card step" data-anim="up"><h3>Plain English</h3><p>The library turns text into sounds (phonemes) for you. <b>No training.</b></p></div>
+      <div class="card ok step mt" data-anim="up"><h3>Alias</h3><p>Two sentences, <b>same action ID</b>.</p></div>
+      <div class="card amber step mt" data-anim="up"><h3>Good commands</h3><p>2–6 words, no digits, <b>sound different</b> from each other.</p></div>
+    </div>
+  </div>
+  <aside class="notes">Arduino ESP_SR accepts English text and converts it to phonemes internally (flite_g2p) [5]; command text buffer 256 bytes [6]; MultiNet supports many commands (docs: up to 300) [1], but we teach four actions. No Arabic numerals or special characters in commands [1].<br>2–6 words is our design guideline. The 256-byte text buffer is not the accepted phrase-length limit. Keep phrases short and check actual registration. Model validation also checks phonemes [6][12][21].<br><b>Why command_id:</b> aliases share one action; phrase number is just the line.<br><b>Bridge:</b> "Now change the interface yourselves."</aside>
+</section>
+
+<section class="slide" id="lab-c" data-part="Lab C · 23 min" data-src="[1] [5]" data-title="Lab C: customise">
+  <div class="kicker" data-anim="fade">Lab C · Customise</div>
+  <h2 data-anim="up">Design <em>your</em> command</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Write your 4-action map on the worksheet<span class="why">Why: decide before you type.</span></li>
+      <li class="step">Change <b>one</b> sentence or add <b>one</b> alias<span class="why">Why: one change = you know what caused the result.</span></li>
+      <li class="step"><b>Upload</b>. Check for phoneme, invalid-command and command-update errors<span class="why">Why: a sketch can compile even when a phrase is rejected.</span></li>
+      <li class="step">Test all 4 actions + your new sentence<span class="why">Why: a change can break another command.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>4 actions still work</li><li>Your new sentence works</li><li>No phrase-registration errors; every phrase tested</li><li>Colour survives wake + timeout</li></ul></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 23 min: 5 edit, ≈12 compile/upload, 6 check.<br>Good alias ideas: "Lights off", "Make it blue". Avoid near-duplicates ("turn on the light" vs "turn off the light" differ by one word: test it!).<br><b>Bridge:</b> "What would count as evidence that it works?"</aside>
+</section>
+
+<!-- ===================== PART 4 · TEST LIKE AN ENGINEER ===================== -->
+
+<section class="slide" id="errors" data-part="Part 4 · Test" data-src="[19]" data-title="Kinds of result">
+  <div class="kicker" data-anim="fade">What counts as evidence?</div>
+  <h2 data-anim="up">Five kinds of result, <em>counted separately</em></h2>
+  <div class="outc mt">
+    <div class="card ok" data-anim="up" data-delay=".1"><h3>✓ Correct</h3><p>Right colour.</p></div>
+    <div class="card amber" data-anim="up" data-delay=".15"><h3>Missed wake</h3><p>"Hi ESP" not heard.</p></div>
+    <div class="card amber" data-anim="up" data-delay=".2"><h3>Missed command</h3><p>Woke, then nothing.</p></div>
+    <div class="card warn" data-anim="up" data-delay=".25"><h3>Wrong action</h3><p>Asked blue, got red.</p></div>
+    <div class="card warn" data-anim="up" data-delay=".3"><h3>False action</h3><p>Nobody asked, it acted.</p></div>
+  </div>
+  <div class="cols-2 mt">
+    <div class="card step" data-anim="up"><h3>False reject</h3><p>A valid command was <b>missed</b>. Annoying.</p></div>
+    <div class="card warn step" data-anim="up"><h3>False accept</h3><p>Something it should ignore <b>caused an action</b>. Can be dangerous.</p></div>
+  </div>
+  <aside class="notes">Rejecting background and unknown speech is part of keyword-spotting evaluation; testing on continuous audio matters, not only on clean clips [19].<br><b>Ask:</b> "For a door lock, which is worse: a false reject or a false accept?"<br><b>Bridge:</b> "How do we compare results fairly?"</aside>
+</section>
+
+<section class="slide" id="test-protocol" data-part="Part 4 · Test" data-src="[19]" data-title="Test protocol">
+  <div class="kicker" data-anim="fade">How do we compare fairly?</div>
+  <h2 data-anim="up">Same plan for every team: <em>36 tries + traps</em></h2>
+  <div class="row mt" style="gap:40px;align-items:flex-start">
+    <div style="flex:1.2" data-anim="up" data-delay=".2">
+      <p class="note" style="margin:0 0 10px">3 speakers × 4 commands × 3 tries = <b>36</b> (one try each, no coaching)</p>
+      <div class="trials" id="trials"></div>
+      <p class="note">speaker A · B · new person from another team</p>
+      <div class="card amber" style="padding:14px 18px;margin-top:10px"><p style="font-size:20px">Start in wake mode. Say "Hi ESP" once. No wake within 5 s after the phrase ends → record <b>missed wake</b>, skip the command. Listening → say the phrase once, record ACTION or TIMEOUT. No coaching, no retry.</p></div>
+    </div>
+    <div style="flex:1">
+      <table class="t" data-anim="up" data-delay=".3"><tr><th>Trap</th><th>Expected</th></tr>
+        <tr><td>Command, no "Hi ESP" × 5</td><td>no action</td></tr>
+        <tr><td>Wake + random sentence × 5</td><td>no action</td></tr>
+        <tr><td>5 min normal room noise</td><td>no action</td></tr></table>
+      <p class="note">Fixed: 30 cm, normal voice, same room.</p>
+    </div>
+  </div>
+  <span class="step demo" data-demo="t1"></span>
+  <aside class="notes">Protocol agreed with Codex; 28 minutes in Lab E. Count unwanted WAKE and ACTION events separately. For wake + unrelated speech, record whether the board actually armed; report unwanted actions per actual armed window and failed wakes separately. Keep the planned five trials visible. 5 s is our observation rule, not an ESP-SR timeout. Press → to fill the grid with an example result.<br><b>Why a new person:</b> both partners tuned the commands; the new person was not used during tuning. (Whether similar voices were in Espressif's training data is unknown.)<br>Stagger speaking turns between stations so neighbours do not trigger each other.<br><b>Bridge:</b> "What do we try before the final test?"</aside>
+</section>
+
+<section class="slide" id="lab-d" data-part="Lab D · 13 min" data-src="[1]" data-title="Lab D: challenge">
+  <div class="kicker" data-anim="fade">Lab D · Challenge, then freeze</div>
+  <h2 data-anim="up">Find weak spots <em>before</em> the final test</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Try to fool it</h3><ol class="steps3"><li>A similar non-command ("turn on the bed light")<span class="why">Why: find phrase confusion.</span></li><li>A command without "Hi ESP"<span class="why">Why: check the gate.</span></li><li>Wake, then an unrelated sentence<span class="why">Why: check rejection while listening.</span></li><li>Room noise, then farther / quieter<span class="why">Why: find condition limits.</span></li></ol></div>
+    <div class="card ok step" data-anim="right"><h3>Then decide</h3><ol class="steps3"><li>Which <b>stage</b> failed: wake, command, action?<span class="why">Why: the fix depends on the stage.</span></li><li>Make <b>one</b> change, re-check it<span class="why">Why: unchecked changes are guesses.</span></li><li>Or keep the working version unchanged<span class="why">Why: an unchecked late edit weakens the final test.</span></li></ol></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 13 min. Freeze by minute 145. Make an edit only if upload and all checks fit before then. A normal 12-minute rebuild usually will not fit this block; keeping the baseline is a valid decision.<br><b>Bridge:</b> "When do we stop changing the system?"</aside>
+</section>
+
+<section class="slide" id="freeze" data-part="Part 4 · Test" data-src="[19]" data-title="Freeze">
+  <div class="kicker" data-anim="fade">When do we stop changing it?</div>
+  <h2 data-anim="up"><em>Freeze</em> before the final test</h2>
+  <div class="row mt" style="gap:50px;align-items:center">
+    <div style="font-size:160px;line-height:1" data-anim="zoom" data-delay=".2">❄️</div>
+    <ul class="dots" style="flex:1" data-anim="up" data-delay=".3"><li>Write down the <b>sketch version</b> and the 4 sentences</li><li>Same settings, same distance, same room</li><li>No edits during the test, even after a failure</li></ul>
+  </div>
+  <div class="banner step" data-anim="up">Same idea as Day 2 and Day 3's sealed test: <b>change after seeing the exam = the exam no longer counts</b>.</div>
+  <aside class="notes">Freezing separates development (Lab D) from evaluation (Lab E). Failures are recorded, not fixed mid-test.<br><b>Bridge:</b> "Does the frozen system work on fresh attempts?"</aside>
+</section>
+
+<section class="slide" id="lab-e" data-part="Lab E · 28 min" data-src="[19]" data-title="Lab E: evaluate">
+  <div class="kicker" data-anim="fade">Lab E · Evaluate</div>
+  <h2 data-anim="up">Run the plan, <em>write every result</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Order</h3><ol class="steps3" style="font-size:22px">
+      <li>Confirm frozen version, speakers, conditions <b>(2)</b><span class="why">Why: measure one defined system.</span></li>
+      <li>36 first attempts <b>(12)</b><span class="why">Why: compare speakers and commands fairly.</span></li>
+      <li>5 commands without wake <b>(2)</b><span class="why">Why: check the gate.</span></li>
+      <li>5 min ordinary room sound <b>(5)</b><span class="why">Why: count false wakes and actions.</span></li>
+      <li>Wake + unrelated speech × 5 <b>(3)</b><span class="why">Why: check rejection after wake.</span></li>
+      <li>Calculate with denominators <b>(4)</b><span class="why">Why: counts need attempts or time.</span></li></ol></div>
+    <div class="card ok step" data-anim="right"><h3>Rules</h3><ul class="dots"><li>One try each, no repeating</li><li>Recorder ≠ speaker</li><li>Count from Serial: WAKE / TIMEOUT / ACTION lines</li><li>Already-blue + "blue" by accident = still a false action</li></ul></div>
+  </div>
+  <aside class="notes">Background test: do not say the wake word on purpose; a neighbour saying "Hi ESP, turn on…" is cross-activation, a separate optional test.<br>Keep per-speaker results: do not hide one speaker's failures in the average. Keep the frozen sketch and conditions unchanged. The third speaker did not help tune this station. If a test is incomplete, report the completed denominator. Record resets, neighbour target phrases and extra actions instead of silently replacing attempts.<br><b>Bridge:</b> "What do our counts say?"</aside>
+</section>
+
+<section class="slide" id="results" data-part="Part 4 · Report" data-src="[19]" data-title="Report results">
+  <div class="kicker" data-anim="fade">What do our counts say?</div>
+  <h2 data-anim="up">Always report <em>with the denominator</em></h2>
+  <table class="t mt" data-anim="up" data-delay=".2"><tr><th>Measure</th><th>Example</th><th>Write it as</th></tr>
+    <tr class="step"><td>Correct actions</td><td>31 of 36</td><td><b>31/36 = 86 %</b></td></tr>
+    <tr class="step"><td>Missed wake · missed command · wrong</td><td>2 · 2 · 1</td><td>2/36 · 2/34 woke = 5.9 % · 1/36</td></tr>
+    <tr class="step"><td>New person only</td><td>8 of 12</td><td><b>8/12 = 67 %</b> ← hidden in the average!</td></tr>
+    <tr class="step"><td>False actions in room noise</td><td>1</td><td><b>1 per 5 minutes</b></td></tr></table>
+  <div class="banner step" data-anim="up">"86 %" alone hides the new person's 67 % and the false action. <b>Numbers + denominators + conditions.</b></div>
+  <aside class="notes">Example only (same test as the grid): A 12/12, B 11/12, new person 8/12. Total 31 correct, 2 missed wakes, 2 missed commands, 1 wrong action. Combined no action: 4/36 = 11.1%. Command-stage misses are divided by the tries where wake succeeded (2/34).<br>"0 false actions in 5 minutes" means exactly that, not "never".<br><b>Bridge:</b> "What do these results NOT prove?"</aside>
+</section>
+
+<section class="slide" id="limits" data-part="Part 4 · Report" data-src="[1] [19]" data-title="Limits">
+  <div class="kicker" data-anim="fade">What do the results fail to show?</div>
+  <h2 data-anim="up">Honest limits of <em>our</em> test</h2>
+  <div class="cols-2 mt">
+    <ul class="dots" data-anim="left" data-delay=".2"><li><b>3 people</b>, one room, one distance</li><li>Only <b>English</b> commands; accents vary</li><li>It does not know <b>who</b> is speaking: anyone can command it</li></ul>
+    <ul class="dots" data-anim="right" data-delay=".3"><li>Runs <b>offline</b> on the chip ✓ (training happened at Espressif)</li><li>5 minutes of noise ≠ a whole day</li><li>A real product needs many more tests</li></ul>
+  </div>
+  <div class="banner step" data-anim="up">A good engineer says <b>what works, under which conditions, and what is still unknown</b>.</div>
+  <aside class="notes">Offline at run time is true: the deployed device needs no network. Training data and model training were elsewhere [1].<br>Speaker identity: wake words are not authentication.<br><b>Bridge:</b> "Can you explain the design and the evidence?"</aside>
+</section>
+
+<section class="slide" id="exit" data-part="Part 4 · Check" data-src="[1] [2] [11]" data-title="Exit ticket">
+  <div class="kicker" data-anim="fade">Exit ticket · 5 min · short answers on the worksheet</div>
+  <h2 data-anim="up">Explain it in <em>your own words</em></h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><p style="margin-top:10px">What did we train on Day 3, and what are we using today?</p><p class="small step">→ our own gesture model · Espressif's pre-trained speech models</p></div>
+    <div class="card" data-anim="up" data-delay=".15"><div class="num">2</div><p style="margin-top:10px">Wake word, VAD, command: what is the difference?</p><p class="small step">→ "Hi ESP?" · "speech?" · "which sentence?"</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">3</div><p style="margin-top:10px">Why 32-bit from the mic but 16-bit to ESP-SR?</p><p class="small step">→ mic sends 24 bits in 32-bit slots; ESP-SR wants 16-bit</p></div>
+    <div class="card" data-anim="up" data-delay=".25"><div class="num">4</div><p style="margin-top:10px">Why test random speech and noise?</p><p class="small step">→ unwanted actions can happen in ordinary speech and noise, not only when we try to fool it</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><div class="num">5</div><p style="margin-top:10px">4 of 20 tries missed, 2 false actions in 5 min. Report it.</p><p class="small step">→ 4/20 = 20 % missed · 2 per 5 minutes</p></div>
+    <div class="card" data-anim="up" data-delay=".35"><div class="num">6</div><p style="margin-top:10px">After a command or timeout, what happens? What could a second sensor check before action?</p><p class="small step">→ back to wake mode, colour kept · e.g. a gesture opens a short voice window</p></div>
+  </div>
+  <aside class="notes">Reveal answers with → after students compared. Team hand-in: frozen sketch, 4-action table, test sheet with denominators, one limitation, one Day 6 idea.</aside>
+</section>
+
+<section class="slide dark" id="next" data-part="Next" data-title="Next: vision">
+  <div class="kicker" data-anim="fade">Tomorrow · Day 5</div>
+  <h1 data-anim="up" style="font-size:96px">The board <em>sees</em></h1>
+  <p class="lead" data-anim="up" data-delay=".2" style="max-width:1100px">Day 3 moved, Day 4 heard. Tomorrow the camera: <b>pixels → model → decision</b>. Day 6 combines senses: e.g. <b>a gesture opens the voice window</b>.</p>
+  <div class="map" data-anim="fade" data-delay=".4" style="margin-top:60px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="done">4 Sound</span><span class="here">5 Vision</span><span>6 Project</span></div>
+  <div class="turntable" data-anim="zoom" data-delay=".4" data-sprite="../../assets/3d/esp32-turn.webp" data-frames="36" data-cols="6" data-spin="8" style="position:absolute;right:160px;top:540px;width:400px;height:400px"></div>
+  <aside class="notes"><b>Bring tomorrow:</b> the same kit; the camera is already on the board. Keep the mic wired if you want to try a Day 6 combination (IMU 41/42 + mic 1/47/21 fit together).</aside>
+</section>
+
+<!-- ===================== APPENDIX ===================== -->
+
+<section class="slide" id="troubleshoot" data-appendix data-part="Appendix" data-src="[7] [11]" data-title="Troubleshooting">
+  <div class="kicker">If something goes wrong</div><h2 style="font-size:52px">Troubleshooting: <em>symptom → cause → fix</em></h2>
+  <table class="t mt" style="font-size:19px">
+    <tr><th>Symptom</th><th>Possible cause</th><th>Fix</th></tr>
+    <tr><td>Huge random numbers, even in silence</td><td>SD wire floating, mic not powered</td><td>Check VDD 3V3, GND, SD 21; run 02_mic_diagnose</td></tr>
+    <tr><td>Sound comes and goes, or switches channel</td><td>Loose pins (not soldered), L/R not on GND</td><td>Use a pre-soldered mic; L/R → GND</td></tr>
+    <tr><td>Always 0 or −1</td><td>SCK/WS swapped, wrong pins</td><td>SCK 1, WS 47, SD 21</td></tr>
+    <tr><td>"ESP-SR did not start"</td><td>Wrong partition or PSRAM off</td><td>ESP SR 16M + OPI PSRAM, Upload again</td></tr>
+    <tr><td>"Ready" appears, but one phrase never works</td><td>The requested list does not prove registration</td><td>Core Debug Level → Info, reset, read the registration log, test each phrase; 2–6 plain words</td></tr>
+    <tr><td>Wake works rarely</td><td>Too quiet/far, noisy room, "Hi Esp" as one word</td><td>30 cm, say "Hi E-S-P", check Lab A</td></tr>
+    <tr><td>Servo twitches / LED 2 odd</td><td>Day 3 servo still on GPIO 2</td><td>Unplug the servo signal</td></tr>
+    <tr><td>Upload: "Access is denied" or COM number changes</td><td>Serial Monitor holds the port; two USB sockets</td><td>Close the Serial Monitor; use the labelled socket</td></tr>
+  </table>
+  <aside class="notes">From our own Day 4 troubleshooting log (25 items) and Codex review. Partition facts [7]; mic facts [11].</aside>
+</section>
+
+<section class="slide" id="pins" data-appendix data-part="Appendix" data-src="[11]" data-title="Pins">
+  <div class="kicker">Today's pins</div><h2 style="font-size:52px">Day 4 pins and <em>what to unplug</em></h2>
+  <div class="cols-2 mt">
+    <table class="t" style="font-size:23px"><tr><th>Pin</th><th>Day 4 job</th><th>Unplug first</th></tr>
+      <tr><td>GPIO 1</td><td>mic SCK</td><td>Day 1 button</td></tr><tr><td>GPIO 47</td><td>mic WS</td><td>Day 1 TRIG</td></tr><tr><td>GPIO 21</td><td>mic SD</td><td>Day 1 ECHO divider</td></tr>
+      <tr><td>GPIO 2</td><td>listening LED (onboard)</td><td>Day 3 servo signal</td></tr><tr><td>GPIO 48</td><td>RGB light (onboard)</td><td>—</td></tr></table>
+    <div class="card"><h3>Day 6 combination that fits</h3><p>IMU (SDA 41, SCL 42) + mic (1, 47, 21) + RGB 48: no pin moves. A servo on GPIO 2 returns only if the listening LED is dropped.</p></div>
+  </div>
+  <aside class="notes">Pin plan for the whole course: see Day 3 appendix "pins".</aside>
+</section>
+
+<section class="slide" id="ei-backup" data-appendix data-part="Appendix" data-src="[13] [16]" data-title="Backup plan">
+  <div class="kicker">If ESP-SR fails the rehearsal</div><h2 style="font-size:52px">Backup: an <em>Edge Impulse</em> keyword model</h2>
+  <ul class="dots mt"><li>Prepared trainer project: keyword, <b>noise</b> and <b>unknown</b> classes [13]</li><li>Arduino library export, same INMP441 wiring</li><li>Use only a prepared, rehearsed EI build. Record its vocabulary, acquisition timing and action rule.</li><li>No wake stage → wake measures N/A; replace the no-wake trap with five non-target inputs. Keep correct / missed / wrong / unwanted-action counts with real denominators.</li></ul>
+  <p class="note">04_keyword_test records, then classifies, with gaps. It does not establish continuous listening or a twice-and-rearm action rule. Rehearse a complete alternative before class and update its slides and test sheet.</p>
+  <aside class="notes">Decision made before class, not during. EI transfer learning for keywords [16].</aside>
+</section>
+
+<section class="slide" id="refs-1" data-appendix data-part="Appendix · References" data-title="References 1">
+  <div class="kicker">Sources (1/2) · accessed 2026-12-13</div><h2 style="font-size:50px">References</h2>
+<ul class="refs">
+<li><b>[1]</b> Espressif — <i>ESP-SR: MultiNet command word recognition</i>. <a href="https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/speech_command_recognition/README.html">docs.espressif.com/projects/esp-sr/…/speech_command_recognition</a></li>
+<li><b>[2]</b> Espressif — <i>ESP-SR: WakeNet wake word engine</i>. <a href="https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/wake_word_engine/README.html">docs.espressif.com/projects/esp-sr/…/wake_word_engine</a></li>
+<li><b>[3]</b> Espressif — <i>ESP-SR: Audio front-end framework</i>. <a href="https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/audio_front_end/README.html">docs.espressif.com/projects/esp-sr/…/audio_front_end</a></li>
+<li><b>[4]</b> Espressif — <i>ESP-SR: VADNet</i>. <a href="https://docs.espressif.com/projects/esp-sr/en/latest/esp32s3/vadnet/README.html">docs.espressif.com/projects/esp-sr/…/vadnet</a></li>
+<li><b>[5]</b> Espressif — <i>arduino-esp32 3.3.8, ESP_SR esp32-hal-sr.c</i>. <a href="https://github.com/espressif/arduino-esp32/blob/3.3.8/libraries/ESP_SR/src/esp32-hal-sr.c">github.com/espressif/arduino-esp32/…/esp32-hal-sr.c</a></li>
+<li><b>[6]</b> Espressif — <i>arduino-esp32 3.3.8, esp32-hal-sr.h</i>. <a href="https://github.com/espressif/arduino-esp32/blob/3.3.8/libraries/ESP_SR/src/esp32-hal-sr.h">github.com/espressif/arduino-esp32/…/esp32-hal-sr.h</a></li>
+<li><b>[7]</b> Espressif — <i>arduino-esp32 3.3.8 boards.txt</i> (ESP SR 16M). <a href="https://github.com/espressif/arduino-esp32/blob/3.3.8/boards.txt">github.com/espressif/arduino-esp32/…/boards.txt</a></li>
+<li><b>[8]</b> Espressif — <i>arduino-esp32 3.3.8 platform.txt</i> (copy ESP_SR model). <a href="https://github.com/espressif/arduino-esp32/blob/3.3.8/platform.txt">github.com/espressif/arduino-esp32/…/platform.txt</a></li>
+<li><b>[9]</b> Espressif — <i>esp_sr_16 partition table</i>. <a href="https://github.com/espressif/arduino-esp32/blob/3.3.8/tools/partitions/esp_sr_16.csv">github.com/espressif/arduino-esp32/…/esp_sr_16.csv</a></li>
+<li><b>[10]</b> Espressif — <i>Arduino-ESP32 I2S API</i>. <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/i2s.html">docs.espressif.com/projects/arduino-esp32/…/i2s.html</a></li>
+<li><b>[11]</b> TDK InvenSense — <i>INMP441 datasheet rev. 1.1</i>. <a href="https://product.tdk.com/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf">product.tdk.com/…/inmp441.pdf</a></li>
+</ul>
+</section>
+
+<section class="slide" id="refs-2" data-appendix data-part="Appendix · References" data-title="References 2">
+  <div class="kicker">Sources (2/2) · accessed 2026-12-13</div><h2 style="font-size:50px">References</h2>
+<ul class="refs">
+<li><b>[12]</b> Espressif — <i>ESP-SR esp_mn_iface.h</i> (phrase limits). <a href="https://github.com/espressif/esp-sr/blob/master/include/esp32s3/esp_mn_iface.h">github.com/espressif/esp-sr/…/esp_mn_iface.h</a></li>
+<li><b>[13]</b> Edge Impulse — <i>Keyword spotting tutorial</i>. <a href="https://docs.edgeimpulse.com/tutorials/end-to-end/keyword-spotting">docs.edgeimpulse.com/tutorials/end-to-end/keyword-spotting</a></li>
+<li><b>[14]</b> Edge Impulse — <i>Audio MFCC block</i>. <a href="https://docs.edgeimpulse.com/studio/projects/processing-blocks/blocks/audio-mfcc">docs.edgeimpulse.com/…/blocks/audio-mfcc</a></li>
+<li><b>[15]</b> Edge Impulse — <i>Audio MFE block</i>. <a href="https://docs.edgeimpulse.com/studio/projects/processing-blocks/blocks/audio-mfe">docs.edgeimpulse.com/…/blocks/audio-mfe</a></li>
+<li><b>[16]</b> Edge Impulse — <i>Transfer learning (keyword spotting)</i>. <a href="https://docs.edgeimpulse.com/studio/projects/learning-blocks/blocks/transfer-learning-keyword">docs.edgeimpulse.com/…/transfer-learning-keyword</a></li>
+<li><b>[17]</b> Harvard TinyML (CRESTLEX) — <i>Creating an application</i>. <a href="https://tinyml.seas.harvard.edu/CRESTLEX3/schedule/3/creating/">tinyml.seas.harvard.edu/CRESTLEX3/schedule/3/creating</a></li>
+<li><b>[18]</b> Coursera / Edge Impulse — <i>Introduction to Embedded ML</i>, module 3 (audio, KWS). <a href="https://www.coursera.org/learn/introduction-to-embedded-machine-learning">coursera.org/learn/introduction-to-embedded-machine-learning</a></li>
+<li><b>[19]</b> P. Warden — <i>Speech Commands: a dataset for limited-vocabulary speech recognition</i>, 2018. <a href="https://arxiv.org/abs/1804.03209">arxiv.org/abs/1804.03209</a></li>
+<li><b>[20]</b> Local: installed esp32 core 3.3.8 <i>sdkconfig.h</i> + <i>srmodels.bin</i> (wn9_hiesp, mn7_en, vadnet1_medium), checked 2026-12-13.</li>
+<li><b>[21]</b> Espressif — <i>ESP-SR esp_mn_speech_commands.c</i>. <a href="https://github.com/espressif/esp-sr/blob/master/src/esp_mn_speech_commands.c">github.com/espressif/esp-sr/…/esp_mn_speech_commands.c</a></li>
+</ul>
+<p class="note">How this day was built: keyword spotting → physical control follows Harvard TinyML [17] and Coursera/Edge Impulse [18]; the engineering test (false accepts/rejects) follows Speech Commands [19]. Voice sample: Windows computer voice. 3D models: ALQ-AI, Blender (illustrations).</p>
+</section>
+
+</main>
+<button id="back-btn">← Back to the lab</button>
+<script src="../../../deck-engine/deck.js"></script>
+<script src="../../../deck-engine/turntable.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const stop = el => ['click', 'pointerdown', 'keydown'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+  const COL = { red: '#E04848', green: '#26C281', blue: '#2B94EF', off: '#333' };
+  const ledOn = (el, c) => { el.style.background = c; el.style.boxShadow = c === '#333' ? 'inset 0 -4px 8px rgba(0,0,0,.4)' : `0 0 24px ${c}, inset 0 -4px 8px rgba(0,0,0,.2)`; };
+  const AUDIO = new Audio('../../assets/3d/hi-esp.wav');
+
+  // ---- samples: waveform from the real recording ----
+  (j => {
+    const e = j.env, W = 1700, H = 300, m = Math.max(...e);
+    const p = e.map((v, i) => `${(i / (e.length - 1) * W).toFixed(1)},${(H / 2 - v / m * 130).toFixed(1)}`).join(' ');
+    const q = e.map((v, i) => `${(i / (e.length - 1) * W).toFixed(1)},${(H / 2 + v / m * 130).toFixed(1)}`).reverse().join(' ');
+    $('wave-svg').innerHTML = `<line x1="0" y1="150" x2="1700" y2="150" stroke="#D3E4F5" stroke-width="2"/><polygon points="${p} ${q}" fill="#2B94EF" opacity=".85"/>` +
+      `<text x="60" y="40" font-size="26" font-weight="700" fill="#0B1F4B">"Hi ESP"</text><text x="${W * .62}" y="40" font-size="26" font-weight="700" fill="#0B1F4B">"turn on the blue light"</text>` +
+      `<line id="wph" x1="0" y1="0" x2="0" y2="300" stroke="#D64545" stroke-width="4" opacity="0"/>`;
+  })({ env: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.003, 0.003, 0.008, 0.012, 0.022, 0.027, 0.029, 0.03, 0.075, 0.259, 0.411, 0.547, 0.428, 0.621, 0.62, 0.726, 0.784, 0.879, 0.832, 0.934, 0.918, 0.932, 0.816, 0.71, 0.696, 0.605, 0.675, 0.489, 0.389, 0.324, 0.343, 0.243, 0.081, 0.054, 0.066, 0.148, 0.219, 0.253, 0.271, 0.347, 0.366, 0.358, 0.336, 0.387, 0.377, 0.344, 0.334, 0.319, 0.316, 0.332, 0.248, 0.143, 0.034, 0.024, 0.019, 0.03, 0.06, 0.217, 0.286, 0.422, 0.469, 0.643, 0.468, 0.651, 0.645, 0.534, 0.336, 0.416, 0.316, 0.238, 0.231, 0.201, 0.136, 0.089, 0.137, 0.226, 0.234, 0.258, 0.238, 0.224, 0.304, 0.179, 0.144, 0.146, 0.057, 0.016, 0.007, 0.002, 0.001, 0.001, 0.001, 0.001, 0.006, 0.032, 0.06, 0.08, 0.083, 0.083, 0.211, 0.2, 0.329, 0.392, 0.251, 0.382, 0.428, 0.1, 0.45, 0.427, 0.121, 0.374, 0.286, 0.261, 0.232, 0.06, 0.18, 0.045, 0.103, 0.05, 0.02, 0.029, 0.005, 0.02, 0.008, 0.004, 0.003, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.005, 0.033, 0.072, 0.139, 0.1, 0.087, 0.065, 0.074, 0.057, 0.106, 0.158, 0.155, 0.371, 0.59, 0.693, 0.796, 0.844, 0.871, 0.891, 0.904, 0.912, 0.84, 0.8, 0.731, 0.736, 0.648, 0.598, 0.456, 0.358, 0.407, 0.361, 0.343, 0.339, 0.378, 0.389, 0.388, 0.277, 0.186, 0.261, 0.415, 0.489, 0.5, 0.618, 0.617, 0.631, 0.661, 0.65, 0.684, 0.681, 0.462, 0.58, 0.378, 0.304, 0.285, 0.13, 0.274, 0.278, 0.391, 0.185, 0.497, 0.495, 0.188, 0.461, 0.431, 0.191, 0.27, 0.067, 0.151, 0.086, 0.074, 0.051, 0.03, 0.035, 0.013, 0.034, 0.103, 0.187, 0.283, 0.307, 0.151, 0.288, 0.284, 0.312, 0.333, 0.259, 0.388, 0.454, 0.465, 0.255, 0.454, 0.441, 0.368, 0.142, 0.31, 0.269, 0.245, 0.217, 0.218, 0.248, 0.11, 0.275, 0.41, 0.221, 0.569, 0.592, 0.151, 0.691, 0.769, 0.152, 0.829, 0.82, 0.155, 0.805, 0.763, 0.227, 0.688, 0.672, 0.693, 0.517, 0.182, 0.35, 0.07, 0.234, 0.034, 0.18, 0.087, 0.139, 0.082, 0.036, 0.028, 0.022, 0.019, 0.013, 0.014, 0.02, 0.014, 0.013, 0.007, 0.006, 0.006, 0.003, 0.002, 0.001, 0.001, 0.0, 0.0, 0.0] });
+  const playWith = (onFrac, done) => { AUDIO.currentTime = 0; AUDIO.play().catch(() => {});
+    const tick = () => { if (AUDIO.paused || AUDIO.ended) { done(); return; } onFrac(AUDIO.currentTime / AUDIO.duration); requestAnimationFrame(tick); }; requestAnimationFrame(tick); };
+  stop($('play1')); $('play1').addEventListener('click', () => playWith(f => { const l = $('wph'); if (l) { l.setAttribute('x1', f * 1700); l.setAttribute('x2', f * 1700); l.setAttribute('opacity', 1); } }, () => { const l = $('wph'); l && l.setAttribute('opacity', 0); }));
+  stop($('play2')); $('play2').addEventListener('click', () => { stopMic(); playWith(f => { $('ph').style.opacity = 1; $('ph').style.left = (f * 100) + '%'; }, () => { $('ph').style.opacity = 0; }); });
+
+  // ---- features: live laptop-mic spectrogram ----
+  let micStream = null, micRaf = 0;
+  const stopMic = () => { if (micStream) micStream.getTracks().forEach(t => t.stop()); micStream = null; cancelAnimationFrame(micRaf);
+    $('spec-live').style.display = 'none'; $('spec-img').style.display = ''; $('live-mic').classList.remove('on'); $('live-mic').textContent = '🎤 Live: my laptop mic'; };
+  stop($('live-mic'));
+  $('live-mic').addEventListener('click', async () => {
+    if (micStream) { stopMic(); $('mic-txt').textContent = ''; return; }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const ac = new AudioContext({ sampleRate: 16000 }), an = ac.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0;
+      ac.createMediaStreamSource(micStream).connect(an);
+      const cv = $('spec-live'), cx = cv.getContext('2d'), bins = new Uint8Array(an.frequencyBinCount);
+      cv.style.display = ''; $('spec-img').style.display = 'none'; $('live-mic').classList.add('on'); $('live-mic').textContent = '■ Stop mic'; $('mic-txt').textContent = 'Speak, whistle, clap… (0–8 kHz)';
+      cx.fillStyle = '#F5FAFF'; cx.fillRect(0, 0, cv.width, cv.height);
+      const col = v => { const t = v / 255; const s = [[245, 250, 255], [168, 216, 247], [43, 148, 239], [11, 31, 75]]; const k = Math.min(2, Math.floor(t * 3)), u = t * 3 - k; return s[k].map((a, i) => Math.round(a + (s[k + 1][i] - a) * u)); };
+      const draw = () => { if (!micStream) { ac.close(); return; } an.getByteFrequencyData(bins);
+        cx.drawImage(cv, -3, 0); const H = cv.height, n = bins.length;
+        for (let y = 0; y < H; y++) { const v = bins[Math.floor((1 - y / H) * (n - 1))]; const [r, g, b] = col(v); cx.fillStyle = `rgb(${r},${g},${b})`; cx.fillRect(cv.width - 3, y, 3, 1); }
+        micRaf = requestAnimationFrame(draw); };
+      draw();
+    } catch (e) { micStream = null; $('mic-txt').textContent = 'Microphone not available here (' + e.name + '). Use the recording.'; }
+  });
+
+  // ---- signal-check: four faces ----
+  {
+    let r = 3; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280 - .5);
+    const mk = f => Array.from({ length: 120 }, (_, i) => f(i));
+    const F = [
+      ['Stuck', 'Always 0 or −1: no data.', 'warn', mk(() => 0)],
+      ['Floating', 'Big random numbers, even in silence.', 'warn', mk(() => rnd() * 1.9)],
+      ['Clipping', 'Too loud: flat tops at the limit.', 'amber', mk(i => Math.max(-.85, Math.min(.85, 2.2 * Math.sin(i / 4) * (i > 30 && i < 95 ? 1 : .1))))],
+      ['Good', 'Quiet → speech → quiet.', 'ok', mk(i => (i > 35 && i < 90 ? .7 * Math.sin(i / 2.2) * Math.sin((i - 35) / 55 * Math.PI) : 0) + rnd() * .05)]];
+    $('faces').innerHTML = F.map(([h, p, c, d], k) => `<div class="card ${c}" data-anim="up" data-delay="${.1 + k * .08}"><h3>${h}</h3><svg viewBox="0 0 360 160" style="width:100%;height:160px"><line x1="0" y1="80" x2="360" y2="80" stroke="#D3E4F5" stroke-width="2"/><line x1="0" y1="10" x2="360" y2="10" stroke="#F2D19B" stroke-dasharray="6 6"/><line x1="0" y1="150" x2="360" y2="150" stroke="#F2D19B" stroke-dasharray="6 6"/><polyline fill="none" stroke="${c === 'ok' ? '#1E9E6A' : c === 'amber' ? '#B87503' : '#D64545'}" stroke-width="3" points="${d.map((v, i) => `${i * 3},${(80 - v * 70).toFixed(1)}`).join(' ')}"/></svg><p style="font-size:23px">${p}</p></div>`).join('');
+  }
+
+  // ---- wiring tags (positions from the Blender camera) ----
+  {
+    const A = { '3V3': [.6667, .5494, '#D64545'], 'GND': [.6815, .5507, '#151A22'], 'L/R': [.6963, .5521, '#5E6F92'], 'SCK 1': [.7259, .5549, '#B87503'], 'WS 47': [.7111, .5535, '#1E9E6A'], 'SD 21': [.6519, .548, '#1E4FA8'] };
+    const order = ['SD 21', '3V3', 'GND', 'L/R', 'WS 47', 'SCK 1'], W = 1000, H = 562.5;
+    $('wire-tags').innerHTML = order.map((k, i) => { const [x, y, c] = A[k]; const tx = 560 + i * 72, ty = 440 + (i % 2) * 46;
+      return `<line x1="${x * W}" y1="${y * H}" x2="${tx}" y2="${ty - 16}" stroke="${c}" stroke-width="1.6"/><rect x="${tx - 34}" y="${ty - 16}" width="68" height="28" rx="7" fill="#fff" stroke="${c}" stroke-width="2"/><text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}" font-family="Plex,Arial">${k}</text>`; }).join('') +
+      `<text x="${.27 * W}" y="${.30 * H}" text-anchor="middle" font-size="18" font-weight="700" fill="#0B1F4B" font-family="Plex,Arial">ESP32-S3</text><text x="${.69 * W}" y="${.70 * H}" text-anchor="middle" font-size="18" font-weight="700" fill="#0B1F4B" font-family="Plex,Arial">INMP441</text>`;
+  }
+
+  // ---- state machine simulator (same rules as 03_voice_commands) ----
+  const sim = (logEl, ledEl, rgbEl, waitEl, listenEl) => {
+    let mode = 'wait', t = 0, deadline = null, rgb = 'off';
+    const log = (txt, cls = '') => { t += 1300; logEl.innerHTML += `<span class="${cls}">${String(t).padStart(7)} ms  ${txt}</span>\n`; const L = logEl.innerHTML.split('\n'); if (L.length > 11) logEl.innerHTML = L.slice(-11).join('\n'); };
+    const setMode = m => { mode = m; ledOn(ledEl, m === 'listen' ? '#26C281' : '#333'); if (waitEl) { waitEl.classList.toggle('on', m === 'wait'); listenEl.classList.toggle('on', m === 'listen'); } };
+    const say = w => {
+      if (w !== 'wake' && w !== 'talk') clearTimeout(deadline);   // one fixed window per wake
+      if (w === 'wake') { if (mode === 'listen') { log('(already listening) say a command'); return; } log('<b>WAKE</b>     "Hi ESP" heard -> say a command'); setMode('listen'); deadline = setTimeout(() => say('timeout'), 6000); return; }
+      if (w === 'timeout' || w === 'wait') { if (mode === 'listen') { log('<b>TIMEOUT</b>  no command -> say "Hi ESP" again'); setMode('wait'); } else log('(silence) nothing happens'); return; }
+      if (w === 'talk') { if (mode === 'listen') log('(random talk) not a command… still listening'); else log('(random talk) ignored: no wake word'); return; }
+      if (mode !== 'listen') { log(`"${w} light" ignored: say "Hi ESP" first`, 'bad'); return; }
+      rgb = w; ledOn(rgbEl, COL[w]); log(`<b>ACTION</b>   ${w}`, 'act'); setMode('wait');
+    };
+    const reset = () => { clearTimeout(deadline); logEl.innerHTML = ''; t = 0; setMode('wait'); rgb = 'off'; ledOn(rgbEl, COL.off); };
+    reset(); return { say, reset };
+  };
+  const S = sim($('s-log'), $('s-led'), $('s-rgb'), $('s-wait'), $('s-listen'));
+  $('sim-btns').querySelectorAll('button').forEach(b => { stop(b); b.addEventListener('click', () => S.say(b.dataset.say)); });
+  const D = sim($('d-log'), $('d-led'), $('d-rgb'));
+  const demoSteps = n => { D.reset(); ['d-s1', 'd-s2', 'd-s3'].forEach(id => $(id).classList.remove('on'));
+    const seq = [() => { D.say('wake'); $('d-s1').classList.add('on'); $('d-s2').classList.add('on'); }, () => { D.say('blue'); $('d-s3').classList.add('on'); }, () => D.say('talk'), () => { D.say('wake'); D.say('wait'); }];
+    for (let i = 0; i < n; i++) seq[i](); };
+
+  // ---- pipeline glow ----
+  let pipeTimer = null;
+  const pipeRun = on => { clearInterval(pipeTimer); const sp = [...$('pipe').querySelectorAll('span')]; sp.forEach(s => s.classList.remove('on')); if (!on) return; let k = 0;
+    pipeTimer = setInterval(() => { sp.forEach((s, i) => s.classList.toggle('on', i === k)); k = (k + 1) % (sp.length + 2); }, 700); };
+
+  // ---- test grid ----
+  const fillTrials = full => { const res = full ? 'ggggggggggggggggggyggggggggg gygggrgg'.replace(/ /g, 'g').split('') : Array(36).fill('');
+    const res2 = full ? ['g','g','g','g','g','g','g','g','g','g','g','g', 'g','g','y','g','g','g','g','g','g','g','g','g', 'g','r','g','y','g','g','y','g','g','g','y','g'] : res;
+    $('trials').innerHTML = res2.map((c, i) => `<div class="${c}">${['A', 'B', 'new'][Math.floor(i / 12)]}${(i % 12) + 1}</div>`).join(''); };
+  fillTrials(false);
+
+  const demo = s => [...s.querySelectorAll('.demo.shown')].map(e => e.dataset.demo);
+  const sync = ev => { const s = ev.currentTarget, dm = demo(s);
+    if (s.id === 'demo') demoSteps(dm.length);
+    if (s.id === 'pipeline') pipeRun(true);
+    if (s.id === 'test-protocol') fillTrials(dm.includes('t1'));
+  };
+  ['demo', 'pipeline', 'test-protocol'].forEach(id => { $(id).addEventListener('slideenter', sync); $(id).addEventListener('slidestep', sync); });
+  ['features'].forEach(id => $(id).addEventListener('slideleave', () => stopMic()));
+  addEventListener('hashchange', () => { if (!location.hash.startsWith('#features')) stopMic(); });
+  addEventListener('beforeprint', () => { demoSteps(4); fillTrials(true); pipeRun(false); [...$('pipe').querySelectorAll('span')].forEach(s => s.classList.add('on')); });
+
+  // help links on labs
+  let ret = null;
+  document.querySelectorAll('[id^="lab-"]').forEach(s => { const a = document.createElement('a'); a.href = '#troubleshoot'; a.className = 'help-link'; a.textContent = 'Stuck? Troubleshooting ↗'; a.addEventListener('click', () => { ret = location.hash.slice(1); }); s.append(a); });
+  const back = $('back-btn');
+  back.addEventListener('click', () => { if (ret) location.hash = ret; ret = null; back.style.display = 'none'; });
+  addEventListener('hashchange', () => { back.style.display = ret && location.hash.startsWith('#troubleshoot') ? 'block' : 'none'; });
+}
+</script>
+</body>
+</html>
