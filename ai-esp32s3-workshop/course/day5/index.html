@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 5 · Vision AI: teach your board to recognise objects</title>
+<!-- ALQ-AI Deck Engine. Keys: → next · ← back · O overview · P presenter notes · A show all · M motion · ? help -->
+<meta name="deck-footer" content="Day 5 · Vision AI: teach your board to recognise objects">
+<meta name="deck-logo" content="../../assets/ALQAI-Full-Light-Surface.png">
+<link rel="stylesheet" href="../../../deck-engine/deck.css">
+<style>
+.why{display:block;font-size:22px;color:var(--mute);font-weight:400;margin-top:2px}
+.steps3{padding-left:34px;font-size:25px;color:var(--body)}.steps3 li{margin:8px 0}
+.help-link{position:absolute;right:100px;top:132px;font:700 21px Plex,Arial;color:var(--cyan);text-decoration:none;border:2px solid var(--line);border-radius:12px;padding:6px 14px;background:#fff;z-index:12}
+#back-btn{position:fixed;left:20px;bottom:20px;z-index:30;display:none;font:700 18px Plex,Arial;padding:12px 18px;border-radius:12px;border:none;background:var(--cyan);color:#fff;cursor:pointer}
+.tbtn{font:700 22px Plex,Arial;padding:12px 22px;border-radius:14px;border:none;cursor:pointer;background:var(--navy);color:#fff;position:relative;z-index:12}
+.tbtn.ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}.tbtn.on{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.tbtn:focus-visible{outline:4px solid var(--cyan);outline-offset:4px}
+.led{display:inline-block;width:34px;height:34px;border-radius:50%;background:#333;vertical-align:middle;box-shadow:inset 0 -4px 8px rgba(0,0,0,.4);transition:background .3s,box-shadow .3s}
+.cv{display:block;border-radius:14px;border:1.5px solid var(--line);image-rendering:pixelated;background:#fff}
+.mag{font:22px Consolas,monospace;color:var(--navy)}
+.sw{display:inline-block;width:46px;height:46px;border-radius:10px;border:2px solid var(--line);vertical-align:middle}
+.cm{border-collapse:collapse;font-size:24px}.cm td,.cm th{border:2px solid #fff;padding:12px 18px;text-align:center}
+.cm th{background:var(--ice);color:var(--navy)}.cm .d{background:#E3F6EE;color:var(--green);font-weight:700}.cm .e{background:#FDE7E7;color:var(--red);font-weight:700}.cm .z{background:#F6F9FD;color:var(--mute)}
+.frames{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.fr{border-radius:14px;border:2px solid var(--line);padding:10px 8px;text-align:center;font-size:19px;background:#fff;opacity:.35;transition:all .3s}
+.fr.on{opacity:1}.fr b{display:block;font-size:22px;color:var(--navy)}.fr .ledm{width:30px;height:30px;border-radius:50%;margin:8px auto 0;background:#333}
+.tbar{display:flex;height:54px;border-radius:12px;overflow:hidden;font-size:19px;font-weight:700;color:#fff}
+.tbar span{display:grid;place-items:center;transition:flex .6s}
+.refs{font-size:21px!important;overflow-wrap:anywhere}
+.chk{font-size:23px}
+@media print{.help-link,#back-btn,.tbtn{display:none!important}}
+</style>
+</head>
+<body>
+<main class="deck">
+<!-- ===================== PART 1 · WHAT THE CAMERA SEES ===================== -->
+
+<section class="slide dark" id="cover" data-part="Day 5 of 6" data-src="[1] [7]" data-title="Cover">
+  <div class="kicker" data-anim="fade">Edge AI on the ESP32-S3 · IEEE RAS UJ × ALQ-AI</div>
+  <h1 data-anim="up" data-delay=".1" style="margin-top:18px">Vision AI:<br><em>teach your board<br>to recognise objects</em></h1>
+  <div class="bar" data-anim="left" data-delay=".3"></div>
+  <p class="lead" data-anim="up" data-delay=".4" style="max-width:820px">Show it a <b>servo</b>: green. A <b>sonar</b>: blue. Anything else: off. Your pictures, your model, on the chip.</p>
+  <div class="turntable" data-anim="zoom" data-delay=".5" data-sprite="../../assets/3d/camera-turn.webp" data-frames="36" data-cols="6" data-spin="9" style="position:absolute;right:140px;top:240px;width:560px;height:560px"></div>
+  <div class="map" data-anim="fade" data-delay=".7" style="position:absolute;left:100px;bottom:120px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="done">4 Sound</span><span class="here">5 Vision</span><span>6 Project</span></div>
+  <aside class="notes"><b>Say:</b> "Day 3 you trained on motion, Day 4 you used a pre-trained voice model. Today you train a picture model yourselves, the same way: collect, train, test honestly, deploy."<br><b>Do:</b> drag the 3D camera: this OV3660 is already on your board.<br><b>Bridge:</b> "Let me show you the finished system."</aside>
+</section>
+
+<section class="slide" id="demo" data-part="Part 1 · The goal" data-src="[1] [5]" data-title="Demo">
+  <div class="kicker" data-anim="fade">What will success look like?</div>
+  <h2 data-anim="up">Three labels, one light, <em>and one honest failure</em></h2>
+  <div class="cols-3 mt">
+    <div class="card ok" data-anim="up" data-delay=".1" style="text-align:center"><img src="../../assets/3d/servo-hero.webp" alt="3D servo" style="width:220px;height:220px;object-fit:contain"><h3>servo</h3><p><span class="led" style="background:#26C281;box-shadow:0 0 22px #26C281"></span> green</p></div>
+    <div class="card" data-anim="up" data-delay=".2" style="text-align:center;border-color:var(--cyan)"><img src="../../assets/3d/hcsr04-hero.webp" alt="3D ultrasonic sensor" style="width:220px;height:220px;object-fit:contain"><h3>sonar</h3><p><span class="led" style="background:#2B94EF;box-shadow:0 0 22px #2B94EF"></span> blue</p></div>
+    <div class="card" data-anim="up" data-delay=".3" style="text-align:center"><div style="height:220px;display:grid;place-items:center;font-size:120px">🗒️</div><h3>background</h3><p><span class="led"></span> off</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Success = the right light for <b>new placements</b> and <b>another team's objects</b>, and <b>off</b> when it is unsure.</div>
+  <aside class="notes"><b>Do (real demo):</b> trainer's board on a power bank. Ask students to predict first. Show servo → green, sonar → blue, empty desk → off. Then show one failure on purpose (e.g. a new background or a half-hidden object) and ask: "Why might it fail?"<br><b>Bridge:</b> "What does the camera actually measure?"</aside>
+</section>
+
+<section class="slide" id="pixels" data-part="Part 1 · Pixels" data-src="[7] [8]" data-title="Pixels">
+  <div class="kicker" data-anim="fade">What does the camera measure?</div>
+  <h2 data-anim="up">A picture is a <em>grid of numbers</em></h2>
+  <div class="row mt" style="gap:40px;align-items:flex-start">
+    <canvas id="px-cv" class="cv" width="640" height="480" style="width:640px;height:480px;cursor:crosshair" data-anim="zoom" data-delay=".2" aria-label="Camera-style picture of a servo; move the mouse to read pixel values"></canvas>
+    <div style="flex:1">
+      <p class="note" style="margin-top:0">Move the mouse over the picture.</p>
+      <div class="row" style="gap:18px;align-items:center"><span class="sw" id="px-sw"></span><span class="mag" id="px-val">R — G — B —</span></div>
+      <canvas id="px-zoom" class="cv mt" width="300" height="300" style="width:300px;height:300px"></canvas>
+      <div class="cols-2 mt"><div class="card step" data-anim="up" style="padding:16px"><h3>Pixel</h3><p>3 numbers: Red, Green, Blue, each 0–255.</p></div><div class="card ok step" data-anim="up" style="padding:16px"><h3>QVGA</h3><p>320 × 240 = 76,800 pixels.</p></div></div>
+    </div>
+  </div>
+  <aside class="notes">The camera sends a compressed JPEG; the board decodes it to RGB pixels when the model needs them [8]. 320 × 240 × 3 = 230,400 numbers per frame.<br><b>Ask:</b> "Day 4 had 16,000 numbers per second. How many numbers in ONE picture?"<br>The picture on screen is a 3D render, not a real camera frame: Lab 1 gives you real ones.<br><b>Bridge:</b> "Do all 76,800 pixels reach the model?"</aside>
+</section>
+
+<section class="slide" id="crop" data-part="Part 1 · Pixels" data-src="[1] [11]" data-title="Crop and resize">
+  <div class="kicker" data-anim="fade">Which pixels reach our model?</div>
+  <h2 data-anim="up">320×240 → <em>centre square</em> → 96×96</h2>
+  <div class="row mt" style="gap:30px;align-items:center" data-anim="up" data-delay=".2">
+    <div style="text-align:center"><canvas id="cr-a" class="cv" width="320" height="240" style="width:480px;height:360px"></canvas><p class="note">camera: 320 × 240</p></div>
+    <div style="font-size:50px;color:var(--cyan)">→</div>
+    <div style="text-align:center"><canvas id="cr-b" class="cv" width="96" height="96" style="width:360px;height:360px"></canvas><p class="note" id="cr-lab">model input: 96 × 96</p></div>
+    <div style="flex:1"><div class="gbtn" style="display:flex;flex-direction:column;gap:12px"><button class="tbtn on" id="cr-fit">Fit shortest axis</button><button class="tbtn ghost" id="cr-sq">Squash</button></div>
+      <p class="note">Fit shortest = cut the sides, keep the shape. Squash = squeeze everything.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Keep the object <b>inside the square</b>: the sides are cut. Training and board must use <b>the same crop</b>.</div>
+  <aside class="notes">Edge Impulse resize modes: "Fit shortest axis" crops the centre then resizes; "Squash" stretches the whole frame [11]. We choose Fit shortest: the collector shows the same square as a guide [1].<br><b>Do:</b> toggle the two buttons: the servo gets thinner with Squash.<br><b>Bridge:</b> "How do 96×96 pixels become 'servo 0.93'?"</aside>
+</section>
+
+<section class="slide" id="transfer" data-part="Part 2 · The model" data-src="[1] [13]" data-title="Transfer learning">
+  <div class="kicker" data-anim="fade">How do pixels become class scores?</div>
+  <h2 data-anim="up"><em>Transfer learning</em>: reuse a model that already sees</h2>
+  <svg class="dia mt" viewBox="0 0 1700 420" style="width:100%;height:420px" data-anim="zoom" data-delay=".2" aria-label="Pixels flow through frozen feature layers to a small new layer with three outputs">
+    <rect x="20" y="130" width="180" height="180" rx="16" fill="#E6F2FC" stroke="#2B94EF" stroke-width="3"/><text x="110" y="228" text-anchor="middle" font-size="26" font-weight="700" fill="#0B1F4B">96×96</text><text x="110" y="262" text-anchor="middle" font-size="20" fill="#5E6F92">pixels</text>
+    <g id="tl-layers">
+      <rect x="260" y="90" width="150" height="260" rx="14" fill="#16337A"/><text x="335" y="210" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">edges</text><text x="335" y="240" text-anchor="middle" font-size="18" fill="#A8D8F7">lines</text>
+      <rect x="440" y="110" width="150" height="220" rx="14" fill="#16337A"/><text x="515" y="215" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">shapes</text><text x="515" y="245" text-anchor="middle" font-size="18" fill="#A8D8F7">corners, circles</text>
+      <rect x="620" y="130" width="150" height="180" rx="14" fill="#16337A"/><text x="695" y="220" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">parts</text><text x="695" y="250" text-anchor="middle" font-size="18" fill="#A8D8F7">textures</text>
+      <text x="515" y="390" text-anchor="middle" font-size="24" font-weight="700" fill="#16337A">🔒 learned from millions of photos (kept)</text>
+    </g>
+    <rect x="860" y="150" width="190" height="140" rx="14" fill="#1E9E6A"/><text x="955" y="215" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">new layer</text><text x="955" y="248" text-anchor="middle" font-size="19" fill="#fff">trained today</text>
+    <g font-size="26" font-weight="700"><rect x="1150" y="70" width="300" height="70" rx="14" fill="#E3F6EE"/><text x="1170" y="115" fill="#1E9E6A">servo   0.93</text>
+    <rect x="1150" y="185" width="300" height="70" rx="14" fill="#E6F2FC"/><text x="1170" y="230" fill="#1E4FA8">sonar   0.05</text>
+    <rect x="1150" y="300" width="300" height="70" rx="14" fill="#F6F9FD"/><text x="1170" y="345" fill="#5E6F92">background 0.02</text></g>
+    <g stroke="#2B94EF" stroke-width="3" fill="none" stroke-dasharray="10 8"><path d="M200 220 H260"/><path d="M410 220 H440"/><path d="M590 220 H620"/><path d="M770 220 H860"/><path d="M1050 220 L1150 105"/><path d="M1050 220 H1150"/><path d="M1050 220 L1150 335"/><animate attributeName="stroke-dashoffset" from="36" to="0" dur="1s" repeatCount="indefinite"/></g>
+  </svg>
+  <div class="cols-3 mt">
+    <div class="card step" data-anim="up"><h3>MobileNetV1 α0.1</h3><p>A small vision model made for phones and chips.</p></div>
+    <div class="card step" data-anim="up"><h3>Why reuse?</h3><p>We have 40 photos per class, not millions.</p></div>
+    <div class="card ok step" data-anim="up"><h3>Scores add to 1</h3><p>Same idea as Day 3's gesture scores.</p></div>
+  </div>
+  <aside class="notes">EI transfer learning (images): starts from a pretrained MobileNet and trains a new final layer on our classes; MobileNetV1 α0.1 at 96×96 is listed as a small option for RGB or grayscale [1]. The "edges → shapes → parts" picture is the usual simplified explanation of CNN layers [13].<br>Accuracy on our board is NOT guaranteed by the docs: we measure it.<br><b>Bridge:</b> "What kind of answer does this model give?"</aside>
+</section>
+
+<section class="slide" id="task" data-part="Part 2 · The model" data-src="[6]" data-title="Classify vs detect">
+  <div class="kicker" data-anim="fade">What can the scores tell us?</div>
+  <h2 data-anim="up">One label <em>for the whole picture</em></h2>
+  <div class="cols-3 mt">
+    <div class="card ok" data-anim="up" data-delay=".1"><h3>Classification (today)</h3><svg viewBox="0 0 300 200" style="width:100%;height:200px"><rect x="10" y="10" width="280" height="180" rx="12" fill="#E3F6EE" stroke="#1E9E6A" stroke-width="4"/><text x="150" y="110" text-anchor="middle" font-size="30" font-weight="700" fill="#1E9E6A">"servo"</text></svg><p>What is in the picture?</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><h3>Detection</h3><svg viewBox="0 0 300 200" style="width:100%;height:200px"><rect x="10" y="10" width="280" height="180" rx="12" fill="#F6F9FD" stroke="#D3E4F5" stroke-width="3"/><rect x="40" y="50" width="90" height="80" fill="none" stroke="#2B94EF" stroke-width="4"/><rect x="170" y="90" width="90" height="80" fill="none" stroke="#2B94EF" stroke-width="4"/><text x="45" y="44" font-size="20" fill="#1E4FA8">servo</text><text x="175" y="84" font-size="20" fill="#1E4FA8">servo</text></svg><p>Where, and how many? (boxes)</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><h3>FOMO</h3><svg viewBox="0 0 300 200" style="width:100%;height:200px"><rect x="10" y="10" width="280" height="180" rx="12" fill="#F6F9FD" stroke="#D3E4F5" stroke-width="3"/><circle cx="85" cy="90" r="14" fill="#2B94EF"/><circle cx="215" cy="130" r="14" fill="#2B94EF"/></svg><p>Centre dots: where + count, no size</p></div>
+  </div>
+  <div class="banner step" data-anim="up">Two servos in view? Our classifier still says just <b>"servo"</b>. Counting needs FOMO (demo at the end).</div>
+  <aside class="notes">FOMO outputs object centroids on a grid, useful for location and counting, not sizes [6].<br><b>Bridge:</b> "Can our board give us useful pictures?"</aside>
+</section>
+
+<section class="slide" id="camera" data-part="Part 2 · Hardware" data-src="[7] [9]" data-title="The camera">
+  <div class="kicker" data-anim="fade">Can our board capture the input?</div>
+  <h2 data-anim="up">Camera, PSRAM, and <em>one USB cable</em></h2>
+  <div class="row mt" style="gap:40px;align-items:center">
+    <div class="turntable" data-anim="zoom" data-delay=".1" data-sprite="../../assets/3d/camera-turn.webp" data-frames="36" data-cols="6" data-spin="9" style="width:420px;height:420px;flex:none"></div>
+    <div class="flowx" style="flex:1;flex-wrap:wrap;display:flex;gap:12px;font-size:24px;font-weight:700" data-anim="up" data-delay=".2">
+      <span class="card" style="padding:14px 18px">📷 OV3660<br><small>JPEG 320×240</small></span><span style="color:var(--cyan);align-self:center">→</span>
+      <span class="card" style="padding:14px 18px">PSRAM<br><small>8 MB, picture buffer</small></span><span style="color:var(--cyan);align-self:center">→</span>
+      <span class="card" style="padding:14px 18px">USB<br><small>to the collector page</small></span>
+    </div>
+  </div>
+  <div class="cols-3 mt">
+    <div class="card step" data-anim="up"><h3>No wiring today</h3><p>The camera is already on the board.</p></div>
+    <div class="card warn step" data-anim="up"><h3>PSRAM = OPI</h3><p>Wrong setting → "camera init failed".</p></div>
+    <div class="card ok step" data-anim="up"><h3>No Wi-Fi</h3><p>Pictures go over USB: no network problems.</p></div>
+  </div>
+  <aside class="notes">Freenove ESP32-S3 camera pins (S3-EYE map): XCLK 15, SDA 4, SCL 5, D0–D7 = 11, 9, 8, 10, 12, 18, 17, 16, VSYNC 6, HREF 7, PCLK 13 [7][9]. Frame buffer in PSRAM [8].<br>Remove Day 4 mic wires? Not needed: mic pins 1/47/21 do not clash with the camera. Keep the RGB LED on 48.<br><b>Bridge:</b> "How do we check that pictures really arrive?"</aside>
+</section>
+
+<section class="slide" id="lab-1" data-part="Lab 1 · 15 min" data-src="[7] [10]" data-title="Lab 1: camera check">
+  <div class="kicker" data-anim="fade">Lab 1 · Observe the camera</div>
+  <h2 data-anim="up">Get <em>one real picture</em> from your board</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Upload <b>01_camera_capture</b> (OPI PSRAM, 16MB)<span class="why">Why: the camera needs PSRAM for its picture buffer.</span></li>
+      <li class="step"><b>Close</b> Serial Monitor, open <b>collector.html</b> in Chrome<span class="why">Why: only one program can own the port.</span></li>
+      <li class="step">Connect → check "READY 320 240"<span class="why">Why: proves camera, size and connection before ML.</span></li>
+      <li class="step">Servo inside the square → Capture → download → <b>open the file</b><span class="why">Why: a preview is not proof that saving works.</span></li>
+      <li class="step">Then discard this capture in the collector<span class="why">Why: collection should start at zero.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>The saved JPEG opens</li><li>Colours and orientation look right</li><li>No resets, no half pictures</li></ul><p class="small">Upside-down or mirrored? Tell the trainer before collecting.</p></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 15 min. The collector speaks a small protocol (HELLO/READY, CAP/JPG with a CRC check): a broken transfer is rejected, never counted.<br>Fallback: CameraWebServer (appendix) if Web Serial fails on a laptop.<br><b>Bridge:</b> "Which pictures should we collect?"</aside>
+</section>
+
+<section class="slide" id="classes" data-part="Part 3 · Data" data-src="[1]" data-title="Classes">
+  <div class="kicker" data-anim="fade">What are our labels?</div>
+  <h2 data-anim="up">Two objects <em>plus "everything else"</em></h2>
+  <div class="cols-3 mt">
+    <div class="card ok" data-anim="up" data-delay=".1"><h3>servo</h3><p>Your blue SG90 (Day 3). Any side, any angle.</p></div>
+    <div class="card" data-anim="up" data-delay=".2" style="border-color:var(--cyan)"><h3>sonar</h3><p>Your HC-SR04 (Day 1). Unplugged, on the desk.</p></div>
+    <div class="card amber" data-anim="up" data-delay=".3"><h3>background</h3><p>Empty desk <b>and</b> other things: pen, phone face-down, cable, cup.</p></div>
+  </div>
+  <div class="banner step" data-anim="up">"background" is <b>learned</b> from examples. It does not reject every unknown object: we test that later.</div>
+  <aside class="notes">Same lesson as Day 3's idle class and Day 4's false accepts: a model only knows the classes it was taught.<br>One target object per picture.<br><b>Bridge:</b> "Which pictures are we allowed to take?"</aside>
+</section>
+
+<section class="slide" id="responsible" data-part="Part 3 · Data" data-src="[4] [14]" data-title="Responsible data">
+  <div class="kicker" data-anim="fade">Which images are appropriate?</div>
+  <h2 data-anim="up"><em>Objects only.</em> No people, no screens, no IDs.</h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".1"><div style="font-size:70px">🙅</div><h3>No faces or people</h3><p>Not yours, not your partner's, not in the background.</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div style="font-size:70px">🖥️</div><h3>No screens or papers</h3><p>Turn phones face-down; nothing with names.</p></div>
+    <div class="card ok" data-anim="up" data-delay=".3"><div style="font-size:70px">☁️</div><h3>It goes to the cloud</h3><p>Edge Impulse stores your upload. Only upload what you would show the class.</p></div>
+  </div>
+  <aside class="notes">Uploading to Edge Impulse stores images on their servers [4]; check what you upload. Responsible-AI practice: collect the minimum data needed for the task [14].<br>The model RUNS offline on the chip; TRAINING happens in the cloud.<br><b>Bridge:</b> "What variety should each class contain?"</aside>
+</section>
+
+<section class="slide" id="variety" data-part="Part 3 · Data" data-src="[1] [3]" data-title="Variety">
+  <div class="kicker" data-anim="fade">What variation should each class contain?</div>
+  <h2 data-anim="up">4 bursts × 10 pictures, <em>same plan for every class</em></h2>
+  <table class="t mt" data-anim="up" data-delay=".2"><tr><th>Burst</th><th>Background</th><th>Change between pictures</th></tr>
+    <tr class="step"><td><b>A</b></td><td>background 1</td><td>turn the object</td></tr>
+    <tr class="step"><td><b>B</b></td><td>background 1</td><td>distance + position inside the square</td></tr>
+    <tr class="step"><td><b>C</b></td><td>background 2</td><td>turn + distance</td></tr>
+    <tr class="step"><td><b>D</b></td><td>new light (lamp / window)</td><td>same kinds of changes</td></tr></table>
+  <div class="banner step" data-anim="up">If only servos are photographed on the white paper, the model may learn <b>"white paper = servo"</b>. Same backgrounds for <b>all</b> classes.</div>
+  <aside class="notes">Matched conditions across classes prevent shortcut learning (the Day 3 "fan" lesson). Hands out of the picture, or in all classes equally.<br><b>Bridge:</b> "Which pictures must the model never see while training?"</aside>
+</section>
+
+<section class="slide" id="splits" data-part="Part 3 · Data" data-src="[3] [4]" data-title="Splits">
+  <div class="kicker" data-anim="fade">Which examples must stay unseen?</div>
+  <h2 data-anim="up">Training pool + a <em>separate Test session</em></h2>
+  <div class="row mt" style="gap:30px;align-items:stretch" data-anim="up" data-delay=".2">
+    <div class="card" style="flex:3"><h3>Training pool · 40 per class</h3><div class="tbar mt"><span style="flex:3;background:#2B94EF">learning subset</span><span style="flex:1;background:#16337A">validation subset</span></div><p class="small">Record Studio's actual counts.</p></div>
+    <div class="card warn" style="flex:1"><h3>Test · 10 per class</h3><div class="tbar mt"><span style="flex:1;background:#D64545">🔒 sealed</span></div><p class="small">new session, new placements</p></div>
+  </div>
+  <div class="cols-2 mt">
+    <p class="note step" data-anim="fade">Studio picks validation pictures from the Training pool. Pictures from one burst can land in both, so validation looks <b>too good</b>. Our separate Test session is the stronger check.</p>
+    <p class="note step" data-anim="fade">Upload Test <b>as Test</b> in Edge Impulse: a filename with "test" does not do it.</p>
+  </div>
+  <aside class="notes">EI can group validation by metadata; filenames alone do not create metadata [3]. The uploader's category choice decides Training vs Test [4]. 3 classes × 50 = 150 pictures per team.<br>After Test results change the model, those pictures are no longer a fair test (Day 2's sealed-exam idea).<br><b>Bridge:</b> "Let's collect."</aside>
+</section>
+
+<section class="slide" id="lab-2a" data-part="Lab 2A · 20 min" data-src="[3] [4]" data-title="Lab 2A: collect">
+  <div class="kicker" data-anim="fade">Lab 2A · Collect</div>
+  <h2 data-anim="up">150 pictures, <em>checked</em> before upload</h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Fill team, session, condition A/B/C/D, label, <b>Training</b><span class="why">Why: the file name carries the label.</span></li>
+      <li class="step">Burst 10 × A, B, C, D for each class<span class="why">Why: same variety plan for every class.</span></li>
+      <li class="step">New place / light → <b>Test</b>, 10 per class<span class="why">Why: the test must be a new session.</span></li>
+      <li class="step">Discard bad pictures and re-capture until exactly 40 Training + 10 Test per label; download 2 ZIPs<span class="why">Why: one wrong label teaches the wrong thing.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>120 Training + 30 Test</li><li>Labels correct, files open</li><li>No people, no screens</li></ul><p class="small">Roles: camera operator ↔ reviewer, swap each class.</p></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 20 min. Bursts wait ≥ 1 s between pictures: move the object between shots.<br>Behind schedule? Use the trainer's fallback dataset for training and keep your own Test pictures.<br><b>Bridge:</b> "How will Edge Impulse process them?"</aside>
+</section>
+
+<section class="slide" id="impulse" data-part="Part 4 · Train" data-src="[1] [11]" data-title="Impulse">
+  <div class="kicker" data-anim="fade">How will Edge Impulse process them?</div>
+  <h2 data-anim="up">The image <em>impulse</em>: three blocks</h2>
+  <div class="flowx mt2" data-anim="up" data-delay=".2" style="display:flex;gap:14px;align-items:center;font-size:25px;font-weight:700">
+    <span class="card" style="padding:16px 20px">Image data<br><small>96 × 96 · Fit shortest axis</small></span><span style="color:var(--cyan)">→</span>
+    <span class="card" style="padding:16px 20px">Image<br><small>colour depth: RGB</small></span><span style="color:var(--cyan)">→</span>
+    <span class="card ok" style="padding:16px 20px">Transfer learning<br><small>MobileNetV1 96×96 α0.1</small></span><span style="color:var(--cyan)">→</span>
+    <span class="card" style="padding:16px 20px">3 outputs</span>
+  </div>
+  <table class="t mt2" data-anim="up" data-delay=".3"><tr><th>Setting</th><th>Value</th><th>Why</th></tr>
+    <tr><td>Image size / resize</td><td>96 × 96 · Fit shortest axis</td><td>same crop as the collector square</td></tr>
+    <tr><td>Colour depth</td><td>RGB</td><td>servo blue vs sonar blue-green helps</td></tr>
+    <tr><td>Model</td><td>MobileNetV1 α0.1, trainer's recorded settings</td><td>small enough for the chip</td></tr></table>
+  <aside class="notes">EI image transfer learning lists MobileNetV1 96×96 0.1 as an option [1]; resize modes [11]. Trainer supplies the reference project's recorded training cycles, learning rate, validation percentage and augmentation settings; every team copies them before training (changing defaults make comparisons unreliable).<br><b>Bridge:</b> "Start training."</aside>
+</section>
+
+<section class="slide" id="lab-2b" data-part="Lab 2B · 15 min" data-src="[1] [5]" data-title="Lab 2B: train">
+  <div class="kicker" data-anim="fade">Lab 2B · Train</div>
+  <h2 data-anim="up">Upload, check features, <em>train</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step"><b>Extract</b> both ZIPs. Upload only the JPGs (not manifest.csv): Training as <b>Training</b>, Test as <b>Test</b>, label = infer from filename. Check 40 + 10 per label<span class="why">Why: the upload category and labels decide how Studio uses each picture.</span></li>
+      <li class="step">Impulse: 96×96, Fit shortest, RGB<span class="why">Why: same view as on the board.</span></li>
+      <li class="step">Generate features, look at a few processed images<span class="why">Why: catch a wrong crop before training.</span></li>
+      <li class="step">Start training (runs during the break)<span class="why">Why: training takes minutes.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>INT8 in one line</h3><p>The board uses <b>8-bit numbers</b> instead of 32-bit: about 4× smaller, a little less exact. We test the INT8 version, the one we deploy.</p></div>
+  </div>
+  <aside class="notes">EI offers float32 and quantized (int8) versions; the Arduino export defaults to quantized where available [5].<br><b>Bridge:</b> "During the break: what evidence would show that learning worked?"</aside>
+</section>
+
+<section class="slide dark" id="break" data-part="Break" data-title="Break">
+  <div style="display:grid;place-items:center;height:760px;text-align:center">
+    <div><h1 data-anim="zoom" style="font-size:130px">Break · <em>10 min</em></h1>
+    <p class="lead" data-anim="up" data-delay=".3" style="margin:30px auto 0">Training keeps running. Back in 10: <b>what evidence would show that learning worked?</b></p></div>
+  </div>
+  <aside class="notes">Trainer: check uploads (Training vs Test counts per team) while students rest.</aside>
+</section>
+
+<!-- ===================== PART 5 · EVIDENCE AND DEPLOYMENT ===================== -->
+
+<section class="slide" id="results" data-part="Part 5 · Evidence" data-src="[1] [3]" data-title="Results">
+  <div class="kicker" data-anim="fade">What should the results show?</div>
+  <h2 data-anim="up">Read the confusion matrix, <em>then open the Test once</em></h2>
+  <div class="row mt" style="gap:50px;align-items:flex-start">
+    <table class="cm" data-anim="zoom" data-delay=".2"><tr><th>actual ↓ · predicted →</th><th>servo</th><th>sonar</th><th>backgr.</th></tr>
+      <tr><th>servo</th><td class="d">9</td><td class="e">1</td><td class="z">0</td></tr>
+      <tr><th>sonar</th><td class="z">0</td><td class="d">10</td><td class="z">0</td></tr>
+      <tr><th>background</th><td class="e">2</td><td class="z">0</td><td class="d">8</td></tr></table>
+    <div style="flex:1">
+      <p class="note step" data-anim="fade" style="margin-top:0">Example Test result: <b>27/30 = 90 %</b></p>
+      <ul class="dots"><li class="step">Per class: servo 9/10 · sonar 10/10 · background <b>8/10</b></li><li class="step">2 backgrounds called "servo" → a false green light <b>could</b> happen if servo reaches 0.80 twice in a row live</li><li class="step">10 per class = a rough estimate, not a guarantee</li></ul>
+    </div>
+  </div>
+  <div class="banner step" data-anim="up">Freeze the model, <b>then</b> run Test once. Report <b>correct / 30</b> and per class.</div>
+  <aside class="notes">Validation (during training) guides changes; Test (sealed) is evaluated once after freezing. Example numbers for teaching.<br><b>Ask:</b> "Which mistake is worse for our LED: servo→sonar or background→servo?"<br><b>Bridge:</b> "How does the model reach our board?"</aside>
+</section>
+
+<section class="slide" id="export" data-part="Part 5 · Deploy" data-src="[5]" data-title="Export">
+  <div class="kicker" data-anim="fade">How does the model reach our board?</div>
+  <h2 data-anim="up">Export an <em>Arduino library</em>, like Day 3</h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><h3 style="margin-top:12px">Deployment → Arduino library</h3><p>Name the project <b>servo_sonar</b>.</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">2</div><h3 style="margin-top:12px">Quantized (int8)</h3><p>The version you tested.</p></div>
+    <div class="card ok" data-anim="up" data-delay=".3"><div class="num">3</div><h3 style="margin-top:12px">Sketch → Include Library → Add .ZIP</h3><p>Header: <code>servo_sonar_inferencing.h</code></p></div>
+  </div>
+  <p class="note step" data-anim="fade">First compile is slow (several minutes): start it, then read the next slide.</p>
+  <aside class="notes">EI Arduino deployment [5]. If a team's project name differs, change the #include line in 02_camera_classify (comment at the top).<br><b>Bridge:</b> "Can we check the model before using the camera?"</aside>
+</section>
+
+<section class="slide" id="known-sample" data-part="Part 5 · Deploy" data-src="[5] [12]" data-title="Known sample">
+  <div class="kicker" data-anim="fade">How can we check it before using the camera?</div>
+  <h2 data-anim="up">Feed <em>one known picture</em> first</h2>
+  <div class="row mt" style="gap:40px;align-items:center">
+    <svg class="dia" viewBox="0 0 900 320" style="flex:1.3;height:320px" data-anim="zoom" data-delay=".2" aria-label="The same saved sample gives the same score in Studio and on the chip">
+      <rect x="20" y="110" width="200" height="100" rx="14" fill="#E6F2FC" stroke="#2B94EF" stroke-width="3"/><text x="120" y="168" text-anchor="middle" font-size="24" font-weight="700" fill="#0B1F4B">saved sample</text>
+      <path d="M220 150 L330 70 M220 170 L330 250" stroke="#2B94EF" stroke-width="3"/>
+      <rect x="330" y="30" width="230" height="80" rx="14" fill="#fff" stroke="#D3E4F5" stroke-width="3"/><text x="445" y="80" text-anchor="middle" font-size="22" font-weight="700" fill="#0B1F4B">Studio: servo 0.91</text>
+      <rect x="330" y="210" width="230" height="80" rx="14" fill="#fff" stroke="#D3E4F5" stroke-width="3"/><text x="445" y="260" text-anchor="middle" font-size="22" font-weight="700" fill="#0B1F4B">chip: servo 0.90</text>
+      <text x="610" y="170" font-size="44" font-weight="700" fill="#1E9E6A">≈ ✓</text><text x="610" y="210" font-size="22" fill="#5E6F92">export matches</text>
+    </svg>
+    <ul class="dots" style="flex:1" data-anim="up" data-delay=".3"><li>Paste one validation picture's 9,216 raw features into <b>known_sample.h</b> (trainer helps)</li><li>Send <b>k</b>: compare all three scores with Studio (INT8)</li><li>Match → deployment works for this sample. Live failures can still be model, scene, camera or crop.</li></ul>
+  </div>
+  <aside class="notes">EI's static-buffer test: paste a sample's raw features and compare with Studio [5]. The image signal is one packed 0xRRGGBB value per pixel (9,216 values for 96×96) [12].<br>Before compiling, the trainer helps each team replace the placeholder with 9,216 raw packed RGB features from a validation picture (Studio: raw features), compares that picture in Studio with the frozen INT8 model and records all three scores. Set KNOWN_SAMPLE_IS_PLACEHOLDER=false. A placeholder cannot pass this checkpoint.<br><b>Bridge:</b> "What must the live camera input match?"</aside>
+</section>
+
+<section class="slide" id="match" data-part="Part 5 · Deploy" data-src="[11] [12]" data-title="Match the input">
+  <div class="kicker" data-anim="fade">What must the live input match?</div>
+  <h2 data-anim="up">Same crop, same colours, <em>same size</em></h2>
+  <div class="cols-4 mt">
+    <div class="card" data-anim="up" data-delay=".1"><h3>Crop</h3><p>x 40…279, y 0…239 → 240×240 → 96×96</p></div>
+    <div class="card" data-anim="up" data-delay=".15"><h3>Orientation</h3><p>Not mirrored, not upside-down</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><h3>Colour order</h3><p>R G B, not B G R. Test with a red and a blue card.</p></div>
+    <div class="card ok" data-anim="up" data-delay=".25"><h3>Shape</h3><p>96 × 96 = 9,216 packed pixels</p></div>
+  </div>
+  <div class="banner step" data-anim="up">At start the sketch checks model size, RGB, labels, INT8 and task type. <b>You</b> check crop, orientation and colours with the saved picture and the red/blue cards.</div>
+  <aside class="notes">Fit shortest axis on 320×240 keeps the centre 240×240 [11]; packed RGB signal contract [12]. Red/blue swap is a classic bug: a blue sonar would look orange.<br><b>Bridge:</b> "Run it live."</aside>
+</section>
+
+<section class="slide" id="lab-3" data-part="Lab 3 · 30 min" data-src="[5]" data-title="Lab 3: deploy">
+  <div class="kicker" data-anim="fade">Lab 3 · Deploy in two stages</div>
+  <h2 data-anim="up">Known sample first, <em>then the camera</em></h2>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
+      <li class="step">Add your ZIP library, open <b>02_camera_classify</b><span class="why">Why: the sketch needs your model.</span></li>
+      <li class="step">Upload; Serial Monitor at <b>921600</b>; send <b>k</b>: compare with Studio<span class="why">Why: checks the model without the camera.</span></li>
+      <li class="step">Watch live scores: the LED starts <b>disabled</b><span class="why">Why: check predictions before trusting the light.</span></li>
+      <li class="step">All three labels sensible → send <b>a</b> to enable the LED (<b>o</b> = off)<span class="why">Why: actions only after evidence.</span></li>
+    </ol></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>Known sample ≈ Studio</li><li>Servo → green, sonar → blue</li><li>Unsure / empty → off</li><li>No STOP line; live scores appear</li></ul></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 30 min (≈ 8 of it compiling). Teams whose model failed use the trainer's reference library.<br><b>Bridge:</b> "When should the LED change?"</aside>
+</section>
+
+<section class="slide" id="policy" data-part="Part 5 · Decide" data-src="[1]" data-title="LED rule">
+  <div class="kicker" data-anim="fade">When should the LED change?</div>
+  <h2 data-anim="up">Sure <em>twice in a row</em>, else off</h2>
+  <div class="frames mt" id="pol-frames"></div>
+  <div class="cols-3 mt">
+    <div class="card ok" data-anim="up" data-delay=".1"><h3>≥ 0.80 twice</h3><p>Same object two frames in a row → its colour.</p></div>
+    <div class="card amber" data-anim="up" data-delay=".2"><h3>Unsure or background</h3><p>Off, count back to zero.</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><h3>Error</h3><p>Camera or model error → off.</p></div>
+  </div>
+  <span class="step demo" data-demo="p1"></span><span class="step demo" data-demo="p2"></span><span class="step demo" data-demo="p3"></span>
+  <aside class="notes">Day 3 rule "sure, twice" reused. Difference: the LED is a continuous indicator, so no re-arming is needed (Day 3's servo acted once).<br>Press → to play the sequence: first servo frame (count 1, still off), second → green, then an unsure frame → off, then sonar twice → blue.<br><b>Bridge:</b> "How fast and how reliable is the whole system?"</aside>
+</section>
+
+<section class="slide" id="lab-4" data-part="Lab 4 · 25 min" data-src="[5]" data-title="Lab 4: measure + swap">
+  <div class="kicker" data-anim="fade">Lab 4 · Measure and challenge</div>
+  <h2 data-anim="up">How fast? <em>Does it still work elsewhere?</em></h2>
+  <div class="row mt" style="gap:40px;align-items:flex-start">
+    <div style="flex:1.1" data-anim="up" data-delay=".2">
+      <h3>One cycle (example, ms)</h3>
+      <div class="tbar mt" id="tbar"><span style="flex:120;background:#B87503">prepare 120</span><span style="flex:8;background:#16337A"></span><span style="flex:190;background:#2B94EF">classify 190</span></div>
+      <p class="note">prepare = capture + decode + crop · DSP 8 · total ≈ 320 ms</p>
+      <ol class="steps3"><li>Warm up once, log <b>10 cycles</b>, take the median<span class="why">Why: the first run includes setup.</span></li></ol>
+    </div>
+    <div class="card ok" style="flex:1" data-anim="right" data-delay=".3"><h3>Swap test</h3><ol class="steps3">
+      <li>3 new placements per class on a <b>new background</b><span class="why">Why: did it learn the desk?</span></li>
+      <li>3 tries with <b>another team's</b> servo and sonar<span class="why">Why: a different object of the same kind.</span></li>
+      <li>Empty scenes + unrelated objects<span class="why">Why: no light by mistake.</span></li>
+      <li>Write down <b>one failure</b> + what data might fix it<span class="why">Why: repairs should follow observed failures.</span></li></ol></div>
+  </div>
+  <aside class="notes"><b>Timing:</b> 7 min measuring, 12 min trials, 6 min reporting. Example ms values are illustrative: students record their own.<br>Median of 10 = average of 5th and 6th sorted values. Record label correct and LED correct separately.<br><b>Bridge:</b> "What if we need where things are, or how many?"</aside>
+</section>
+
+<section class="slide" id="fomo" data-part="Part 6 · Beyond" data-src="[6]" data-title="FOMO demo">
+  <div class="kicker" data-anim="fade">What if we need locations or counts?</div>
+  <h2 data-anim="up"><em>FOMO</em>: a dot for each object</h2>
+  <div class="row mt" style="gap:40px;align-items:center">
+    <svg id="fomo-svg" class="dia" viewBox="0 0 480 480" style="width:480px;height:480px;flex:none" data-anim="zoom" data-delay=".2" aria-label="A 12 by 12 grid where cells containing an object light up"></svg>
+    <div style="flex:1">
+      <div class="gbtn" style="display:flex;gap:10px;flex-wrap:wrap"><button class="tbtn on" data-f="1">1 object</button><button class="tbtn ghost" data-f="2">2 apart</button><button class="tbtn ghost" data-f="3">touching</button></div>
+      <ul class="dots mt"><li>The picture is cut into a grid (here 12 × 12)</li><li>Each cell: "is an object centre here?"</li><li>Count = number of dots. <b>No size</b>, no box.</li><li>Touching objects can merge into <b>one</b> dot</li></ul>
+    </div>
+  </div>
+  <aside class="notes">FOMO (Faster Objects, More Objects) predicts centroids on a reduced-resolution grid; it does not output sizes [6]. Live demo with the trainer's prepared FOMO model; students' classifier projects stay unchanged.<br><b>Bridge:</b> "What changes when the subject is a person?"</aside>
+</section>
+
+<section class="slide" id="emotioncam" data-part="Part 6 · Beyond" data-src="[15]" data-title="EmotionCam">
+  <div class="kicker" data-anim="fade">What changes when the subject is a person?</div>
+  <h2 data-anim="up">Case study: <em>EmotionCam</em> (ALQ-AI)</h2>
+  <div class="flowx mt" data-anim="up" data-delay=".2" style="display:flex;gap:12px;align-items:center;font-size:23px;font-weight:700">
+    <span class="card" style="padding:14px 16px">camera<br><small>128×128 RGB</small></span><span style="color:var(--cyan)">→</span>
+    <span class="card" style="padding:14px 16px">SD card → PSRAM<br><small>model loaded at start</small></span><span style="color:var(--cyan)">→</span>
+    <span class="card" style="padding:14px 16px">MobileNetV2 α0.50<br><small>≈ 3 s per picture</small></span><span style="color:var(--cyan)">→</span>
+    <span class="card" style="padding:14px 16px">label on screen</span>
+  </div>
+  <div class="cols-2 mt">
+    <div class="card" data-anim="up" data-delay=".3"><h3>What it shows</h3><p>A bigger model can run on our chip, slowly, with the model on an SD card.</p></div>
+    <div class="card warn" data-anim="up" data-delay=".4"><h3>What it does NOT show</h3><p>A face label is not a <b>feeling</b>. Trained on <b>one person</b>: unknown for others.</p></div>
+  </div>
+  <aside class="notes">Facts from the ALQ-AI EmotionCam project notes [15]. Show the approved recording only.<br>2 min demo · 2 min pipeline (SD → PSRAM, ~3 s, asynchronous inference) · 3 min limits: learned expression labels, single-person dataset, consent.<br><b>Bridge:</b> "What can your team now justify?"</aside>
+</section>
+
+<section class="slide" id="exit" data-part="Part 6 · Check" data-src="[1] [6] [11]" data-title="Exit ticket">
+  <div class="kicker" data-anim="fade">Exit ticket · 5 min · short answers on the worksheet</div>
+  <h2 data-anim="up">Explain it in <em>your own words</em></h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><p style="margin-top:10px">Can our classifier find two servos? Why?</p><p class="small step">→ no: one label per picture; counting needs FOMO</p></div>
+    <div class="card" data-anim="up" data-delay=".15"><div class="num">2</div><p style="margin-top:10px">What does Fit shortest axis do to 320×240?</p><p class="small step">→ keeps the centre 240×240, then 96×96</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><div class="num">3</div><p style="margin-top:10px">Why take Test pictures in a separate session?</p><p class="small step">→ burst pictures look alike; the test must be new</p></div>
+    <div class="card" data-anim="up" data-delay=".25"><div class="num">4</div><p style="margin-top:10px">Which time includes capture and crop?</p><p class="small step">→ prepare (and total)</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><div class="num">5</div><p style="margin-top:10px">When exactly is the LED green, and when off?</p><p class="small step">→ servo ≥ 0.80 twice; off when unsure, background or error</p></div>
+    <div class="card" data-anim="up" data-delay=".35"><div class="num">6</div><p style="margin-top:10px">Our rule for photographing people? A limit of EmotionCam?</p><p class="small step">→ objects only · one-person data, label ≠ feeling</p></div>
+  </div>
+  <aside class="notes">Team hand-in: Test result /30 per class, measurement row, one failure + repair idea, Day 6 proposal.</aside>
+</section>
+
+<section class="slide dark" id="next" data-part="Next" data-title="Next: project day">
+  <div class="kicker" data-anim="fade">Tomorrow · Day 6</div>
+  <h1 data-anim="up" style="font-size:96px">Two senses, <em>one decision</em></h1>
+  <p class="lead" data-anim="up" data-delay=".2" style="max-width:1100px">Example: the camera says <b>"servo"</b> AND the sonar says <b>closer than 20 cm</b> → light on. Each sense blocks the other's mistakes.</p>
+  <div class="map" data-anim="fade" data-delay=".4" style="margin-top:60px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="done">4 Sound</span><span class="done">5 Vision</span><span class="here">6 Project</span></div>
+  <div class="turntable" data-anim="zoom" data-delay=".4" data-sprite="../../assets/3d/hcsr04-turn.webp" data-frames="36" data-cols="6" data-spin="8" style="position:absolute;right:160px;top:540px;width:400px;height:400px"></div>
+  <aside class="notes"><b>Bring tomorrow:</b> everything: IMU, mic, sonar, servo. Camera + sonar fit together: TRIG 47, ECHO 21 through the divider (mic disconnected).</aside>
+</section>
+
+<!-- ===================== APPENDIX ===================== -->
+
+<section class="slide" id="troubleshoot" data-appendix data-part="Appendix" data-src="[7] [8] [10]" data-title="Troubleshooting">
+  <div class="kicker">If something goes wrong</div><h2 style="font-size:52px">Troubleshooting: <em>symptom → cause → fix</em></h2>
+  <table class="t mt" style="font-size:21px">
+    <tr><th>Symptom</th><th>Possible cause</th><th>Fix</th></tr>
+    <tr><td>"Camera init failed"</td><td>PSRAM not OPI, camera cable loose</td><td>Tools → PSRAM: OPI; reseat the ribbon (power off)</td></tr>
+    <tr><td>Collector: no READY</td><td>Serial Monitor open, wrong speed/socket</td><td>Close Serial Monitor; use the rehearsed socket and speed</td></tr>
+    <tr><td>Picture rejected (CRC / timeout)</td><td>Loose cable, very detailed scene</td><td>Reconnect; simpler background; it is never counted</td></tr>
+    <tr><td>Picture upside-down / mirrored</td><td>Sensor flip settings</td><td>Trainer changes camera_setup.h in <b>both</b> sketches</td></tr>
+    <tr><td>Sonar looks orange</td><td>Red/blue swapped</td><td>Red/blue card test; fix colour order once</td></tr>
+    <tr><td>Training: background ↔ servo mixed</td><td>Different backgrounds per class</td><td>Same backgrounds for every class (variety plan)</td></tr>
+    <tr><td>"Model input is not 96×96 RGB"</td><td>Impulse settings differ</td><td>96×96, Fit shortest, RGB; export again</td></tr>
+    <tr><td>Compile error: header not found</td><td>Library name differs</td><td>Change the #include to your *_inferencing.h</td></tr>
+    <tr><td>LED never on, scores fine</td><td>Actions disabled, score below 0.80, or labels differ</td><td>Send <b>a</b>; check scores; labels servo/sonar/background</td></tr>
+  </table>
+  <aside class="notes">Camera config [7][8]; Web Serial port ownership [10].</aside>
+</section>
+
+<section class="slide" id="pins" data-appendix data-part="Appendix" data-src="[7] [9]" data-title="Pins">
+  <div class="kicker">Camera pins (fixed on the board)</div><h2 style="font-size:52px">Day 5 pins and <em>Day 6 combinations</em></h2>
+  <div class="cols-2 mt">
+    <table class="t" style="font-size:22px"><tr><th>Camera signal</th><th>GPIO</th></tr><tr><td>XCLK</td><td>15</td></tr><tr><td>SDA / SCL</td><td>4 / 5</td></tr><tr><td>D0–D7</td><td>11, 9, 8, 10, 12, 18, 17, 16</td></tr><tr><td>VSYNC / HREF / PCLK</td><td>6 / 7 / 13</td></tr><tr><td>PWDN / RESET</td><td>not used</td></tr></table>
+    <div><div class="card ok"><h3>Fits with the camera</h3><p>RGB 48 · sonar TRIG 47 / ECHO 21 (divider) · IMU 41 / 42 · servo 2</p></div>
+      <div class="card warn mt"><h3>Do not use</h3><p>Any camera pin above for other parts.</p></div></div>
+  </div>
+  <aside class="notes">S3-EYE map from the core 3.3.8 camera example [9]; Freenove FNK0085 docs [7].</aside>
+</section>
+
+<section class="slide" id="cameraweb" data-appendix data-part="Appendix" data-src="[7]" data-title="Fallback">
+  <div class="kicker">If Web Serial fails on a laptop</div><h2 style="font-size:52px">Fallback: <em>CameraWebServer</em></h2>
+  <ul class="dots mt"><li>File → Examples → ESP32 → Camera → CameraWebServer, camera model = ESP32S3_EYE</li><li>Enter the classroom Wi-Fi, upload, open the printed IP in a browser</li><li>Set 320×240 (QVGA), press "Get Still", save each picture with the label in the name</li><li>Slower and needs Wi-Fi: use only if the collector fails after the trainer checked it</li></ul>
+  <aside class="notes">Freenove camera web server tutorial [7]. Rehearse it once; classroom Wi-Fi with client isolation can block it.</aside>
+</section>
+
+<section class="slide" id="refs-1" data-appendix data-part="Appendix · References" data-title="References 1">
+  <div class="kicker">Sources (1/2) · accessed 2026-12-13</div><h2 style="font-size:50px">References</h2>
+<ul class="refs">
+<li><b>[1]</b> Edge Impulse — <i>Transfer learning (images)</i>. <a href="https://docs.edgeimpulse.com/studio/projects/learning-blocks/blocks/transfer-learning-images">docs.edgeimpulse.com/…/transfer-learning-images</a></li>
+<li><b>[2]</b> Espressif — <i>Arduino-ESP32: USB CDC and DFU</i>. <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/tutorials/cdc_dfu_flash.html">docs.espressif.com/projects/arduino-esp32/…/cdc_dfu_flash.html</a></li>
+<li><b>[3]</b> Edge Impulse — <i>Dataset: advanced settings</i>. <a href="https://docs.edgeimpulse.com/studio/projects/data-acquisition/dataset/advanced-settings">docs.edgeimpulse.com/…/dataset/advanced-settings</a></li>
+<li><b>[4]</b> Edge Impulse — <i>Uploader</i>. <a href="https://docs.edgeimpulse.com/studio/projects/data-acquisition/dataset/uploader">docs.edgeimpulse.com/…/dataset/uploader</a></li>
+<li><b>[5]</b> Edge Impulse — <i>Run on Arduino (library deployment)</i>. <a href="https://docs.edgeimpulse.com/hardware/deployments/run-arduino-2-0">docs.edgeimpulse.com/hardware/deployments/run-arduino-2-0</a></li>
+<li><b>[6]</b> Edge Impulse — <i>Object detection with centroids (FOMO)</i>. <a href="https://docs.edgeimpulse.com/tutorials/end-to-end/object-detection-centroids">docs.edgeimpulse.com/…/object-detection-centroids</a></li>
+<li><b>[7]</b> Freenove — <i>FNK0085 Camera Web Server</i>. <a href="https://docs.freenove.com/projects/fnk0085/en/latest/fnk0085/codes/C/32_Camera_Web_Server.html">docs.freenove.com/projects/fnk0085/…/32_Camera_Web_Server.html</a></li>
+<li><b>[8]</b> Espressif — <i>esp32-camera driver</i>. <a href="https://github.com/espressif/esp32-camera">github.com/espressif/esp32-camera</a></li>
+</ul>
+</section>
+
+<section class="slide" id="refs-2" data-appendix data-part="Appendix · References" data-title="References 2">
+  <div class="kicker">Sources (2/2) · accessed 2026-12-13</div><h2 style="font-size:50px">References</h2>
+<ul class="refs">
+<li><b>[9]</b> Espressif — <i>arduino-esp32 3.3.8 camera_pins.h</i>. <a href="https://github.com/espressif/arduino-esp32/blob/3.3.8/libraries/ESP32/examples/Camera/CameraWebServer/camera_pins.h">github.com/espressif/arduino-esp32/…/camera_pins.h</a></li>
+<li><b>[10]</b> Chrome for Developers — <i>Read from and write to a serial port</i>. <a href="https://developer.chrome.com/docs/capabilities/serial">developer.chrome.com/docs/capabilities/serial</a></li>
+<li><b>[11]</b> Edge Impulse — <i>Impulse design, Images: resize modes</i>. <a href="https://docs.edgeimpulse.com/studio/projects/impulse-design">docs.edgeimpulse.com/studio/projects/impulse-design</a></li>
+<li><b>[12]</b> Edge Impulse — <i>Signal from an RGB565 frame buffer (example)</i>. <a href="https://github.com/edgeimpulse/example-signal-from-rgb565-frame-buffer">github.com/edgeimpulse/example-signal-from-rgb565-frame-buffer</a></li>
+<li><b>[13]</b> Stanford CS231n — <i>Convolutional Neural Networks: visualising what ConvNets learn</i>. <a href="https://cs231n.github.io/understanding-cnn/">cs231n.github.io/understanding-cnn</a></li>
+<li><b>[14]</b> Harvard TinyML (CRESTLEX) — <i>Responsible AI / data collection</i>. <a href="https://tinyml.seas.harvard.edu/CRESTLEX3/">tinyml.seas.harvard.edu/CRESTLEX3</a></li>
+<li><b>[15]</b> ALQ-AI — <i>EmotionCam project notes</i> (internal, 2026).</li>
+<li><b>[16]</b> Coursera / Edge Impulse — <i>Computer Vision with Embedded ML</i>. <a href="https://www.coursera.org/learn/computer-vision-with-embedded-machine-learning">coursera.org/learn/computer-vision-with-embedded-machine-learning</a></li>
+</ul>
+<p class="note">How this day was built: collect → train → deploy → test follows Coursera/Edge Impulse computer vision [16] and Harvard TinyML [14]. Pictures on slides are 3D renders (ALQ-AI, Blender), not camera frames.</p>
+</section>
+
+</main>
+<button id="back-btn">← Back to the lab</button>
+<script src="../../../deck-engine/deck.js"></script>
+<script src="../../../deck-engine/turntable.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const stop = el => ['click', 'pointerdown', 'keydown'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+
+  // ---- a camera-like 320x240 scene from the 3D servo render ----
+  const scene = document.createElement('canvas'); scene.width = 320; scene.height = 240;
+  const sx = scene.getContext('2d');
+  const paintScene = img => {
+    const g = sx.createLinearGradient(0, 0, 0, 240); g.addColorStop(0, '#C9B89A'); g.addColorStop(1, '#A8946F'); sx.fillStyle = g; sx.fillRect(0, 0, 320, 240);
+    sx.fillStyle = 'rgba(255,255,255,.9)'; sx.fillRect(70, 30, 180, 190);                  // a sheet of paper
+    if (img) sx.drawImage(img, 95, 40, 150, 150);
+    const d = sx.getImageData(0, 0, 320, 240); let r = 7;                                   // sensor noise
+    for (let i = 0; i < d.data.length; i += 4) { r = (r * 1103515245 + 12345) & 0x7fffffff; const n = (r % 13) - 6; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; }
+    sx.putImageData(d, 0, 0);
+  };
+  const img = new Image();
+  const redraw = () => { drawPixels(); drawCrop(); };
+  img.onload = () => { paintScene(img); redraw(); };
+  img.onerror = () => { paintScene(null); redraw(); };
+  img.src = 'data:image/webp;base64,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';   // inlined so pixel reading also works from a local file
+  paintScene(null);
+
+  // pixels slide: full view + magnifier
+  const pc = $('px-cv'), pctx = pc.getContext('2d'), zc = $('px-zoom'), zctx = zc.getContext('2d');
+  pctx.imageSmoothingEnabled = false; zctx.imageSmoothingEnabled = false;
+  let mx = 160, my = 110;
+  function drawPixels() {
+    pctx.drawImage(scene, 0, 0, 640, 480);
+    pctx.strokeStyle = '#D64545'; pctx.lineWidth = 3; pctx.strokeRect(mx * 2 - 10, my * 2 - 10, 20, 20);
+    zctx.drawImage(scene, mx - 5, my - 5, 10, 10, 0, 0, 300, 300);
+    zctx.strokeStyle = 'rgba(255,255,255,.6)'; zctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) { zctx.beginPath(); zctx.moveTo(i * 30, 0); zctx.lineTo(i * 30, 300); zctx.moveTo(0, i * 30); zctx.lineTo(300, i * 30); zctx.stroke(); }
+    zctx.strokeStyle = '#D64545'; zctx.lineWidth = 3; zctx.strokeRect(150, 150, 30, 30);
+    const p = sx.getImageData(mx, my, 1, 1).data;
+    $('px-sw').style.background = `rgb(${p[0]},${p[1]},${p[2]})`;
+    $('px-val').innerHTML = `pixel (${mx}, ${my})<br><b style="color:#D64545">R ${p[0]}</b>  <b style="color:#1E9E6A">G ${p[1]}</b>  <b style="color:#1E4FA8">B ${p[2]}</b>`;
+  }
+  pc.addEventListener('pointermove', e => { const b = pc.getBoundingClientRect(); mx = Math.max(5, Math.min(314, Math.floor((e.clientX - b.left) / b.width * 320))); my = Math.max(5, Math.min(234, Math.floor((e.clientY - b.top) / b.height * 240))); drawPixels(); });
+  stop(pc);
+
+  // crop slide
+  let mode = 'fit';
+  function drawCrop() {
+    const a = $('cr-a').getContext('2d'), b = $('cr-b').getContext('2d');
+    a.drawImage(scene, 0, 0); b.imageSmoothingEnabled = true;
+    if (mode === 'fit') { a.fillStyle = 'rgba(11,31,75,.55)'; a.fillRect(0, 0, 40, 240); a.fillRect(280, 0, 40, 240); a.strokeStyle = '#2B94EF'; a.lineWidth = 3; a.strokeRect(40, 1.5, 240, 237); b.drawImage(scene, 40, 0, 240, 240, 0, 0, 96, 96); $('cr-lab').textContent = 'model input: 96 × 96 (centre square)'; }
+    else { a.strokeStyle = '#B87503'; a.lineWidth = 3; a.strokeRect(1.5, 1.5, 317, 237); b.drawImage(scene, 0, 0, 320, 240, 0, 0, 96, 96); $('cr-lab').textContent = 'model input: 96 × 96 (squashed)'; }
+  }
+  [['cr-fit', 'fit'], ['cr-sq', 'sq']].forEach(([id, m]) => { stop($(id)); $(id).addEventListener('click', () => { mode = m; $('cr-fit').className = 'tbtn ' + (m === 'fit' ? 'on' : 'ghost'); $('cr-sq').className = 'tbtn ' + (m === 'sq' ? 'on' : 'ghost'); drawCrop(); }); });
+
+  // policy frames (same rule as 02_camera_classify)
+  const SEQ = [['background', .97], ['servo', .91], ['servo', .94], ['servo', .62], ['sonar', .88], ['sonar', .90], ['sonar', .93], ['background', .85]];
+  const COL = { servo: '#26C281', sonar: '#2B94EF', off: '#333' };
+  const decide = () => { let last = null, n = 0; return SEQ.map(([lab, c]) => {
+    if (lab === 'background' || c < .80) { last = null; n = 0; return ['off', 'count 0']; }
+    if (lab === last) n++; else { last = lab; n = 1; }
+    return n >= 2 ? [lab, 'count ' + n] : ['off', 'count 1']; }); };
+  const OUT = decide();
+  $('pol-frames').innerHTML = SEQ.map(([l, c], i) => `<div class="fr" id="pf${i}">frame ${i + 1}<b>${l}</b>${c.toFixed(2)}<div class="small" style="font-size:17px">${OUT[i][1]}</div><div class="ledm" style="background:${COL[OUT[i][0]]};box-shadow:${OUT[i][0] === 'off' ? 'none' : '0 0 18px ' + COL[OUT[i][0]]}"></div></div>`).join('');
+  const showFrames = k => SEQ.forEach((_, i) => $('pf' + i).classList.toggle('on', i < k));
+
+  // FOMO grid
+  const fomo = n => { const pts = { 1: [[5, 6]], 2: [[3, 3], [8, 8]], 3: [[5, 5], [6, 6]] }[n];
+    const near = (x, y) => pts.some(([a, b]) => Math.abs(a - x) <= (n === 3 ? 1 : 0) && Math.abs(b - y) <= (n === 3 ? 1 : 0));
+    const dots = n === 3 ? [[5.5, 5.5]] : pts;
+    let s = '<rect width="480" height="480" rx="16" fill="#F6F9FD"/>';
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) s += `<rect x="${x * 40 + 2}" y="${y * 40 + 2}" width="36" height="36" rx="5" fill="${near(x, y) ? '#A8D8F7' : '#fff'}" stroke="#D3E4F5"/>`;
+    pts.forEach(([x, y]) => s += `<image href="../../assets/3d/servo-hero.webp" x="${x * 40 - 40}" y="${y * 40 - 40}" width="120" height="120" opacity=".85"/>`);
+    dots.forEach(([x, y]) => s += `<circle cx="${x * 40 + 20}" cy="${y * 40 + 20}" r="16" fill="#D64545" stroke="#fff" stroke-width="4"><animate attributeName="r" values="12;18;12" dur="1.4s" repeatCount="indefinite"/></circle>`);
+    s += `<text x="20" y="465" font-size="24" font-weight="700" fill="#0B1F4B">count = ${dots.length}${n === 3 ? '  (2 objects merged!)' : ''}</text>`;
+    $('fomo-svg').innerHTML = s; document.querySelectorAll('[data-f]').forEach(b => b.className = 'tbtn ' + (+b.dataset.f === n ? 'on' : 'ghost')); };
+  document.querySelectorAll('[data-f]').forEach(b => { stop(b); b.addEventListener('click', () => fomo(+b.dataset.f)); });
+  fomo(1);
+
+  const demo = s => [...s.querySelectorAll('.demo.shown')].map(e => e.dataset.demo);
+  const sync = ev => { const s = ev.currentTarget, n = demo(s).length;
+    if (s.id === 'policy') showFrames([2, 3, 4, 8][n]); };
+  ['policy'].forEach(id => { $(id).addEventListener('slideenter', sync); $(id).addEventListener('slidestep', sync); });
+  addEventListener('beforeprint', () => showFrames(8));
+
+  // help links on labs
+  let ret = null;
+  document.querySelectorAll('[id^="lab-"]').forEach(s => { const a = document.createElement('a'); a.href = '#troubleshoot'; a.className = 'help-link'; a.textContent = 'Stuck? Troubleshooting ↗'; a.addEventListener('click', () => { ret = location.hash.slice(1); }); s.append(a); });
+  const back = $('back-btn');
+  back.addEventListener('click', () => { if (ret) location.hash = ret; ret = null; back.style.display = 'none'; });
+  addEventListener('hashchange', () => { back.style.display = ret && location.hash.startsWith('#troubleshoot') ? 'block' : 'none'; });
+}
+</script>
+</body>
+</html>
