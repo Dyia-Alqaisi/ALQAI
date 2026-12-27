@@ -45,7 +45,7 @@
 <tr><th style="width:55%">Check (send d)</th><th>Reading / ✓</th></tr>
 <tr><td>Hand at 10 cm → near</td><td>____ cm</td></tr>
 <tr><td>Hand at 60 cm → far</td><td>____ cm</td></tr>
-<tr><td>Nothing in front → <b>no-echo</b> (not near!)</td><td></td></tr>
+<tr><td>Aim away from everything close → <b>far or no-echo</b> (never near!)</td><td></td></tr>
 <tr><td>Model lines appear and change</td><td></td></tr>
 </table>
 <h2>Labs 2–4 · Behaviour checks</h2>
@@ -90,9 +90,9 @@
 </table>
 <table>
 <tr><th>Measure</th><th>Baseline</th><th>Fusion</th></tr>
-<tr><td>False actions (should not act: runs 9–20)</td><td>____ / 12</td><td>____ / 12</td></tr>
-<tr><td>Misses (should act: runs 1–8)</td><td>____ / 8</td><td>____ / 8</td></tr>
-<tr><td>Successful actions</td><td>____ / 8</td><td>____ / 8</td></tr>
+<tr><td>False actions (should not act: runs 9–20; full test = 12, short test = 6)</td><td>____ / ____</td><td>____ / ____</td></tr>
+<tr><td>Misses (should act: runs 1–8; full test = 8, short test = 4)</td><td>____ / ____</td><td>____ / ____</td></tr>
+<tr><td>Successful actions</td><td>____ / ____</td><td>____ / ____</td></tr>
 </table>
 </section>
 
@@ -103,7 +103,7 @@
 <h2>30 s · Purpose and rule</h2><div class="answer"></div>
 <h2>60 s · Allowed case and blocked case we will show</h2><div class="answer"></div><div class="answer"></div>
 <h2>60 s · Our result (with denominators)</h2>
-<p>"In our test, the gate changed false actions from ____/12 to ____/12. Misses went from ____/8 to ____/8."</p>
+<p>"In our test, the gate changed false actions from ____/____ to ____/____. Misses went from ____/____ to ____/____."</p>
 <h2>30 s · One limit and the next improvement (with the data it needs)</h2><div class="answer"></div>
 </div>
 <div>
@@ -125,7 +125,6 @@
 <tr><td style="height:15mm">5</td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td style="height:15mm">6</td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td style="height:15mm">7</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td style="height:15mm">8</td><td></td><td></td><td></td><td></td><td></td></tr>
 </table>
 <p class="small">No extra points for more sensors, a bigger model or a moving motor.</p>
 </section>

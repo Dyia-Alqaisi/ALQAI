@@ -50,7 +50,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
   <div class="turntable" data-anim="zoom" data-delay=".5" data-sprite="../../assets/3d/mpu6050-turn.webp" data-frames="36" data-cols="6" data-spin="9" style="position:absolute;right:420px;top:250px;width:420px;height:420px"></div>
   <div class="turntable" data-anim="zoom" data-delay=".6" data-sprite="../../assets/3d/hcsr04-turn.webp" data-frames="36" data-cols="6" data-spin="11" style="position:absolute;right:90px;top:400px;width:420px;height:420px"></div>
   <div class="map" data-anim="fade" data-delay=".7" style="position:absolute;left:100px;bottom:120px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="done">4 Sound</span><span class="done">5 Vision</span><span class="here">6 Project</span></div>
-  <aside class="notes"><b>Say:</b> "Five days, five senses and skills. Today you combine two of them, test the combination honestly, and present it."<br><b>Do:</b> drag the 3D IMU and sonar: the default build uses exactly these two.<br><b>Bridge:</b> "What can one sense get wrong?"</aside>
+  <aside class="notes"><b>Say:</b> "Five days: distance, motion, sound and vision. Today you combine two of them, test the combination honestly, and present it."<br><b>Do:</b> drag the 3D IMU and sonar: the default build uses exactly these two.<br><b>Bridge:</b> "What can one sense get wrong?"</aside>
 </section>
 
 <section class="slide" id="one-sense-fails" data-part="Part 1 · The problem" data-src="[3]" data-title="One sense fails">
@@ -89,7 +89,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
     <g stroke="#0B1F4B" stroke-width="4" fill="none" stroke-dasharray="12 10"><path d="M300 180 H410"/><path d="M730 180 H840"/><path d="M1200 180 H1310"/><animate attributeName="stroke-dashoffset" from="44" to="0" dur="1s" repeatCount="indefinite"/></g>
     <text x="850" y="330" text-anchor="middle" font-size="26" fill="#5E6F92">"The model asks for an action. The distance sensor decides whether it is allowed now."</text>
   </svg>
-  <aside class="notes">The model and its Day 3 / Day 5 policy stay unchanged. We add one gate after the policy. Describe it precisely: "a model decision gated by distance" [4].<br><b>Bridge:</b> "When should both agree?"</aside>
+  <aside class="notes">The trained model does not change. F3 keeps its Day 3 rule. F1 has a new rule: one target, and one action per showing (the background must come back before the next). Baseline and fusion use the same rule; only the distance gate is different. Describe it precisely: "a model decision gated by distance" [4].<br><b>Bridge:</b> "When should both agree?"</aside>
 </section>
 
 <section class="slide" id="and-rule" data-part="Part 2 · Rules" data-src="[4]" data-title="AND rule">
@@ -154,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
     <div class="card" data-anim="up" data-delay=".3"><h3>Veto</h3><p>One sense can <b>stop</b> an action, e.g. "too close to the motor".</p></div>
   </div>
   <div class="banner step" data-anim="up">The templates measure distance <b>every 100 ms</b> and check it <b>at the moment of the decision</b>.</div>
-  <aside class="notes">100 ms and 250 ms are rehearsal starting values, not measured performance. With the camera (F1) a frame takes a few hundred ms, so the distance is read again after the model answers.<br><b>Bridge:</b> "Can an extra condition make us miss something?"</aside>
+  <aside class="notes">100 ms and 250 ms are rehearsal starting values, not measured performance. With the camera (F1) a frame takes a few hundred ms, so the newest distance is checked again after the model answers (it must be 250 ms old or less).<br><b>Bridge:</b> "Can an extra condition make us miss something?"</aside>
 </section>
 
 <section class="slide" id="fusion-tradeoff" data-part="Part 2 · Rules" data-src="[5]" data-title="Trade-off">
@@ -218,26 +218,26 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
     <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
       <li class="step">Power off, connect only today's parts<span class="why">Why: earlier wiring may share today's pins.</span></li>
       <li class="step">Upload; Serial Monitor (F3 <b>115200</b> · F1 <b>921600</b>); send <b>d</b>, move your hand<span class="why">Why: fusion cannot repair a broken sensor.</span></li>
-      <li class="step">Point the sonar at nothing far away<span class="why">Why: "no echo" must show as no-echo, never as near.</span></li>
+      <li class="step">Point the sonar away from everything close<span class="why">Why: it must say far or no-echo, never near.</span></li>
       <li class="step">Watch model lines (actions still <b>off</b>)<span class="why">Why: check sense A before any action.</span></li>
     </ol></div>
-    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>near, far and no-echo readings</li><li>Model lines appear and change</li><li>Actions off: F3 dim white; F1 off</li></ul></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>near at 10 cm; far or no-echo when you aim away</li><li>Model lines appear and change</li><li>Actions off: F3 dim white; F1 off</li></ul></div>
   </div>
-  <aside class="notes"><b>Timing:</b> 10 min. Libraries and Day 3/5 exports must already be installed on every laptop (trainer prep).<br><b>Bridge:</b> "Does your original model still behave?"</aside>
+  <aside class="notes"><b>Timing:</b> 10 min. Libraries and Day 3/5 exports must already be installed on every laptop (trainer prep).<br><b>To force no-echo:</b> power off and unplug the ECHO wire. An empty view can still return a far wall.<br><b>Many sonars in one room</b> can hear each other: aim stations away from each other.<br><b>Bridge:</b> "Does your original model still behave?"</aside>
 </section>
 
 <section class="slide" id="lab-model" data-part="Lab 2 · 15 min" data-src="[1]" data-title="Lab 2: model">
-  <div class="kicker" data-anim="fade">Lab 2 · Keep the original behaviour</div>
-  <h2 data-anim="up">Same model, same rule, <em>baseline first</em></h2>
+  <div class="kicker" data-anim="fade">Lab 2 · First, without the sonar</div>
+  <h2 data-anim="up">Reuse your model, <em>baseline first</em></h2>
   <div class="cols-2 mt">
     <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
-      <li class="step">Set your target in the sketch, upload<span class="why">Why: only the chosen gesture may act in the test.</span></li>
+      <li class="step">F3: set your target gesture in the sketch, upload (F1: the target is the servo)<span class="why">Why: only one target may act in the test.</span></li>
       <li class="step">Send <b>b</b> (baseline), then <b>a</b> (actions on)<span class="why">Why: see the model's behaviour without the sonar.</span></li>
-      <li class="step">Target → green once; idle → ready<span class="why">Why: you need a working baseline to compare.</span></li>
+      <li class="step">Target → green once; idle (F1: empty background) → ready<span class="why">Why: you need a working baseline to compare.</span></li>
     </ol></div>
     <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><p>Serial shows three separate things:</p><ul class="dots"><li>model result</li><li>policy (sure, twice, ready)</li><li>distance and its reason</li></ul></div>
   </div>
-  <aside class="notes"><b>Timing:</b> 15 min. Do NOT change the threshold or the rule today: changing the model policy and adding the sonar together would make the comparison unclear.<br><b>Bridge:</b> "Where does distance enter?"</aside>
+  <aside class="notes"><b>Timing:</b> 15 min. F1 acts once per showing: two sure "servo" results act, two sure "background" results make it ready again.<br>Do NOT change the threshold or the rule today: changing the model policy and adding the sonar together would make the comparison unclear.<br><b>Bridge:</b> "Where does distance enter?"</aside>
 </section>
 
 <section class="slide" id="lab-permission" data-part="Lab 3 · 20 min" data-src="[4]" data-title="Lab 3: permission">
@@ -316,8 +316,8 @@ Serial.print(">>> ACTION ...");  <span style="color:#1E9E6A">// green</span></pr
   <aside class="notes">Expected outcomes are written before looking at the board. Boundary (24 vs 26 cm) and no-echo checks are separate extra tests, not mixed into these denominators.<br><b>Bridge:</b> "What must we record on every run?"</aside>
 </section>
 
-<section class="slide" id="run-and-record" data-part="Lab 5 · 25 min" data-src="[5]" data-title="Lab 5: run + record">
-  <div class="kicker" data-anim="fade">Lab 5 · Run and record (15 min) · calculate (10 min)</div>
+<section class="slide" id="run-and-record" data-part="Lab 5 · 23 min" data-src="[5]" data-title="Lab 5: run + record">
+  <div class="kicker" data-anim="fade">Lab 5 · Run and record (15 min) · calculate (8 min)</div>
   <h2 data-anim="up">Every run counts, <em>including the bad ones</em></h2>
   <div class="cols-2 mt">
     <div class="card" data-anim="left" data-delay=".2"><h3>Rules</h3><ol class="steps3">
@@ -328,7 +328,7 @@ Serial.print(">>> ACTION ...");  <span style="color:#1E9E6A">// green</span></pr
     <div class="card ok step" data-anim="right"><h3>Your sheet</h3><div class="trial" id="trial-a"></div><p class="small">baseline (example)</p><div class="trial mt" id="trial-b"></div><p class="small">fusion (example)</p></div>
   </div>
   <span class="step demo" data-demo="tr"></span>
-  <aside class="notes">After the break, send <b>a</b> to enable actions. Before every run, select b or f and establish neutral: F3 requires idle sure twice; F1 requires background sure twice. Start the fixed response window only after neutral is established (WHY: each run needs the same opportunity to act). Record A if any ACTION occurs during the window, even after BLOCKED; otherwise B if blocked, or – if nothing happens. Count each no-action trial with A once as a false action; record additional actions separately.<br>Grid: first 8 cells should act (green = acted, amber = missed); last 12 should not (green = stayed quiet, red = false action). Example data, illustrative only.<br><b>Bridge:</b> "What do the counts tell us?"</aside>
+  <aside class="notes"><b>Before the first run</b> choose the protocol: full (8 + 12 per mode) or short (4 + 6 per mode) for a slow station. Never change it in the middle.<br>After the break, send <b>a</b> to enable actions. Before every run, select b or f and establish neutral: F3 requires idle sure twice; F1 requires background sure twice. Start the fixed response window only after neutral is established (WHY: each run needs the same opportunity to act). Record A if any ACTION occurs during the window, even after BLOCKED; otherwise B if blocked, or – if nothing happens. Count each no-action trial with A once as a false action; record additional actions separately.<br>Grid: first 8 cells should act (green = acted, amber = missed); last 12 should not (green = stayed quiet, red = false action). Example data, illustrative only.<br><b>Bridge:</b> "What do the counts tell us?"</aside>
 </section>
 
 <section class="slide" id="results-with-denominators" data-part="Part 4 · Test" data-src="[5]" data-title="Results">
@@ -366,19 +366,19 @@ Serial.print(">>> ACTION ...");  <span style="color:#1E9E6A">// green</span></pr
     <tr><td>Honest testing</td><td>both modes, false actions and misses, with denominators</td></tr>
     <tr><td>Explanation + limit</td><td>explains the result, one limit and a sensible improvement</td></tr></table>
   <p class="note">No extra points for more sensors, a bigger model or a moving motor.</p>
-  <aside class="notes">Rubric printable in the appendix. 10 min to prepare the demo card after Lab 5.<br><b>Bridge:</b> "Show us."</aside>
+  <aside class="notes">Rubric printable in the appendix. 10 min to prepare the demo card after Lab 5 (133–143).<br><b>Bridge:</b> "Show us."</aside>
 </section>
 
-<section class="slide" id="team-demos" data-part="Demo day · 32 min" data-title="Team demos">
-  <div class="kicker" data-anim="fade">Demo day · 8 slots × (3 min + 1 min change)</div>
-  <h2 data-anim="up">Team <em id="tm-team">1</em> of 8</h2>
+<section class="slide" id="team-demos" data-part="Demo day · 28 min" data-title="Team demos">
+  <div class="kicker" data-anim="fade">Demo day · 7 teams × (3 min + 1 min change)</div>
+  <h2 data-anim="up">Team <em id="tm-team">1</em> of 7</h2>
   <div class="row mt" style="gap:60px;align-items:center">
     <div style="flex:1"><div class="timer" id="tm-clock">3:00</div>
       <div class="tl mt" id="tm-phase"><span style="flex:30;background:#16337A">rule</span><span style="flex:60;background:#2B94EF">allowed + blocked</span><span style="flex:60;background:#1E9E6A">results</span><span style="flex:30;background:#B87503">limit</span></div>
       <div style="position:relative;height:16px"><div id="tm-head" style="position:absolute;top:0;left:0;width:4px;height:16px;background:var(--red)"></div></div></div>
     <div style="display:flex;flex-direction:column;gap:12px"><button class="tbtn" id="tm-go">▶ Start</button><button class="tbtn ghost" id="tm-next">Next team →</button><button class="tbtn ghost" id="tm-reset">Reset</button></div>
   </div>
-  <aside class="notes">Keep this slide on screen during demos. Start runs the three-minute presentation timer (amber at 0:30, red when over). Allow one minute for changeover using a separate clock; "Next team" selects the next team and resets its timer to 3:00, paused. Strict timer: 8 × 4 = 32 min, 3 min buffer.</aside>
+  <aside class="notes">Keep this slide on screen during demos. Start runs the three-minute presentation timer (amber at 0:30, red when over). Allow one minute for changeover using a separate clock; "Next team" selects the next team and resets its timer to 3:00, paused. Strict timer: 7 × 4 = 28 min (143–171), then the 9-minute close.</aside>
 </section>
 
 <section class="slide dark" id="next-build" data-part="Wrap-up" data-title="Next build">
@@ -483,13 +483,14 @@ Serial.print(">>> ACTION ...");  <span style="color:#1E9E6A">// green</span></pr
   trials(false);
 
   // demo timer
+  const TEAMS = 7;   // six pairs + one team of three; change here AND in the slide title
   let team = 1, left = 180, tick = null;
   const draw = () => { const m = Math.floor(Math.abs(left) / 60), s = Math.abs(left) % 60;
     $('tm-clock').textContent = (left < 0 ? '+' : '') + m + ':' + String(s).padStart(2, '0');
     $('tm-clock').className = 'timer' + (left < 0 ? ' over' : left <= 30 ? ' warn' : '');
     $('tm-head').style.left = Math.min(100, (180 - left) / 180 * 100) + '%'; $('tm-team').textContent = team; };
   const go = () => { if (tick) { clearInterval(tick); tick = null; $('tm-go').textContent = '▶ Start'; return; } $('tm-go').textContent = '❚❚ Pause'; tick = setInterval(() => { left--; draw(); }, 1000); };
-  [['tm-go', go], ['tm-next', () => { clearInterval(tick); tick = null; team = team % 8 + 1; left = 180; $('tm-go').textContent = '▶ Start'; draw(); }], ['tm-reset', () => { clearInterval(tick); tick = null; left = 180; $('tm-go').textContent = '▶ Start'; draw(); }]]
+  [['tm-go', go], ['tm-next', () => { clearInterval(tick); tick = null; team = team % TEAMS + 1; left = 180; $('tm-go').textContent = '▶ Start'; draw(); }], ['tm-reset', () => { clearInterval(tick); tick = null; left = 180; $('tm-go').textContent = '▶ Start'; draw(); }]]
     .forEach(([id, f]) => { stop($(id)); $(id).addEventListener('click', f); });
   draw();
 

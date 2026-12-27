@@ -1,6 +1,6 @@
 # Day 6 trainer guide — Two senses, one decision (project + demo day)
 
-Audience: up to 15 students after Days 1–5, teams of two (seven pairs + one solo student or one team of three). Language: English. Length: 180 minutes including one 10-minute break.
+Audience: up to 15 students after Days 1–5, seven teams (six pairs + one team of three). Language: English. Length: 180 minutes including one 10-minute break.
 Aim: **reuse a working model, add one permission rule, measure the change, explain one limit — then present it.**
 Reference numbers [1]–[8] match the deck's reference slide.
 
@@ -21,10 +21,10 @@ Reference numbers [1]–[8] match the deck's reference slide.
 ### Rehearsal gate — per template, before offering it
 
 1. Cold boot → `# ready: target=… near<…cm mode=FUSION actions=OFF` line. WHY: start checks passed.
-2. `d`: near (hand at 10 cm), far (60 cm) and **no-echo** (pointing at an open space) all show correctly. WHY: missing echo must never look near.
+2. `d`: near (hand at 10 cm), far (60 cm), and **no-echo** (power off, unplug ECHO, start again) all show correctly. An open space may show far or no-echo; both must block. WHY: missing echo must never look near.
 3. F3: no repeated `# reading missed or failed` lines while the sonar runs. WHY: the sonar task must not disturb 50 Hz IMU sampling (it runs at priority 1, below the priority-2 IMU task, and waits without `pulseIn`; interrupts and short critical sections still take time, so check sampling stability here).
 4. Target near → `>>> ACTION` (green, once); target far → `### BLOCKED` (purple); idle near → nothing; repeated target → one action until idle. WHY: these are the Lab 3 and Lab 4 checkpoints.
-5. Run 10 minutes continuously; no resets. Record internal RAM / PSRAM for F1. WHY: Codex's acceptance list; F1 runs a camera model plus a task. F1 re-arms only after two consecutive background predictions (≥ 0.80); unsure frames and errors do not re-arm it.
+5. Run 10 minutes continuously; no resets. Record internal RAM / PSRAM for F1. WHY: F1 runs a camera model plus a task. F1 re-arms only after two consecutive background predictions (≥ 0.80); unsure frames and errors do not re-arm it.
 6. Choose the response window for the test (8 s is a starting value) only after timing a few real trials. WHY: the window must fit the slowest normal action.
 
 ### Pins (same as Day 1 + Day 3)
@@ -54,17 +54,17 @@ Remove the Day 4 microphone (it uses 47/21) and the servo signal on GPIO 2. Neve
 | 95–105 / 10 | `freeze-and-break` | Break; outputs off. | Check trial sheets have expected outcomes. |
 | 105–110 / 5 | `fair-comparison`, `trial-matrix` | Agree the test — only the gate changes. | Mark near/far positions. |
 | 110–125 / 15 | `run-and-record` | 40 runs, alternating modes — complete counts. | Guard: no retries, recorder ≠ operator. |
-| 125–135 / 10 | `results-with-denominators`, `explain-the-result`, `demo-card-and-rubric` | Calculate, explain, fill the demo card. | Help with denominators. |
-| 135–167 / 32 | `team-demos` | 8 × (3 min + 1 min change). | Run the on-screen timer; score with the rubric. |
-| 167–170 / 3 | — | Buffer. | |
-| 170–180 / 10 | `next-build` | One lesson each; feedback; certificates. | Thank IEEE RAS UJ. |
+| 125–133 / 8 | `results-with-denominators`, `explain-the-result` | Calculate and explain — turn counts into a claim. | Help with denominators. |
+| 133–143 / 10 | `demo-card-and-rubric` | Fill the demo card and rehearse once — a clear 3 minutes. | Check that every team shows one blocked case. |
+| 143–171 / 28 | `team-demos` | 7 × (3 min + 1 min change). | Run the on-screen timer; score with the rubric. |
+| 171–180 / 9 | `next-build` | One lesson each; feedback; certificates. | Thank IEEE RAS UJ. |
 | **Total** | **180 minutes including the 10-minute break** | | |
 
 ## 3. Block by block
 
 ### 00–10 — Why two senses
 - **`one-sense-fails`** — **Do:** trainer board, baseline, wave from 2 m while talking to someone: it acts. **Ask:** "Was the model wrong?" (No.) "Was the action wrong?" (Yes.) Real systems combine sensors because each one misses something [3].
-- **`six-day-toolbox`** — distance (Day 1 rule), motion (Day 3 model), sound (Day 4 pre-trained), vision (Day 5 model). Today: one AI sense + distance. No new training, no new installs.
+- **`six-day-toolbox`** — distance (Day 1 rule), motion (Day 3 model), sound (Day 4 pre-trained), vision (Day 5 model). Today: one AI sense + distance. No new training, no new installs. The models stay the same; F1 gets a new action rule (one action per showing), used in both baseline and fusion.
 
 ### 10–25 — Rules
 - **`prediction-to-action`** — model → policy (sure, twice, ready) → **permission (new)** → action. Student sentence: *"The model asks for an action. The distance sensor decides whether it is allowed now."* Describe it as "a model decision gated by distance" [4].
@@ -82,7 +82,7 @@ Remove the Day 4 microphone (it uses 47/21) and the servo signal on GPIO 2. Neve
 #### Lab 1 · `lab-inputs` (10 min)
 1. Power off; connect only today's parts. **WHY:** earlier wiring may share today's pins.
 2. Upload; Serial Monitor at 115200 (F3) or 921600 (F1); send **d**; move a hand. **WHY:** fusion cannot repair a broken sensor.
-3. Point the sonar at nothing far away. **WHY:** "no echo" must show as `no-echo`, never as near.
+3. Point the sonar away from everything close. **WHY:** it must say `far` or `no-echo`, never `near`. An empty view can still return a far wall; to force `no-echo`, power off and unplug ECHO.
 4. Watch model lines; actions stay **off** (F3: dim white; F1: off). **WHY:** check sense A before any action.
 
 **Checkpoint:** near, far and no-echo readings; model lines appear and change. Lights — F3: dim white = actions disabled, blue = ready, amber = unsure, green = action, purple = blocked, red = stopped. F1: off = disabled or waiting, green = action, purple = blocked. Count Serial `>>> ACTION` lines, not the light.
@@ -107,7 +107,7 @@ Sure (≥ 0.80) → twice → near **now** (valid, ≤ 250 ms old, < threshold) 
 3. Keep the target going after an action. **WHY:** one presentation = one action.
 4. Freeze at minute 95: write target, `NEAR_CM`, mode, response window. **WHY:** the test measures one fixed system.
 
-## 4. The test (105–135)
+## 4. The test (105–133)
 
 Intended behaviour, written first: *"Act only for our selected target when it is inside the permitted distance."* Both modes are judged against this same goal.
 
@@ -123,7 +123,7 @@ Rules: After the break, send **a** to enable actions. Before every run, select b
 
 Report: false actions = unwanted actions ÷ 12; misses = no action ÷ 8; successful actions ÷ 8. Example (illustrative): baseline 5/12, 1/8, 7/8 → fusion 1/12, 2/8, 6/8 → *"In our test, the gate reduced false actions from 5/12 to 1/12. Misses went from 1/8 to 2/8."* Limits to name: sonar says "something is near", not "a person"; one room, one performer, 20 trials.
 
-## 5. Demo day (135–167) — rubric
+## 5. Demo card (133–143) and demo day (143–171) — rubric
 
 Each team: 30 s purpose + rule · 60 s allowed **and** blocked case · 60 s results · 30 s limit + next step. Score 0–2 per criterion, total 8:
 
@@ -144,11 +144,12 @@ No extra points for more sensors, a bigger model or a moving motor.
 | Always `stale` | Sonar task did not start | Check the `# ready` line; re-upload. |
 | `# reading missed` repeats (F3) | IMU wires loose | Check 41/42; Day 3 `01_i2c_scan`. |
 | Never acts in fusion | Target outside the threshold; sonar not facing the hand | Send **d** and watch the distance during the gesture. |
-| Acts twice per presentation | Idle not reached / object not removed | Return to idle; F1: remove the object for two frames. |
+| Acts twice per presentation | The model saw idle / background twice in the middle, or the board restarted | Read the ACTION log; hold the gesture or object steady; check the power cable. |
+| Acts once, then never again | Idle not reached / object not removed | Return to idle; F1: remove the object until background shows twice. |
 | Compile: header not found | Library name differs | Change the `#include` to your `*_inferencing.h`. |
 | Upload: "Access is denied" | Serial Monitor holds the port | Close the Serial Monitor. |
 
 ## 7. Fallback decisions
 - A team's Day 3 model is unreliable → use the trainer's reference gesture library; the test still compares baseline vs fusion.
 - Sonar fails at a station → swap the sonar module (keep the divider); do not invent distances.
-- Time is short → reduce the matrix to 4 + 6 per mode and say so in the results (denominators change).
+- A station is slow → choose the short protocol, 4 + 6 per mode, **before the first run** and write /4 and /6 in the results. **WHY:** changing the plan after seeing results is not a fair test.

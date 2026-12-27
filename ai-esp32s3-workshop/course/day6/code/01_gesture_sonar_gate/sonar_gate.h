@@ -8,7 +8,7 @@
 //  - A small task sends a 10 µs trigger pulse every 100 ms.
 //  - An interrupt notes when ECHO goes HIGH and LOW. No pulseIn(), no busy waiting:
 //    WHY: busy waiting would steal time from the 50 Hz IMU readings or the camera.
-//  - distance (cm) = echo time (µs) / 58     (sound goes there and back: 343 m/s)
+//  - distance (cm) = echo time (µs) / 58     (the usual HC-SR04 rule; 343 m/s gives 58.3)
 //
 // THE PERMISSION RULE (the "AND gate")
 //  permit = reading is VALID  AND  reading is FRESH (≤ 250 ms old)  AND  distance < NEAR_CM
@@ -31,8 +31,9 @@ static portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
 struct Reading { bool valid; float cm; uint32_t atMs; };
 static Reading last = {false, 0, 0};
 
-// WHY "waiting": only accept ONE complete pulse that belongs to OUR trigger (≤ 30 ms after it).
-// Stray edges (noise, an old echo) outside that window are ignored.
+// WHY "waiting": only accept ONE complete pulse, within 30 ms after our trigger.
+// Edges outside that window are ignored. It cannot know WHO made the sound: another team's
+// sonar pointing at you can still fool it, so keep stations apart and aim away from each other.
 static void IRAM_ATTR onEcho() {
   uint32_t now = micros();
   bool high = digitalRead(ECHO_PIN);
@@ -69,7 +70,7 @@ static void task(void *) {
   }
 }
 
-// Start on core 0 at a LOWER priority than the IMU task (priority 2): the IMU always wins.
+// Start on core 0 at a LOWER priority than the IMU task (priority 2): the IMU task goes first.
 static bool begin() {
   pinMode(TRIG_PIN, OUTPUT); digitalWrite(TRIG_PIN, LOW);
   pinMode(ECHO_PIN, INPUT);
