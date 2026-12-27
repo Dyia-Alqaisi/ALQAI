@@ -1,8 +1,8 @@
 # Day 3 sources
 
-## Final reference numbers for Claude's deck
+## Reference numbers
 
-Keep these numbers in the deck, guide and worksheets. Access date for all links: **2026-12-13**. Titles below give the exact official URLs cited in rounds 1–2. Reference [2] was found in the official search index, but its PDF could not be fetched in this pass; this is not a new verification of its contents.
+The same numbers are used in the deck, guide and worksheets. First access 2026-12-13; checked again 2026-12-27.
 
 1. **[1] MPU6050 product specification — TDK/InvenSense.** https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/mpu-6000-datasheet1.pdf
 2. **[2] MPU6050 register map — TDK/InvenSense.** https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Register-Map.pdf
@@ -25,6 +25,8 @@ Keep these numbers in the deck, guide and worksheets. Access date for all links:
 19. **[19] Introduction to Embedded Machine Learning — Coursera / Edge Impulse.** https://www.coursera.org/learn/introduction-to-embedded-machine-learning (motion → features → deployment sequence)
 20. **[20] Deploying TinyML — Harvard Online.** https://harvardonline.harvard.edu/course/deploying-tinyml (physical TinyML deployment; benchmark only, not the exact lesson order)
 21. **[21] XIAO ESP32S3 Motion Classification — M. Rovai, TinyML4D.** https://tinyml.seas.harvard.edu/EdgeMLUP-23/assets/slides/2.XIAO_ESP32S3-Motion_Classification.pdf (MPU6050 at 50 Hz on an ESP32-S3)
+22. **[22] Dashboard target device, and Deployment estimates — Edge Impulse.** https://docs.edgeimpulse.com/studio/projects/dashboard and https://docs.edgeimpulse.com/studio/projects/deployment
+23. **[23] Post-training quantization — Google LiteRT.** https://developers.google.com/edge/litert/models/post_training_quantization
 
 ## Claim → source
 
@@ -32,12 +34,12 @@ Keep these numbers in the deck, guide and worksheets. Access date for all links:
 |---|---|
 | An IMU combines motion sensors; MPU6050 has three acceleration axes and three rotation-rate axes. Acceleration includes gravity at rest. | [1], product overview and accelerometer section. |
 | AD0 selects bus address 0x68/0x69. At ±4 g, accelerometer sensitivity is 8192 counts/g. | [1], digital interface and accelerometer specifications. |
-| Wake/configuration registers, signed high-byte-first accelerometer data, WHO_AM_I 0x68 even with bus address 0x69. | [2], register descriptions; inherited from round-two review, PDF retrieval unavailable in this pass. |
+| Wake/configuration registers, signed high-byte-first accelerometer data, WHO_AM_I 0x68 even with bus address 0x69. | [2], register descriptions; the PDF blocks automated reading: open it once by hand before class. |
 | I2C uses SDA for data and SCL for clock; explicit pins and bus frequency are supported; pull-ups are needed. | [3], About, begin and requestFrom. |
 | GPIO functions and reservations depend on chip/module variant. GPIO41/42 also have JTAG functions. R16V qualifications must not be generalized to N16R8. | [4][5], pin definitions and module variants. |
 | Freenove board setup includes CH343 driver guidance and the ESP32-S3 board selection; camera/PSRAM connections constrain free pins. | [6], board diagrams, GPIO notes and setup. Our core version comes from local evidence, not its older setup example. |
 | Default time-series CSV uses a header, millisecond timestamp first and constant intervals; label prefix ends at the first period. | [7], CSV format and filename sections. |
-| Existing recordings can be uploaded through Studio; choose the intended dataset category explicitly. | [8]; category labels also confirmed by the supplied collector instructions. |
+| Existing recordings can be uploaded through Studio; choose the intended dataset category explicitly. | [8]; category labels also explained in the collector page. |
 | Studio can hold validation out of Training; 20% is a suggested default. A metadata key can keep a group together. | [9], neural network settings. |
 | Explicit validation is an optional alternative; validation is used for development, Test for later evaluation. | [10], explicit validation set. It is not the student workflow in this build. |
 | Spectral analysis describes signal repetition/power and statistics; FFT changes a time signal into frequency information. | [11], block overview and spectral parameters. RMS is a signal-size summary; use the prepared feature names, since block versions differ. |
@@ -50,29 +52,18 @@ Keep these numbers in the deck, guide and worksheets. Access date for all links:
 
 ## Local evidence vs proposed settings
 
-### Inputs inspected for this delivery
-
-- `reference/day3-build/r3-codex-materials-brief.md`: fixed build facts and exact slide ids.
-- `reference/day3-build/r2-codex-reply.md`: final 180-minute plan, assessment and pin tables.
-- `reference/day3-build/r1-codex-survey.md`: earlier official reference URLs. Superseded expander, split and timing proposals are not used.
-- `ALQAI-day2/ai-esp32s3-workshop/course/day2/trainer-guide.md`: guide structure.
-- `ALQAI-day3/ai-esp32s3-workshop/course/day3/code/01_i2c_scan/01_i2c_scan.ino`.
-- `ALQAI-day3/ai-esp32s3-workshop/course/day3/code/02_imu_stream/02_imu_stream.ino`.
-- `ALQAI-day3/ai-esp32s3-workshop/course/day3/code/03_gesture_servo/03_gesture_servo.ino`.
-- `ALQAI-day3/ai-esp32s3-workshop/course/day3/collector.html`.
-
-Paths above are under `D:/ALQ-AI/`. Source inspection establishes what the supplied files say. It does not establish physical operation.
+The table separates what we checked in the files from what still needs a real board.
 
 | Evidence level | What it supports | What remains to check |
 |---|---|---|
-| Supplied build report | Three sketches compiled on core 3.3.8; FQBN esp32:esp32:esp32s3, PSRAM=opi, FlashSize=16M. First EI compile exceeded ten minutes on Dyia's laptop. | No independent compile or hardware test was performed for these written materials. Record the actual EI library, servo version, USB settings and slowest-laptop timing. |
+| Build check (2026-12-27) | `02_imu_stream` compiled on core 3.3.8; `03_gesture_servo` compiled with another Edge Impulse export, because the gesture model is made in class; FQBN esp32:esp32:esp32s3, PSRAM=opi, FlashSize=16M. The first EI compile took 10–25 minutes. | A compile is not a hardware test. Record the actual EI library, servo version, USB settings and slowest-laptop timing. |
 | Inspected acquisition code | 50 Hz scheduler; timestamps in 20 ms ticks; skipped ticks remain visible. ±4 g; conversion raw/8192 × 9.80665; X/Y/Z order. CONFIG=0x04, nominal ~21 Hz accelerometer filter. | Tick timestamps expose missed slots, not sub-tick acquisition jitter. Bench-check real timing and plausible values. The code does not explicitly set SMPLRT_DIV; do not claim sensor-register output is configured to 50 Hz. |
 | Inspected collector | 500 rows; 20 ms spacing; rejects gaps, malformed lines and resets; rebases timestamps; explicit metadata/manifest; counts accepted board recordings. | Demo is synthetic, never physical evidence. Progress counts span stored recordings, not a per-team filter. Use a clean station state or audit filenames. Names can repeat after deletions/new browser sessions; preserve files and use unique team/session folders. |
-| Inspected inference code (rewritten after round 3–4) | Sampling task every 20 ms; a failed or late reading restarts the window; window copied oldest-first under one lock; results computed on a broken window are ignored; stops on wrong axes/rate/window/labels/range; GPIO2 servo, RGB48. | Target 0.5 s cadence and printed ms still need measuring on real hardware. |
+| Inspected inference code | Sampling task every 20 ms; a failed or late reading restarts the window; window copied oldest-first under one lock; results computed on a broken window are ignored; stops on wrong axes/rate/window/labels/range; GPIO2 servo, RGB48. | Target 0.5 s cadence and printed ms still need measuring on real hardware. |
 | Inspected action code | A score below 0.80 clears the count; two consecutive same-label predictions ≥ 0.80 → one command; two confident idle predictions make it ready again. Matches the deck `decide()` function. | Behaviour on real gestures must be rehearsed. |
 | Workshop settings | Four labels; 2000 ms / 500 ms / 50 Hz; 8 Training + 2 sealed Test per label; prepared classifier; gesture angles; 18 fresh motion attempts and two idle tests. | These are teaching choices. They do not guarantee accuracy, response time, unknown-person performance or safe use in another application. |
 | Build-specific split decision | Automatic validation from the 8-recording Training pool; sealed Test is the final assessment. | Overlap can make validation optimistic. Filenames/manifest are not Studio sample metadata. Group by recording_id only if the trainer has verified actual metadata import and grouping. No claim that grouping is enabled by this collector. |
-| Recovery bundle requirement | Known-good ZIP, backup board dataset, prepared anomaly model and recorded results are required before class. | This writing task did not create or verify those assets. Mark team / backup / trainer / recorded evidence on the worksheet. |
-| Per-day and Day 6 pin tables | Chosen wiring fits the round-two allocation without an expander. | Pin fit alone does not verify combined memory, timing, power or PWM resources. Offer only rehearsed combinations. |
+| Recovery bundle requirement | Known-good ZIP, backup board dataset, prepared anomaly model and recorded results are required before class. | They are made during rehearsal and are not in this folder. Mark team / backup / trainer / recorded evidence on the worksheet. |
+| Per-day and Day 6 pin tables | Chosen wiring fits without an expander. | Pin fit alone does not verify combined memory, timing, power or PWM resources. Offer only rehearsed combinations. |
 
 The guide's glossary, roles, test rules and fallback cutoffs are classroom instructions. They are not vendor performance claims. The collection target is deliberately small. Treat results as evidence for these trials only.

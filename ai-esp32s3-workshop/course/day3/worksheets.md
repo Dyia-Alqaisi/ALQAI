@@ -61,7 +61,7 @@ Raw HTML keeps the compact tables and page breaks together. -->
 <h1>Day 3 · Train, deploy and measure <span class="small">2 / 3</span></h1>
 <p><b>Team:</b> &#95;&#95;&#95;&#95;&#95; <b>Project/export + firmware identifier:</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; <b>Evidence:</b> □ team □ backup □ trainer □ recorded</p>
 <h2>Lab C · Read validation (the mock exam)</h2>
-<p>2000 ms / 500 ms / 50 Hz / X,Y,Z / spectral / four labels / settings from the board (low-pass 8 Hz order 6, FFT 64, normalize on; Dense 20→10, 30 cycles, 0.0005, 20 %) checked □ · Validation accuracy: &#95;&#95;&#95;&#95; · Actual &#95;&#95;&#95;&#95; → predicted &#95;&#95;&#95;&#95;, cell &#95;&#95;&#95;&#95;</p>
+<p>2000 ms / 500 ms / 50 Hz / X,Y,Z / spectral / four labels / settings from the board (low-pass 8 Hz order 6, FFT 64, normalize on; Dense 20→10, 30 cycles, 0.0005, 20 %) checked □ · Validation accuracy: &#95;&#95;&#95;&#95; · Actual &#95;&#95;&#95;&#95; → predicted &#95;&#95;&#95;&#95;, cell &#95;&#95;&#95;&#95;<br>Studio estimate (int8): time &#95;&#95;&#95; ms · peak RAM &#95;&#95;&#95; KB · flash &#95;&#95;&#95; KB</p>
 <p><b>Most confused pair / none observed:</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; <b>Possible reason:</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; <b>Why can overlap make validation optimistic?</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;</p>
 <h2>Lab E · Final 4×4 confusion matrix (sealed Test opened once)</h2>
 <div class="grid">
@@ -107,7 +107,7 @@ Raw HTML keeps the compact tables and page breaks together. -->
 <h1>Day 3 · Explain your evidence <span class="small">3 / 3</span></h1>
 <p><b>Team:</b> &#95;&#95;&#95;&#95;&#95; <b>Name A:</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; <b>Name B/helper:</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;</p>
 <h2>Exit ticket · answer alone, then compare</h2>
-<p class="small">Partners use separate A/B spaces. A solo student answers A; helper may answer B. Short sentences are enough.</p>
+<p class="small">Partners use separate A/B spaces. In a team of three, the third student answers on the back. Short sentences are enough.</p>
 <table>
 <colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
 <tr><th>Question</th><th>A · own answer</th><th>B · own answer</th></tr>
@@ -118,15 +118,11 @@ Raw HTML keeps the compact tables and page breaks together. -->
 <tr><td>5. How does trained idle differ from an anomaly?</td><td><div class="answer">&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;</div></td><td><div class="answer">&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;</div></td></tr>
 <tr><td>6. Which second sensor could check your action on Day 6? What would it check?</td><td><div class="answer">&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;</div></td><td><div class="answer">&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;</div></td></tr>
 </table>
-<h2>Team Day 6 combination choice · trainer confirms the rehearsed row</h2>
+<h2>Our Day 6 build · trainer confirms</h2>
 <table class="small">
-<tr><th>Choose one</th><th>Input pins</th><th>Compatible output / condition</th></tr>
-<tr><td>□ IMU + microphone</td><td>IMU41/42; mic1/47/21</td><td>Servo2 or buzzer14; no input moves.</td></tr>
-<tr><td>□ IMU + ultrasonic</td><td>IMU41/42; TRIG47/ECHO21-divider</td><td>Servo2 or buzzer14.</td></tr>
-<tr><td>□ Camera + ultrasonic</td><td>Camera connector; TRIG47/ECHO21-divider</td><td>Servo2 or buzzer14; verify PWM coexistence.</td></tr>
-<tr><td>□ Camera + IMU</td><td>Camera connector; IMU41/42</td><td>Servo2 or buzzer14; verify combined firmware.</td></tr>
-<tr><td>□ Camera + microphone</td><td>Camera connector; mic1/47/21</td><td>RGB48; trainer stretch until memory/timing verified.</td></tr>
-<tr><td>□ Microphone + ultrasonic</td><td>Mic1/47/21; TRIG2/ECHO14-divider</td><td>RGB48; move both signals, remove LED2/servo2/buzzer14.</td></tr>
+<tr><th>Choose one</th><th>Input pins</th><th>Output / condition</th></tr>
+<tr><td>□ Gesture + ultrasonic (default)</td><td>IMU41/42; TRIG47/ECHO21-divider</td><td>RGB48; ready sketch.</td></tr>
+<tr><td>□ Camera + ultrasonic</td><td>Camera connector; TRIG47/ECHO21-divider</td><td>RGB48; ready sketch, only if the Day 5 model passed.</td></tr>
 </table>
 <p><b>Second-sensor check:</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; <b>Output:</b> &#95;&#95;&#95;&#95;&#95;&#95; <b>Old wires to remove/move:</b> &#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95;&#95; <b>Trainer:</b> &#95;&#95;&#95;&#95;</p>
 <p class="small"><b>Hand in:</b> all 3 pages; saved dataset/manifest and model/build id; validation + sealed-Test results; C/M/W and idle counts; timing; limitation; six answers. Keep failures. Do not tune using the final Test. Pin fit still needs combined firmware rehearsal.</p>

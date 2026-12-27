@@ -70,10 +70,12 @@ bool readAccel(float &ax, float &ay, float &az) {
   Wire.beginTransmission(MPU); Wire.write(0x3B);
   if (Wire.endTransmission(false) != 0) return false;
   if (Wire.requestFrom(MPU, (uint8_t)6) != 6) return false;
-  int16_t rx = (Wire.read() << 8) | Wire.read();
-  int16_t ry = (Wire.read() << 8) | Wire.read();
-  int16_t rz = (Wire.read() << 8) | Wire.read();
-  ax = rx / LSB_PER_G * G; ay = ry / LSB_PER_G * G; az = rz / LSB_PER_G * G;
+  int16_t raw[3];                              // X, Y, Z
+  for (int i = 0; i < 3; i++) {
+    uint8_t high = Wire.read(), low = Wire.read();   // separate steps: high byte first, then low byte
+    raw[i] = (int16_t)((high << 8) | low);
+  }
+  ax = raw[0] / LSB_PER_G * G; ay = raw[1] / LSB_PER_G * G; az = raw[2] / LSB_PER_G * G;
   return true;
 }
 
@@ -198,6 +200,14 @@ void loop() {
     }
     labelsChecked = true;
   }
+
+  // A broken result (not a number between 0 and 1) must never move the servo.
+  bool broken = false;
+  for (size_t i = 0; i < EI_CLASSIFIER_LABEL_COUNT; i++) {
+    float v = result.classification[i].value;
+    if (!(v >= 0.0f && v <= 1.01f)) broken = true;     // also true for NaN
+  }
+  if (broken) { Serial.println("# invalid scores: ignored"); streak = 0; streakLabel = -1; rgb(25, 12, 0); return; }
 
   size_t best = 0;
   for (size_t i = 1; i < EI_CLASSIFIER_LABEL_COUNT; i++)

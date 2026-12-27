@@ -34,7 +34,8 @@ void setup() {
     Serial.println("# ERROR: no answer at 0x68. Run 01_i2c_scan first.");
     while (true) delay(1000);
   }
-  if (who != 0x68) Serial.printf("# note: WHO_AM_I = 0x%02X (a compatible clone). Continuing.\n", who);
+  // Many cheap modules carry a different chip. It may work the same, but we must check, not assume.
+  if (who != 0x68) Serial.printf("# CHECK: chip ID is 0x%02X, not 0x68. Show the trainer. Flat on the table must read about 9.8 on Z.\n", who);
   writeReg(0x6B, 0x01);   // PWR_MGMT_1: wake up (chip starts asleep), use gyro clock
   writeReg(0x1A, 0x04);   // CONFIG: low-pass filter ~21 Hz (below half of 50 Hz)
   writeReg(0x1C, 0x08);   // ACCEL_CONFIG: ±4 g
@@ -54,10 +55,12 @@ void loop() {
   Wire.beginTransmission(MPU); Wire.write(0x3B);              // ACCEL_XOUT_H
   if (Wire.endTransmission(false) != 0) return;
   if (Wire.requestFrom(MPU, (uint8_t)6) != 6) return;         // X,Y,Z = 6 bytes, high byte first
-  int16_t rx = (Wire.read() << 8) | Wire.read();
-  int16_t ry = (Wire.read() << 8) | Wire.read();
-  int16_t rz = (Wire.read() << 8) | Wire.read();
+  int16_t raw[3];                                             // X, Y, Z
+  for (int i = 0; i < 3; i++) {
+    uint8_t high = Wire.read(), low = Wire.read();            // separate steps: high byte first, then low byte
+    raw[i] = (int16_t)((high << 8) | low);
+  }
 
-  float ax = rx / LSB_PER_G * G, ay = ry / LSB_PER_G * G, az = rz / LSB_PER_G * G;
+  float ax = raw[0] / LSB_PER_G * G, ay = raw[1] / LSB_PER_G * G, az = raw[2] / LSB_PER_G * G;
   Serial.printf("%lu,%.3f,%.3f,%.3f\n", (unsigned long)t_ms, ax, ay, az);
 }

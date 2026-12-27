@@ -97,7 +97,7 @@
       </div>
     </div>
   </div>
-  <aside class="notes">MPU6050: 3-axis accelerometer + 3-axis gyroscope in one package (TDK product specification [1]).<br><b>Say:</b> "Your phone has one: it knows when you rotate the screen."<br><b>Why accelerometer only:</b> fewer numbers, easier to see, and enough for repeated gestures. The gyroscope is a good Day 6 extension.<br><b>Bridge:</b> "If we put it flat on the table and do nothing, will the accelerometer read zero?"</aside>
+  <aside class="notes">MPU6050: 3-axis accelerometer + 3-axis gyroscope in one package (TDK product specification [1]).<br><b>Say:</b> "Your phone has one: it knows when you rotate the screen."<br><b>Why accelerometer only:</b> fewer numbers, easier to see, and enough for repeated gestures. The gyroscope is a good next step after the workshop.<br><b>Bridge:</b> "If we put it flat on the table and do nothing, will the accelerometer read zero?"</aside>
 </section>
 
 <section class="slide" id="gravity" data-part="Part 1 · The sensor" data-src="[1] [16]" data-title="Gravity">
@@ -116,7 +116,7 @@
       <div class="row mt" style="gap:14px;align-items:center"><button class="tbtn ghost" id="live-btn">● Live: connect my board</button><button class="tbtn ghost" id="live-off" style="display:none">Disconnect</button><span class="note" id="live-txt" style="margin:0"></span></div>
     </div>
   </div>
-  <aside class="notes"><b>Do:</b> let the animation play: flat → tilt right → flat → tip forward. Ask students to predict which bar moves before each tilt.<br><b>Live option:</b> run 02_imu_stream on your board, click "Live", pick the port (Chrome/Edge). The bars now show your real sensor. Close Arduino's Serial Monitor first. If anything fails, keep the animation.<br><b>Why gravity matters:</b> the sensor measures gravity plus motion, so "still" is not zero. This is also how phones know which way is down [1].<br><b>Bridge:</b> "How do these numbers travel from the sensor to our program?"</aside>
+  <aside class="notes"><b>Do:</b> let the animation play: flat → tilt right → flat → tip forward. Ask students to predict which bar moves before each tilt.<br><b>Live option:</b> run 02_imu_stream on your board, click "Live", pick the port (Chrome/Edge). The bars now show your real sensor. Close Arduino's Serial Monitor first. If anything fails, keep the animation.<br><b>Why gravity matters:</b> the sensor measures gravity plus motion, so "still" is not zero. This is also how phones know which way is down.<br><b>If a strong student asks:</b> gravity pulls down, so why is Z <i>plus</i> 9.8? The chip measures the push that holds it up (the table pushes up). In free fall it reads about 0.<br><b>Bridge:</b> "How do these numbers travel from the sensor to our program?"</aside>
 </section>
 
 <section class="slide" id="i2c" data-part="Part 1 · Wires" data-src="[2] [3]" data-title="I2C">
@@ -158,11 +158,11 @@
     </div>
     <div style="flex:1">
       <table class="t" data-anim="up" data-delay=".2"><tr><th>MPU6050</th><th>ESP32-S3</th></tr><tr><td>VCC</td><td>3V3</td></tr><tr><td>GND</td><td>GND</td></tr><tr><td>SDA</td><td>GPIO 41</td></tr><tr><td>SCL</td><td>GPIO 42</td></tr></table>
-      <table class="t mt" data-anim="up" data-delay=".3"><tr><th>Servo</th><th>ESP32-S3</th></tr><tr><td>orange (signal)</td><td>GPIO 2</td></tr><tr><td>red</td><td>5V</td></tr><tr><td>brown</td><td>GND</td></tr></table>
+      <table class="t mt" data-anim="up" data-delay=".3"><tr><th>Servo</th><th>ESP32-S3</th></tr><tr><td>orange (signal)</td><td>GPIO 2</td></tr><tr><td>red</td><td>5V (tested supply)</td></tr><tr><td>brown</td><td>GND</td></tr></table>
       <p class="note step">Remove Day 1's LED from GPIO 2 first. Use the <b>labels printed on your board</b>, not hole positions from this picture.</p>
     </div>
   </div>
-  <aside class="notes"><b>Why these pins:</b> on the Freenove ESP32-S3 the camera, PSRAM, USB and SD card already use many pins [6]; GPIO 41/42 are free and the core lets us choose them for I²C [3]. Servo signal on GPIO 2 (ESP32Servo supports the S3 on core 3.x [15]).<br><b>Safety:</b> power off while wiring; 3V3 for the sensor, never 5V on the signal pins. The servo takes its power from 5V and shares GND.<br><b>The 3D picture</b> is an illustration; the exact column of each pin depends on the board. Students follow the silkscreen labels.<br><b>Bridge:</b> "Wired. How do we know the sensor is really answering?"</aside>
+  <aside class="notes"><b>Why these pins:</b> on the Freenove ESP32-S3 the camera, PSRAM, USB and SD card already use many pins [6]; GPIO 41/42 are free and the core lets us choose them for I²C [3]. Servo signal on GPIO 2 (ESP32Servo supports the S3 on core 3.x [15]).<br><b>Safety:</b> power off while wiring; 3V3 for the sensor, never 5V on the signal pins. The servo takes its power from 5V and shares GND. <b>Use the supply you rehearsed:</b> the maker lists 4.8 V through an external adapter for the SG90. If you use a separate supply, join the grounds only; never join its + to the board's 5V while USB is plugged in.<br><b>The 3D picture</b> is an illustration; the exact column of each pin depends on the board. Students follow the silkscreen labels.<br><b>Bridge:</b> "Wired. How do we know the sensor is really answering?"</aside>
 </section>
 
 <section class="slide" id="lab-a" data-part="Lab A · 18 min" data-src="[1] [2] [3] [16]" data-title="Lab A: connect">
@@ -231,8 +231,8 @@
     <div class="card amber" data-anim="up" data-delay=".4"><svg class="dia" viewBox="0 0 240 170" style="width:100%;height:170px" aria-label="Idle: still"><circle cx="120" cy="85" r="26" fill="#B87503"/></svg><h3>idle</h3><p>Still: on the desk or held</p></div>
   </div>
   <div class="banner step" data-anim="up"><b>Idle is a real class.</b> Without it, the model must call stillness "wave", "updown" or "circle".</div>
-  <p class="note step">Your Day 2 exit ticket: which <b>two</b> gestures will the model confuse? Write it down now.</p>
-  <aside class="notes">Spectral features work best for repeated movements (Edge Impulse motion tutorial uses repeated gestures [12]).<br><b>Why a fixed menu:</b> everyone compares the same classes, and the trainer can help faster. Students can add their own gesture on Day 6.<br><b>Demonstrate each move</b> with the board in hand, same grip for everyone (mark the grip side with tape).<br><b>Bridge:</b> "What variety must our examples include?"</aside>
+  <p class="note step">Your guess from yesterday: which <b>two</b> gestures will the model confuse? Write it down now.</p>
+  <aside class="notes">Spectral features work best for repeated movements (Edge Impulse motion tutorial uses repeated gestures [12]).<br><b>Why a fixed menu:</b> everyone compares the same classes, and the trainer can help faster. Their own gesture is a project for after the workshop: it needs new data and a new model.<br><b>Demonstrate each move</b> with the board in hand, same grip for everyone (mark the grip side with tape).<br><b>Bridge:</b> "What variety must our examples include?"</aside>
 </section>
 
 <section class="slide" id="variety" data-part="Part 2 · Plan" data-src="[12]" data-title="Record the variety">
@@ -314,7 +314,8 @@
       <li><b>Spectral features → Generate features</b><span class="why">Why: every window becomes a point.</span></li>
       <li>Look at the <b>Feature explorer</b><span class="why">Why: separate clouds = easy to learn.</span></li>
       <li><b>Classifier → Start training</b> with the settings on your worksheet<span class="why">Why: same settings for all teams, fair comparison.</span></li>
-    </ol></div>
+    </ol>
+    <p class="small" style="margin-top:22px;border-top:2px solid var(--line,#D3E4F5);padding-top:14px"><b>low-pass 8 Hz</b> = weaken shaking faster than 8 times a second<br><b>Dense 20 → 10</b> = two layers (Day 2)<br><b>30 cycles</b> = go through all training windows 30 times<br><b>0.0005</b> = learning rate: how big each correction is</p></div>
   </div>
   <div class="banner step" data-anim="up">Checkpoint ✓ four output labels, and you can name <b>one confused pair</b> (or "none observed").</div>
   <aside class="notes"><b>Timing:</b> 20 min: 5 impulse, 5 features, 6 training, 4 reading results.<br>Validation is taken from Training automatically [9]. Spectral analysis block [11]; same impulse shape as the official motion tutorial [12].<br><b>If training is slow:</b> fewer epochs is fine for today; keep the prepared architecture.<br><b>Bridge:</b> "What does the validation result tell us?"</aside>
@@ -326,10 +327,10 @@
   <div class="row mt" style="gap:50px;align-items:center">
     <div class="cm4" style="flex:1.3" data-anim="up" data-delay=".2">
       <div class="h" style="font-size:17px">actual ↓ · predicted →</div><div class="h">→ wave</div><div class="h">→ updown</div><div class="h">→ circle</div><div class="h">→ idle</div>
-      <div class="h" style="text-align:right">wave</div><div class="g">46</div><div class="r">0</div><div class="r hot">4</div><div class="r">0</div>
-      <div class="h" style="text-align:right">updown</div><div class="r">1</div><div class="g">48</div><div class="r">1</div><div class="r">0</div>
-      <div class="h" style="text-align:right">circle</div><div class="r hot">6</div><div class="r">0</div><div class="g">44</div><div class="r">0</div>
-      <div class="h" style="text-align:right">idle</div><div class="r">0</div><div class="r">0</div><div class="r">0</div><div class="g">50</div>
+      <div class="h" style="text-align:right">wave</div><div class="g">25</div><div class="r">0</div><div class="r hot">2</div><div class="r">0</div>
+      <div class="h" style="text-align:right">updown</div><div class="r">0</div><div class="g">26</div><div class="r">1</div><div class="r">0</div>
+      <div class="h" style="text-align:right">circle</div><div class="r hot">4</div><div class="r">0</div><div class="g">23</div><div class="r">0</div>
+      <div class="h" style="text-align:right">idle</div><div class="r">0</div><div class="r">0</div><div class="r">0</div><div class="g">27</div>
     </div>
     <div style="flex:1">
       <p class="lead step" data-anim="fade" style="font-size:30px">Green diagonal = correct. <b>Red outlines</b> = the confused pair: wave ↔ circle.</p>
@@ -337,10 +338,30 @@
       <p class="note step" data-anim="fade">These are <b>validation windows</b> (example numbers), not your final test.</p>
     </div>
   </div>
-  <aside class="notes">Example numbers for teaching; each team reads its own matrix [9].<br><b>Ask:</b> "Which pair did you predict on the Day 2 exit ticket? Were you right?"<br><b>Why windows, not recordings:</b> each 10 s recording gives many overlapping windows, so counts are windows.<br><b>Bridge:</b> "The model works in the browser. How do we get it onto the ESP32?"</aside>
+  <aside class="notes">Example numbers for teaching; each team reads its own matrix [9].<br><b>Ask:</b> "Which pair did you predict before training? Were you right?"<br><b>Why windows, not recordings:</b> a 10 s recording gives 17 overlapping windows (one every 0.5 s). 8 recordings = 136 windows per gesture; about 20% (≈ 27) are held back for validation.<br><b>Bridge:</b> "The model works in the browser. But will it fit on a small chip?"</aside>
 </section>
 
 <!-- ===================== PART 4 · ON THE CHIP ===================== -->
+
+<section class="slide" id="budget" data-part="Part 4 · Deploy" data-src="[4] [5] [22] [23]" data-title="Will it fit?">
+  <div class="kicker" data-anim="fade">It works in the browser. Will it work on a small chip?</div>
+  <h2 data-anim="up">Three limits: <em>flash, RAM, time</em></h2>
+  <div class="cols-3 mt">
+    <div class="card" data-anim="up" data-delay=".1"><h3>Flash = the bookshelf</h3><p>Keeps the program and the model, even without power.</p><p class="small">Our board: 16 MB</p></div>
+    <div class="card" data-anim="up" data-delay=".2"><h3>RAM = the desk</h3><p>Working space while the model thinks.</p><p class="small">Inside the chip: 512 KB · extra PSRAM: 8 MB</p></div>
+    <div class="card" data-anim="up" data-delay=".3"><h3>Time = the deadline</h3><p>We ask every <b>0.5 s</b>, so the whole job must take less than that.</p><p class="small">You will read the real ms in Lab D</p></div>
+  </div>
+  <div class="card mt step demo" data-demo="q" data-anim="up">
+    <div class="row" style="gap:40px;align-items:center">
+      <div style="flex:1.5"><h3>Smaller numbers, smaller model: <em>quantization</em></h3>
+        <div class="axis" style="grid-template-columns:150px 1fr 150px;margin-top:14px"><span>float32</span><div style="height:30px;border-radius:15px;background:rgba(11,31,75,.06);position:relative;overflow:hidden"><i style="position:absolute;left:0;top:0;bottom:0;width:100%;background:#5E6F92"></i></div><span>≈ 4 KB</span></div>
+        <div class="axis" style="grid-template-columns:150px 1fr 150px;margin-top:12px"><span>int8</span><div style="height:30px;border-radius:15px;background:rgba(11,31,75,.06);position:relative;overflow:hidden"><i id="q-bar" style="position:absolute;left:0;top:0;bottom:0;width:100%;background:#1E9E6A;transition:width 1.2s cubic-bezier(.2,.8,.2,1)"></i></div><span id="q-val">≈ 1 KB</span></div></div>
+      <p style="flex:1">Example: a model like ours has about <b>1,000 weights</b>. 1 byte each instead of 4: <b>4× smaller</b>, a little less exact.</p>
+    </div>
+  </div>
+  <div class="banner step" data-anim="up">Edge Impulse <b>estimates</b> all three before you build. Write its numbers down, then compare with the real board.</div>
+  <aside class="notes"><b>Say:</b> "Flash is the bookshelf, RAM is the desk. The model is a book: it must fit on the shelf, and there must be space on the desk to work."<br><b>Where 1,000 comes from:</b> an example with 40 features → 20 → 10 → 4 outputs has 1,074 weights and biases. Yours depends on its number of features. RAM and the rest of the program do not shrink by 4. Only the weights are counted here: the finished sketch is several hundred KB, because the program and libraries are in it too.<br><b>Do:</b> in Studio, set the target device in the Dashboard first: the estimates of time, peak RAM and flash belong to that target [22]. If the ESP32-S3 is not in the list, choose the nearest ESP32 and say that it is an estimate.<br><b>Why int8:</b> full integer quantization is listed as about 4× smaller and meant for microcontrollers too [23]. Accuracy can change a little, so we test the int8 version. Day 5 uses the same idea with a much bigger picture model.<br><b>Bridge:</b> "The estimate fits. How do we get it onto the ESP32?"</aside>
+</section>
 
 <section class="slide" id="export" data-part="Part 4 · Deploy" data-src="[13]" data-title="To the chip">
   <div class="kicker" data-anim="fade">How does the model reach the ESP32?</div>
@@ -375,14 +396,14 @@
   <h2 data-anim="up">The model runs <em>on the chip</em></h2>
   <div class="cols-2 mt">
     <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3" style="font-size:24px">
-      <li class="step"><b>Deployment → Arduino library → Build</b>, download the .zip<span class="why">Why: packs features + model as C++ code.</span></li>
+      <li class="step"><b>Deployment → Arduino library → Quantized (int8) → Build</b>, download the .zip<span class="why">Why: features + small model, packed as C++ code.</span></li>
       <li class="step">Arduino: <b>Sketch → Include Library → Add .ZIP Library</b><span class="why">Why: the sketch can now #include it.</span></li>
       <li class="step">Open <b>03_gesture_servo</b>, check <b>#include &lt;gesture_inferencing.h&gt;</b><span class="why">Why: the name comes from your project name.</span></li>
       <li class="step"><b>Upload</b> (wait), open Serial Monitor<span class="why">Why: see every prediction and its time in ms.</span></li>
     </ol></div>
-    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>Serial shows <b>labels + scores</b> (target: twice a second)</li><li>Board LED: <b>blue</b> ready · <b>amber</b> not sure · <b>green</b> action</li><li>Servo moves <b>once</b> per gesture, then waits for idle</li></ul><p class="small">Write down the "ms" number: the model's thinking time. The response you feel also includes the 2 s window and the "twice" rule.</p></div>
+    <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>Serial shows <b>labels + scores</b> (target: twice a second)</li><li>Labels right? <b>Power off, then plug in the servo signal</b></li><li>Board LED: <b>blue</b> ready · <b>amber</b> not sure · <b>green</b> action</li><li>Servo moves <b>once</b> per gesture, then waits for idle</li></ul><p class="small">Write down the "ms" number: the model's thinking time. The response you feel also includes the 2 s window and the "twice" rule.</p></div>
   </div>
-  <aside class="notes"><b>Timing:</b> 35 min: 5 export/install, up to 15 compile/upload, 10 checks, 5 buffer.<br>ZIP install and deployment troubleshooting: Edge Impulse Arduino docs [13]. Servo library: ESP32Servo [15].<br><b>While it compiles:</b> go to the next slide (when should the servo move?).<br><b>Bridge:</b> "The model gives a score twice a second. When should a motor actually move?"</aside>
+  <aside class="notes"><b>Servo safety:</b> leave the orange signal wire unplugged until the labels look right. Then power off, plug it in, keep the horn clear: it can move at start-up.<br><b>Partition:</b> 16M Flash (3MB APP/9.9MB FATFS).<br><b>Timing:</b> 35 min: 5 export/install, up to 15 compile/upload, 10 checks, 5 buffer.<br>ZIP install and deployment troubleshooting: Edge Impulse Arduino docs [13]. Servo library: ESP32Servo [15].<br><b>While it compiles:</b> go to the next slide (when should the servo move?).<br><b>Bridge:</b> "The model gives a score twice a second. When should a motor actually move?"</aside>
 </section>
 
 <section class="slide" id="policy" data-part="Part 4 · Act" data-src="[13]" data-title="When to act">
@@ -395,7 +416,7 @@
     <div class="card" data-anim="up" data-delay=".4"><div class="num">2</div><h3 style="margin-top:12px">Twice</h3><p>Two answers <b>in a row</b> agree.</p></div>
     <div class="card ok" data-anim="up" data-delay=".5"><div class="num">3</div><h3 style="margin-top:12px">Ready</h3><p>After acting, wait for <b>idle</b> (sure, twice) before the next action.</p></div>
   </div>
-  <aside class="notes"><b>Do:</b> press → three times. Walk through each box: 'not sure' resets the count; 'sure ×1' waits for a second; green = the one action; blue = idle, ready again. 03_gesture_servo uses exactly this rule.<br><b>Why:</b> a model is sometimes wrong for one window. A motor that twitches on every wrong window is worse than one that waits half a second. These rules live in our sketch, not in Edge Impulse (the export gives scores; actions are our code [13]).<br><b>Trade-off:</b> stricter rules = fewer wrong actions, but slower and more missed ones. Students may change SURE and AGREE on Day 6.<br><b>Bridge:</b> "Does it work on fresh attempts?"</aside>
+  <aside class="notes"><b>Do:</b> press → three times. Walk through each box: 'not sure' resets the count; 'sure ×1' waits for a second; green = the one action; blue = idle, ready again. 03_gesture_servo uses exactly this rule.<br><b>Why:</b> a model is sometimes wrong for one window. A motor that twitches on every wrong window is worse than one that waits half a second. These rules live in our sketch, not in Edge Impulse (the export gives scores; actions are our code [13]).<br><b>Trade-off:</b> stricter rules = fewer wrong actions, but slower and more missed ones. Day 6 keeps SURE and AGREE fixed, so the comparison is fair.<br><b>Bridge:</b> "Does it work on fresh attempts?"</aside>
 </section>
 
 <section class="slide" id="lab-e" data-part="Lab E · 28 min" data-src="[8] [9]" data-title="Lab E: final test">
@@ -403,7 +424,7 @@
   <h2 data-anim="up">Open the sealed files, <em>then swap people</em></h2>
   <div class="cols-2 mt">
     <div class="card" data-anim="left" data-delay=".2"><h3>1 · Sealed Test (8 min)</h3><ol class="steps3" style="font-size:24px">
-      <li><b>Model testing → Classify all</b><span class="why">Why: first time the model sees these files.</span></li>
+      <li><b>Model testing</b>: choose <b>Quantized (int8)</b> → Classify all<span class="why">Why: test the same model we put on the chip.</span></li>
       <li>Copy the <b>4 × 4 table</b> to the worksheet<span class="why">Why: this is your final score. No changes after.</span></li></ol></div>
     <div class="card ok step" data-anim="right"><h3>2 · Live, on the board (20 min)</h3><ul class="dots" style="font-size:24px">
       <li>Each partner: <b>3 tries per gesture</b>, idle between</li>
@@ -412,7 +433,7 @@
       <li>Bonus: a person from <b>another team</b></li></ul></div>
   </div>
   <div class="banner step" data-anim="up">Both of you are in the training data. A <b>new person</b> is the real surprise test.</div>
-  <aside class="notes">Test category = untouched final evaluation [8][9].<br><b>Why separate counts:</b> "missed" (nothing happened) and "wrong" (wrong action) have different costs. A wrong action from a motor is usually worse.<br><b>Record failures honestly</b> and name the data that might fix them; retraining after this needs a new sealed test (Day 6 extension).<br><b>Bridge:</b> "What if someone does a movement that is none of our four?"</aside>
+  <aside class="notes">Test category = untouched final evaluation [8][9].<br><b>int8 is off by default:</b> switch it on once in the settings menu beside "Classify all", then pick "Quantized (int8)" [8].<br><b>Why separate counts:</b> "missed" (nothing happened) and "wrong" (wrong action) have different costs. A wrong action from a motor is usually worse.<br><b>Record failures honestly</b> and name the data that might fix them; retraining after this needs a new sealed test (after the workshop).<br><b>Bridge:</b> "What if someone does a movement that is none of our four?"</aside>
 </section>
 
 <section class="slide" id="anomaly" data-part="Part 4 · Limits" data-src="[12] [18]" data-title="Anomaly">
@@ -422,11 +443,11 @@
     <div class="box" style="flex:1.1" data-anim="zoom" data-delay=".2"><svg class="dia" id="ano-svg" viewBox="0 0 760 440" style="width:100%;height:440px" aria-label="Feature points form four groups; a shake lands far from all of them"></svg></div>
     <div style="flex:1">
       <div class="card warn step" data-anim="up"><h3>Classifier</h3><p>Shake the board: it may still say <b>"wave 0.91"</b>. It only knows four answers.</p></div>
-      <div class="card ok step mt" data-anim="up"><h3>Anomaly score (K-means)</h3><p>Distance to the nearest known group. <b>Far = unusual</b>.</p></div>
+      <div class="card ok step mt" data-anim="up"><h3>Anomaly score (K-means)</h3><p>Distance from the edge of the nearest known group. <b>Far = unusual</b>.</p></div>
       <p class="note step">Idle is a class we <b>taught</b>. An anomaly looks <b>unlike</b> our reference examples.</p>
     </div>
   </div>
-  <aside class="notes">Trainer demo, 7 min, with the prepared model that includes the K-means anomaly block. K-means groups the training features; the score grows with the distance from the nearest group [18]. In the exported library we rehearsed, values inside a group came out below 0 — check this on your own export before saying it in class. The official tutorial introduces anomaly detection the same way: an unfamiliar movement gets a familiar label [12].<br><b>Do:</b> press → to show the shake point, then its distance. On the board: show the anomaly number in the Serial Monitor for a normal gesture and for a shake.<br><b>Honest limit:</b> a threshold makes the decision; it does not explain what went wrong. The fan "health monitor" is in the appendix as an extension.<br><b>Bridge:</b> "So what evidence would make us trust an action?"</aside>
+  <aside class="notes"><b>Optional:</b> if teams are still deploying or testing at minute 168, use these 7 minutes for them.<br>Trainer demo, 7 min, with the prepared model that includes the K-means anomaly block. K-means groups the training features; the score grows with the distance from the nearest group [18]. A value below 0 means the point is inside a group; the larger the value, the more unusual the movement [18]. The official tutorial introduces anomaly detection the same way: an unfamiliar movement gets a familiar label [12].<br><b>Do:</b> press → to show the shake point, then its distance. On the board: show the anomaly number in the Serial Monitor for a normal gesture and for a shake.<br><b>Honest limit:</b> a threshold makes the decision; it does not explain what went wrong. The fan "health monitor" is in the appendix as an extension.<br><b>Bridge:</b> "So what evidence would make us trust an action?"</aside>
 </section>
 
 <section class="slide" id="exit" data-part="Part 4 · Check" data-src="[9] [12] [13]" data-title="Exit ticket">
@@ -468,7 +489,7 @@
     <tr><td>Servo jitters / board resets</td><td>Servo power, missing common GND</td><td>Servo red → 5V, brown → GND</td></tr>
     <tr><td>Always the same label</td><td>Units/order/rate differ from training</td><td>Check the 5 settings; read the sketch warnings</td></tr>
   </table>
-  <aside class="notes">Register and wake details [2]; I²C pins [3]; deployment troubleshooting [13]; Web Serial [16]. Codex's trainer guide has the full table.</aside>
+  <aside class="notes">Register and wake details [2]; I²C pins [3]; deployment troubleshooting [13]; Web Serial [16]. The trainer guide has the full table.</aside>
 </section>
 
 <section class="slide" id="pins" data-appendix data-part="Appendix" data-src="[4] [5] [6]" data-title="Pins, all days">
@@ -481,11 +502,11 @@
       <tr><td>5</td><td>camera (its own connector)</td><td>RGB 48</td></tr>
       <tr><td>6</td><td colspan="2">2 senses + 1 output from the table →</td></tr></table>
     <table class="t" style="font-size:22px"><tr><th>Day 6 combination</th><th>Fits?</th></tr>
-      <tr><td>IMU + microphone → buzzer 14 or servo 2</td><td>✓ no moves</td></tr>
-      <tr><td>IMU + ultrasonic → servo 2 or buzzer 14</td><td>✓</td></tr>
-      <tr><td>Camera + ultrasonic → servo 2 / buzzer 14</td><td>✓ rehearse</td></tr>
-      <tr><td>Camera + IMU → servo 2 / buzzer 14</td><td>✓ rehearse</td></tr>
-      <tr><td>Microphone + ultrasonic (TRIG 2, ECHO 14) → RGB 48</td><td>2 moves</td></tr></table>
+      <tr><td><b>IMU + ultrasonic → RGB 48</b> (ready sketch)</td><td>✓ default</td></tr>
+      <tr><td><b>Camera + ultrasonic → RGB 48</b> (ready sketch)</td><td>✓</td></tr>
+      <tr><td>IMU + microphone → buzzer 14 or servo 2</td><td>own project</td></tr>
+                  <tr><td>Camera + IMU → servo 2 / buzzer 14</td><td>own project</td></tr>
+      <tr><td>Microphone + ultrasonic (TRIG 2, ECHO 14) → RGB 48</td><td>trainer only</td></tr></table>
   </div>
   <p class="note">Never use: camera 4–13, 15–18 · PSRAM 35–37 · SD 38–40 · USB 19/20 · UART 43/44 · boot pins 0/3/45/46.</p>
   <aside class="notes">Freenove camera and PSRAM pins [6]; ESP32-S3 pin functions [4][5]. GPIO 41/42 are also JTAG pins but work as normal GPIO when JTAG is not used [4].<br>No extra hardware needed: Day 6 limits each build to two senses and one output.</aside>
@@ -535,6 +556,8 @@
 <li><b>[19]</b> Coursera / Edge Impulse — <i>Introduction to Embedded Machine Learning</i> (motion module). <a href="https://www.coursera.org/learn/introduction-to-embedded-machine-learning">coursera.org/learn/introduction-to-embedded-machine-learning</a></li>
 <li><b>[20]</b> Harvard Online — <i>Deploying TinyML</i> (magic wand). <a href="https://harvardonline.harvard.edu/course/deploying-tinyml">harvardonline.harvard.edu/course/deploying-tinyml</a></li>
 <li><b>[21]</b> M. Rovai, TinyML4D — <i>XIAO ESP32S3 Motion Classification</i> (MPU6050, 50 Hz). <a href="https://tinyml.seas.harvard.edu/EdgeMLUP-23/assets/slides/2.XIAO_ESP32S3-Motion_Classification.pdf">tinyml.seas.harvard.edu/EdgeMLUP-23/…/Motion_Classification.pdf</a></li>
+<li><b>[22]</b> Edge Impulse — <i>Dashboard</i> (target device) and <i>Deployment</i> (latency, RAM, flash estimates; int8 vs float32). <a href="https://docs.edgeimpulse.com/studio/projects/deployment">docs.edgeimpulse.com/studio/projects/deployment</a></li>
+<li><b>[23]</b> Google LiteRT — <i>Post-training quantization</i>. <a href="https://developers.google.com/edge/litert/models/post_training_quantization">developers.google.com/edge/litert/…/post_training_quantization</a></li>
 </ul>
 <p class="note">How this day was built: the order sensor → data → features → model → deploy follows Coursera/Edge Impulse [19] and the TinyML4D ESP32-S3 lab [21]; Harvard's Deploying TinyML [20] is our benchmark for physical deployment. These sources informed our choices; they do not endorse this course. 3D models: ALQ-AI, made in Blender (illustrations, not exact replicas).</p>
 </section>
@@ -672,13 +695,14 @@
     const s = ev.currentTarget, dm = demo(s);
     if (s.id === 'demo') dial(dm);
     if (s.id === 'features') drawFeat(dm.includes('f-idle') ? 'idle' : dm.includes('f-circle') ? 'circle' : dm.includes('f-updown') ? 'updown' : 'wave');
+    if (s.id === 'budget') $('q-bar').style.width = dm.includes('q') ? '25%' : '100%';
     if (s.id === 'policy') drawPred(dm.includes('p3') ? 10 : dm.includes('p2') ? 8 : dm.includes('p1') ? 5 : 0);
     if (s.id === 'anomaly') { const n = s.querySelectorAll('.step.shown').length; $('ano-new').style.opacity = n >= 1 ? 1 : 0; $('ano-dist').style.opacity = n >= 2 ? 1 : 0; }
   };
-  ['demo', 'features', 'policy', 'anomaly'].forEach(id => { $(id).addEventListener('slideenter', sync); $(id).addEventListener('slidestep', sync); });
+  ['demo', 'features', 'policy', 'anomaly', 'budget'].forEach(id => { $(id).addEventListener('slideenter', sync); $(id).addEventListener('slidestep', sync); });
 
   // print: finished states
-  addEventListener('beforeprint', () => { dial(['g-wave']); drawPred(10); drawFeat('wave'); $('ano-new').style.opacity = 1; $('ano-dist').style.opacity = 1; });
+  addEventListener('beforeprint', () => { $('q-bar').style.width = '25%'; dial(['g-wave']); drawPred(10); drawFeat('wave'); $('ano-new').style.opacity = 1; $('ano-dist').style.opacity = 1; });
 
   // Help links on lab slides → troubleshooting, with a way back
   let ret = null;

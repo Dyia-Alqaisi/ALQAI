@@ -1,112 +1,195 @@
-# Edge AI on the ESP32-S3 — slide plan (all 6 days)
+# Edge AI on the ESP32-S3 — course plan (all 6 days)
 
-Course: 6 days × 3 h, ≤15 students in teams of 2, English, zero prior knowledge.
-Board: Freenove ESP32-S3-WROOM camera board (same as LAFVIN kit).
-Each day = student slides (PDF) + trainer guide (every term explained, demo steps, troubleshooting) + code.
+18 hours: 6 days × 3 h, 10-minute break each day. Up to 15 students in 7 teams (six pairs and one team of three). English, no prior knowledge.
+Board: Freenove ESP32-S3-WROOM camera board (N16R8). Arduino core 3.3.8 for all six days.
 
-Day shape (3 h): 20 min idea → 15 min demo → 2 × 50 min labs (break between) → 15 min wrap-up + quiz.
+Why this order: a rule written by hand (Day 1) → learning from examples (Day 2) → a small model on motion data (Day 3) → a ready speech model (Day 4) → a bigger model on pictures (Day 5) → two senses together (Day 6).
 
-Status: Day 1 built (2026-12-03). Days 2–6 = outline only, build after Dyia approves Day 1.
+## Day 1 — Edge AI + your first microcontroller
+**Students leave with:** a parking alarm with a hand-written rule.
 
----
-
-## Day 1 — Edge AI + your first microcontroller  ✅ built
-1. Cover
-2. Today's plan (3 h timeline)
-3. What is AI? (a program that learns rules from examples)
-4. Cloud AI vs Edge AI (where the "thinking" happens)
-5. Why Edge AI: speed, privacy, works offline, low power
-6. Edge AI around you (wake words, Face ID, factory sensors)
-7. Sense → Think → Act (the pattern of the whole course)
-8. What is a microcontroller? (tiny computer, one job, forever)
-9. Meet the ESP32-S3 (CPU, RAM, PSRAM, flash, Wi-Fi, camera)
-10. Pins: GPIO, 3.3 V, 5 V, GND (and which pins we use)
-11. Electricity in 1 slide: voltage, current, resistor
-12. Breadboard: how the holes connect
-13. Setup: Arduino IDE + ESP32 board package + settings
-14. Code anatomy: setup(), loop(), variables, comments
-15. Lab 1: Blink (wiring + code + expected result)
-16. Serial Monitor: the board talks to you
-17. Lab 2: Button → LED (INPUT_PULLUP, LOW = pressed)
-18. The HC-SR04: how sound measures distance
-19. Voltage divider: protect the 3.3 V pin
-20. Lab 3: Measure distance + Serial Plotter
-21. Lab 4: Parking alarm = a hand-written RULE
-22. Rules vs learning: why Day 2 needs AI
-23. Troubleshooting: top 8 problems
-24. Recap + quiz (5 questions)
-25. Next session
+1. Edge AI and your first microcontroller
+2. What is AI?
+3. Rules vs learning
+4. Training and inference
+5. Cloud, Edge, Hybrid AI
+6. Why choose the edge?
+7. A prediction can be wrong
+8. Six-day journey
+9. Today's plan
+10. Sense, Think, Act
+11. What is a microcontroller?
+12. Meet the board
+13. Pins
+14. Voltage, current, resistance
+15. Safety
+16. Breadboard
+17. Anatomy of a sketch
+18. Upload and Serial Monitor
+19. Lab 1 Blink
+20. Read a button
+21. Lab 2 Button
+22. Break
+23. How sound measures distance
+24. Voltage divider
+25. Lab 3 wiring
+26. Lab 3 code
+27. Decision table
+28. Buzzer
+29. Lab 4 Parking alarm
+30. When would learning help?
+31. Quiz
+32. Next: Day 2
 
 ## Day 2 — How machines learn
-1. Cover / plan
-2. Recap: rules break when the world is messy
-3. Machine learning = learning rules from examples
-4. Data, labels, features (with a fruit example)
-5. Training: the model guesses, checks, adjusts (no maths)
-6. Train / validation / test split — why we hide data
-7. Accuracy and the confusion matrix
-8. Overfitting vs underfitting (memorising vs understanding)
-9. Bad data → bad model (bias, imbalance, noise)
-10. Neural network in pictures: neurons, layers, weights
-11. Classification vs regression vs anomaly detection
-12. Lab 1: Teachable Machine (images, in the browser)
-13. Lab 2: break it on purpose (bad lighting, one class too small)
-14. Edge Impulse tour: project, data, impulse, train, test, deploy
-15. Why models must shrink for a chip: quantization (float32 → int8)
-16. Responsible AI #1: whose data, consent
-17. Troubleshooting + recap + quiz
+**Students leave with:** an image model trained in the browser, tested and improved.
+
+1. How machines learn from examples
+2. Recap: a rule we wrote
+3. Write a rule for a wave
+4. A model that learned
+5. Today's plan
+6. Be the learner: training cards
+7. Be the learner: hidden test
+8. Name what we did
+9. You be the trainer
+10. The computer trains
+11. Practice, mock, final
+12. Prepare the experiment
+13. Lab A: build
+14. Break
+15. Accuracy
+16. Confusion matrix
+17. Lab B: break it
+18. Why models fail
+19. Memorising vs understanding
+20. What a mistake costs
+21. Lab C: repair and final test
+22. Inside the classifier
+23. Motion as numbers
+24. Edge Impulse pipeline
+25. Exit ticket
+26. Next: Day 3
 
 ## Day 3 — Motion AI: gestures on the chip
-1. Cover / plan
-2. What is an IMU (MPU6050): accelerometer + gyroscope, axes x/y/z
-3. I²C: two wires, addresses (0x68)
-4. Lab 1: read the IMU, see waves in Serial Plotter
-5. A gesture = a pattern in time (windows, sample rate)
-6. Features from motion: spectral analysis in Edge Impulse
-7. Lab 2: collect data (data forwarder / ingestion sketch), 3 gestures + idle
-8. Train, read the confusion matrix, test on new data
-9. Deploy: export Arduino library, install, run inference
-10. Lab 3: gesture → servo / LED
-11. Trainer demo: anomaly detection (fan vibration "health monitor")
-12. Fall detection idea: why it needs care (false alarms, safety)
-13. Troubleshooting (I²C not found, wrong axis, low accuracy) + quiz
+**Students leave with:** their own gesture model moving a servo.
 
-## Day 4 — Sound AI: keyword spotting
-1. Cover / plan
-2. How a microphone hears: sound = air pressure waves
-3. INMP441 + I²S: digital audio, sample rate 16 kHz
-4. Lab 1: see your voice in Serial Plotter
-5. From sound to picture: spectrogram / MFE
-6. Keyword spotting: "yes / no / noise / unknown"
-7. Lab 2: record dataset (many voices, room noise)
-8. Train + test, why "unknown" and "noise" classes matter
-9. Deploy and run continuous inference
-10. Lab 3: voice command → LED / buzzer
-11. Privacy: audio never leaves the chip
-12. Troubleshooting (silence, clipping, I²S pins, false triggers) + quiz
+1. Motion AI: teach your board to recognise movement
+2. Today's goal
+3. What is an IMU
+4. Gravity
+5. I2C
+6. Wiring
+7. Lab A: connect
+8. Are the numbers right
+9. A gesture is a pattern in time
+10. The window
+11. Four classes
+12. Record the variety
+13. Training and test
+14. Lab B: collect
+15. Break
+16. Features
+17. Lab C: train
+18. 4x4 confusion matrix
+19. Will it fit?
+20. To the chip
+21. Same settings
+22. Lab D: deploy
+23. When to act
+24. Lab E: final test
+25. Anomaly
+26. Exit ticket
+27. Next: sound
 
-## Day 5 — Vision AI on the chip
-1. Cover / plan
-2. How a camera sees: pixels, RGB, resolution
-3. Camera pins + PSRAM (OPI) — why vision needs memory
-4. Lab 1: camera web server, see the stream
-5. Image classification vs object detection
-6. Transfer learning: MobileNetV2 already knows "edges and shapes"
-7. Lab 2: collect images with the board's own camera
-8. Train (96×96, grayscale vs colour), test
-9. Deploy, latency and FPS on the S3 (realistic numbers)
-10. Lab 3: object → action (sort / alert)
-11. EmotionCam case study (ALQ-AI project): model on SD → PSRAM
-12. Responsible AI: faces, consent, bias
-13. Troubleshooting (camera init failed, brownout, PSRAM off) + quiz
+## Day 4 — Sound AI: an offline voice controller
+**Students leave with:** a voice controller that works without internet, measured honestly.
 
-## Day 6 — Extend your build + demo day
-1. Cover / plan
-2. Sensor fusion: two inputs beat one (rule + model, or model + model)
-3. Design pattern: confidence threshold + second sensor check
-4. Team build time: add a second sensor input to an existing build
-5. Testing checklist: works for others, works in new places
-6. Responsible AI checklist (privacy, false alarms, who is affected)
-7. Demo format: 3 minutes — problem, build, live demo, what failed
-8. Demo day
-9. What next: TinyML courses, ESP-DL, projects, certificates
+1. Cover
+2. Demo
+3. Pre-trained
+4. Samples
+5. I2S
+6. Wiring
+7. Lab A: hear
+8. Signal check
+9. Spectrogram
+10. Train our own?
+11. Pipeline
+12. Settings
+13. Lab B: deploy
+14. Break
+15. Wake then command
+16. One action per wake
+17. Command map
+18. Lab C: customise
+19. Kinds of result
+20. Test protocol
+21. Lab D: challenge
+22. Freeze
+23. Lab E: evaluate
+24. Report results
+25. Limits
+26. Exit ticket
+27. Next: vision
+
+## Day 5 — Vision AI: recognise objects on the chip
+**Students leave with:** their own three-class image model running on the board.
+
+1. Cover
+2. Demo
+3. Pixels
+4. Crop and resize
+5. Transfer learning
+6. Classify vs detect
+7. The camera
+8. Lab 1: camera check
+9. Classes
+10. Responsible data
+11. Variety
+12. Splits
+13. Lab 2A: collect
+14. Impulse
+15. Lab 2B: train
+16. Break
+17. Results
+18. Export
+19. Known sample
+20. Match the input
+21. Lab 3: deploy
+22. LED rule
+23. Lab 4: measure + swap
+24. FOMO demo
+25. EmotionCam
+26. Exit ticket
+27. Next: project day
+
+## Day 6 — Two senses, one decision + demo day
+**Students leave with:** an AI decision that needs permission from the distance sensor, shown in a 3-minute demo.
+
+1. Cover
+2. One sense fails
+3. Toolbox
+4. Prediction → action
+5. AND rule
+6. Simulator
+7. Sequence
+8. Veto + expiry
+9. Trade-off
+10. Choose a build
+11. Design sheet
+12. Wiring
+13. Lab 1: inputs
+14. Lab 2: model
+15. Lab 3: permission
+16. Fresh + ready
+17. Lab 4: failures
+18. Freeze + break
+19. Fair comparison
+20. Trial matrix
+21. Lab 5: run + record
+22. Results
+23. Explain
+24. Demo card
+25. Team demos
+26. Next build
