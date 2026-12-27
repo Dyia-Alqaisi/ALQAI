@@ -1,10 +1,8 @@
 # Day 4 sources
 
-## Final reference numbers — match the deck
+## Reference numbers
 
-Keep [1]–[21] unchanged across deck, guide and worksheets. Review date: **2026-12-13**. The round-one plan is the final answer at the end of `../r1-run.log`; the empty `r1-codex-plan.md` is not the plan.
-
-This pass directly reopened [1], [10], [11], [12], [13], [14], [15], [19] and [21] online and inspected installed core files for [5]–[10], [12] and [20]. Other links/sections below are retained from the agreed round-one research; they are not claimed as newly fetched. `latest` and `master` are moving references; frozen core 3.3.8 and its installed headers determine classroom behavior.
+The same numbers are used in the deck, guide and worksheets. First access 2026-12-13; checked again 2026-12-27. `latest` and `master` pages can change; the frozen core 3.3.8 and its installed headers decide what happens in class. (Espressif's current page describes WakeNet10; core 3.3.8 ships WakeNet9.)
 
 | Ref | Source / exact URL | Relevant section |
 |---|---|---|
@@ -27,7 +25,7 @@ This pass directly reopened [1], [10], [11], [12], [13], [14], [15], [19] and [2
 | [17] | [Harvard TinyML CRESTLEX: creating an application](https://tinyml.seas.harvard.edu/CRESTLEX3/schedule/3/creating/) | Keywords, physical systems and custom deployment; teaching context. |
 | [18] | [Coursera/Edge Impulse: Introduction to Embedded Machine Learning](https://www.coursera.org/learn/introduction-to-embedded-machine-learning) | Module 3, audio classification and keyword spotting; deployment and sensor-fusion teaching context. |
 | [19] | [Pete Warden, Speech Commands (2018)](https://arxiv.org/abs/1804.03209) | Limited-vocabulary evaluation, background/unknown rejection and streaming assessment. [Full text](https://arxiv.org/html/1804.03209v1). |
-| [20] | **Installed first-party artifacts**, no public URL claimed: `C:/Users/dyiaa/AppData/Local/Arduino15/packages/esp32/tools/esp32s3-libs/3.3.8/dio_opi/include/sdkconfig.h`, lines 533–539; sibling library tree `esp_sr/srmodels.bin`. | `CONFIG_MODEL_IN_FLASH`, `CONFIG_SR_VADN_VADNET1_MEDIUM`, `CONFIG_SR_WN_WN9_HIESP`, `CONFIG_SR_MN_EN_MULTINET7_QUANT`; bundled model identifiers. |
+| [20] | **Installed first-party artifacts**, no public URL claimed: `esp32s3-libs/3.3.8/dio_opi/include/sdkconfig.h` in the Arduino15 packages folder, lines 533–539; sibling library tree `esp_sr/srmodels.bin`. | `CONFIG_MODEL_IN_FLASH`, `CONFIG_SR_VADN_VADNET1_MEDIUM`, `CONFIG_SR_WN_WN9_HIESP`, `CONFIG_SR_MN_EN_MULTINET7_QUANT`; bundled model identifiers. |
 | [21] | [ESP-SR command registration source](https://github.com/espressif/esp-sr/blob/master/src/esp_mn_speech_commands.c) | `esp_mn_commands_phoneme_add`, model command validation and phrase allocation. |
 
 ## Claim → source
@@ -36,7 +34,7 @@ This pass directly reopened [1], [10], [11], [12], [13], [14], [15], [19] and [2
 |---|---|
 | MultiNet recognises a configured vocabulary offline; input is AFE-processed 16 kHz, 16-bit mono. | [1], overview/input. Documentation's “up to 300 commands” is not a performance promise for this class. |
 | Wake detection, speech presence and command recognition answer different questions. | [1]–[4]. Diagram is conceptual; VAD/WakeNet operate within the front end. |
-| Installed route selects WakeNet9 Hi ESP, MultiNet7 English and VADNet1 medium. | [20] configuration directly inspected; round-one plan reports binary strings `wn9_hiesp`, `mn7_en`, `vadnet1_medium`. Assets/configuration do not establish successful model loading. |
+| Installed route selects WakeNet9 Hi ESP, MultiNet7 English and VADNet1 medium. | [20] configuration directly inspected; the binary contains the strings `wn9_hiesp`, `mn7_en`, `vadnet1_medium`. Assets/configuration do not establish successful model loading. |
 | Arduino accepts English text and converts it to phonemes; adding a phrase does not retrain model weights. | [5], `flite_g2p` and command addition; [1], MultiNet7 customization. |
 | Aliases share an action ID; phrase index is separate from action ID. | [5][6], registration and callback fields. Workshop callback dispatches using `command_id`. |
 | Wrapper text storage is 256 bytes; installed header has phrase-count constant 400 and length constants 63/2. | [6][12]. These are different constraints. [21] validates phonemes for MultiNet7. Do not advertise a 255-character sentence limit, guarantee 400 usable commands or equate length constants with a plain-English character allowance. Use short phrases and verify registration. |
@@ -53,11 +51,9 @@ This pass directly reopened [1], [10], [11], [12], [13], [14], [15], [19] and [2
 | `Ready` and the requested start list do not prove that all phrases registered. | Local list prints before `ESP_SR.begin`; [5] logs conversion/update problems and may continue. Verify the full log and exercise each phrase. |
 | False wake differs from unwanted action; event counts include commands requesting the current colour. | Definitions and local logging/policy. These are explicitly chosen evaluation measures. |
 
-## Local inputs and evidence limits
+## Local evidence and its limits
 
-- Read the supplied brief, agreed plan in `r1-run.log`, Day 3 `trainer-guide.md`, `worksheets.md`, `sources.md`, Day 4 `index.html`, all three current `.ino` files, the screenshot contact sheet and selected full-size slides, and the old `2026-12-05-sound-ai-troubleshooting.md`.
-- Installed core root inspected: `C:/Users/dyiaa/AppData/Local/Arduino15/packages/esp32/hardware/esp32/3.3.8/`. The [12] installed header is under `.../esp32s3-libs/3.3.8/include/espressif__esp-sr/include/esp32s3/esp_mn_iface.h`.
-- **Supplied compile evidence:** all three sketches compiled on core 3.3.8; voice sketch app size 1,435,710 bytes with ESP SR 16M. No fresh firmware compilation, physical microphone measurement, upload, cold boot or recognition trial is claimed in this writing task.
-- The old log's one-voice phone-clip results and floating-wire faults are historical local observations. They are not new measurements, not a class result and not a benchmark of the current ESP-SR build.
+- **Compile check (2026-12-27):** all three sketches compiled on core 3.3.8; voice sketch app size 1,435,778 bytes with ESP SR 16M. A compile does not prove the microphone, upload, cold boot or recognition: the rehearsal gate checks those.
+- The one-voice results and floating-wire faults mentioned in the guide come from our own earlier tests. They are not a class result and not a benchmark of ESP-SR.
 - The guide's release targets, 30 cm condition, 5-second missed-wake observation window, 36 first attempts, trap counts, minute-145 freeze and 180-minute schedule are workshop protocol choices. A third speaker is unused in local tuning; their membership in original model training is unknown.
 - Offline inference does not require Wi-Fi, a phone or a laptop. USB is used during class for deployment and event recording. Wake recognition is not speaker authentication.

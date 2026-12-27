@@ -2,13 +2,13 @@
 
 For Dyia. IEEE RAS UJ · ALQ-AI · 15 beginners · English · 180 minutes.
 
-Story: **Day 3: we trained a model. Day 4: Espressif trained the models; we connect, design and measure.** Outcome: hear → deploy → customise → challenge → evaluate. Slide ids below match the supplied deck. References [1]–[21] match [sources.md](sources.md). Print [worksheets.md](worksheets.md): three landscape A4 pages per team.
+Story: **Day 3: we trained a model. Day 4: Espressif trained the models; we connect, design and measure.** Outcome: hear → deploy → customise → challenge → evaluate. Slide ids below match the deck. References [1]–[21] match [sources.md](sources.md). Print [worksheets.md](worksheets.md): three landscape A4 pages per team.
 
 ## 1. Before the session
 
-### Preflight — prepare eight stations
+### Preflight — prepare seven stations plus one spare
 
-Use seven pairs and one supported solo station. Name a helper as the solo student's second tuning speaker. Reserve a third speaker from another team for Lab E. That speaker must not help tune this station.
+For 15 students: six pairs and one team of three. In the team of three, A and B are the tuning speakers and the third student records. Reserve a third speaker from another team for Lab E. That speaker must not help tune this station.
 
 | Check | Item — WHY |
 |---|---|
@@ -22,7 +22,7 @@ Use seven pairs and one supported solo station. Name a helper as the solo studen
 | □ | Open the deck and rehearse sound playback, illustrations, simulation, presenter notes and help/back links — teaching assets must work locally. The laptop spectrogram is a teaching illustration, not this board's measurement. |
 | □ | Print worksheets at 100%, landscape A4, browser headers/footers off — preserve writing space and the 36-trial matrix. |
 
-### Overnight rehearsal gate — record evidence before calling it ready
+### Rehearsal gate — record evidence before calling it ready
 
 1. Test every soldered mic with quiet → normal speech → quiet; inspect converted audio for persistent clipping — **WHY:** changing random bits can look like sound.
 2. Compile and upload the exact student sketch on the slowest laptop — **WHY:** class budgets depend on real deployment time.
@@ -33,7 +33,7 @@ Use seven pairs and one supported solo station. Name a helper as the solo studen
 7. Test wake → command, wake → silence, command without wake, two commands after one wake, and repeated commands requesting the current colour — **WHY:** policy must match the claims and logs.
 8. Repeat the demo on a power bank — **WHY:** demonstrate offline inference without a hidden laptop link.
 
-Proposed workshop release target: **≥90% first-attempt correct actions overall, no speaker below 80%, zero unwanted actions during the observed 30-minute background interval.** These are local acceptance targets, not vendor guarantees. Record date, people, conditions, firmware and actual counts. The supplied brief reports all three sketches compiled on 3.3.8; `03` uses 1,435,710 app bytes. This delivery does not establish physical recognition, clean-board recovery or that the gate passed.
+Proposed workshop release target: **≥90% first-attempt correct actions overall, no speaker below 80%, zero unwanted actions during the observed 30-minute background interval.** These are local acceptance targets, not vendor guarantees. Record date, people, conditions, firmware and actual counts. All three sketches compiled on core 3.3.8; `03` uses about 1.44 MB of the 3 MB app space. A compile does not prove recognition on a real board: only this gate does.
 
 ### Wiring and power
 
@@ -59,7 +59,7 @@ The INMP441 supplies signed 24-bit audio in 32-bit channel slots. The voice sket
 - One wake opens command mode. One recognised command performs one action and returns to wake mode. Timeout also returns to wake mode. Neither wake nor timeout resets RGB. Check the small LED and the event log.
 - Lab D is development. Freeze firmware, vocabulary, interaction mode, distance and room condition by **minute 145**. Lab E uses fresh first attempts without coaching, retries or edits.
 - The third speaker was **not used in our tuning**. Their presence in Espressif's original training data is unknown.
-- Start at **30 cm**, normal voice, one station speaking at a time within each nearby group. Keep conditions fixed. If a neighbouring target phrase contaminates a trial, record it; do not silently replace failures.
+- Start at **30 cm**, normal voice, one station speaking at a time within each nearby group: give every group a speaking order before the test. If the rehearsal shows 36 tries do not fit, choose 24 (2 tries instead of 3) **before class** and change the /36 on the worksheet to /24. Keep conditions fixed. If a neighbouring target phrase contaminates a trial, record it; do not silently replace failures.
 - Count **ACTION events**, even if RGB already has that colour. `WAKE` is a separate event. A false wake is not automatically a false action.
 - For valid trials use exactly one outcome: C = correct action, MW = no wake, MC = wake but no action before timeout, W = wrong action. If an extra/late event occurs, preserve it in notes and report it separately.
 - For a missed wake, use a fixed **5-second observation window** after the wake phrase ends; say no command without the listening indication. For a successful wake, say the command once promptly and observe until ACTION or TIMEOUT. This makes a missed wake reproducible; it does not impose a new firmware timeout.
@@ -208,7 +208,7 @@ Each slide has **Say / Do / Ask / Bridge**. Keep the lab slide visible during wo
 
 #### `test-protocol`
 **Say:** “Three speakers, four frozen phrases, three fresh attempts each: 36.”
-**Do:** demonstrate one trial with the 5-second wake observation window. Assign A/B/third-speaker roles; rotate adjacent speakers in two waves so each station has a recorder. The helper acts as recorder for the solo station. Fix 30 cm, normal voice and room condition. Select one frozen phrase per action; extra aliases are development checks unless separately recorded.
+**Do:** demonstrate one trial with the 5-second wake observation window. Assign A/B/third-speaker roles; rotate adjacent speakers in two waves so each station has a recorder. In the team of three, the third student records. Fix 30 cm, normal voice and room condition. Select one frozen phrase per action; extra aliases are development checks unless separately recorded.
 **Ask:** “Why keep the third person out of tuning?” **Bridge:** “Try challenges before freezing.”
 
 ### 132–145 — Lab D and freeze
@@ -256,10 +256,10 @@ Each slide has **Say / Do / Ask / Bridge**. Keep the lab slide visible during wo
 **Say:** “Answer alone, then compare. Short sentences are enough.”
 **Do:** give five minutes across exit/next and hand-in; reveal answers only afterwards. **Ask:** the six worksheet questions. **Bridge:** “What extra evidence could another sensor provide?”
 
-Answer key: (1) own gesture model versus pretrained speech models; (2) wake = specific gate phrase, VAD = speech present, command = requested action; (3) signed 24-bit mic data in 32-bit slots converted to ESP-SR's 16-bit input; (4) test rejection and unintended actions; (5) 4/20 = 20% misses, 2 actions/5 minutes; (6) after action or timeout return to wake, preserve RGB; e.g. a recognised gesture opens a short voice window. The worksheet's sixth question restores the policy part of the agreed plan; the current deck asks only the sensor part.
+Answer key: (1) own gesture model versus pretrained speech models; (2) wake = specific gate phrase, VAD = speech present, command = requested action; (3) signed 24-bit mic data in 32-bit slots converted to ESP-SR's 16-bit input; (4) test rejection and unintended actions; (5) 4/20 = 20% misses, 2 actions/5 minutes; (6) after action or timeout return to wake, preserve RGB; e.g. "if a target is near, allow the action". Day 6 does this with the distance sensor.
 
 #### `next`
-**Say:** “Day 5 adds vision. Day 6 combines evidence: perhaps a gesture opens the voice window.”
+**Say:** “Day 5 adds vision. Day 6 combines two senses: a model and the distance sensor.”
 **Do:** write one proposed second-sensor condition — **WHY:** fusion needs a testable rule. IMU41/42 + mic1/47/21 + RGB48 fits the pin plan; combined power, memory and timing still need rehearsal. Servo2 requires removing the LED2 role. **Ask:** “Would your extra condition reduce false actions and increase misses?” **Bridge:** “Bring the saved evidence and kit tomorrow.”
 
 ### Appendix — use on demand, no extra scheduled minutes
@@ -290,17 +290,15 @@ Answer key: (1) own gesture model versus pretrained speech models; (2) wake = sp
 | All stations respond | Nearby exact target phrases — recogniser does not identify its owner. | Stagger stations; record cross-activation separately. |
 | Build exceeds time | Cold library compile or slow laptop — class time is fixed. | Continue design/testing on prepared board; trainer handles recovery. |
 
-Historical `03_wire_check` is a trainer-only tool from the old learn folder, not one of today's three supplied sketches. Remove the microphone before its LED/resistor procedure. The old phone bridge is not an approved classroom fallback.
-
 ## 5. Fallback decisions
 
 1. **Hardware failure during Lab A:** swap tested mic/wires, then board — **WHY:** changing speech software cannot repair a loose connection. Do not spend more than the six-minute diagnosis buffer on one station.
 2. **Deployment failure by the break or Lab C deadline:** use a labelled prepared board with a recorded baseline version — **WHY:** students can still map and evaluate commands. State whose firmware is being measured.
 3. **Wake-only weakness:** use a separately rehearsed trainer diagnostic or gated command build; document the different interaction and adapt tests — **WHY:** a successful command-only route does not demonstrate wake performance.
-4. **ESP-SR fails the overnight gate:** choose a prepared EI keyword route before class; update the deck, vocabulary, action rule and worksheets — **WHY:** no-wake operation makes the “command without wake” trap a valid command, not a rejection test. Replace it with five non-target inputs; mark wake-stage measures N/A and keep action/miss/wrong counts. Establish a fresh frozen protocol.
+4. **ESP-SR fails the rehearsal gate:** choose a prepared EI keyword route before class; update the deck, vocabulary, action rule and worksheets — **WHY:** no-wake operation makes the “command without wake” trap a valid command, not a rejection test. Replace it with five non-target inputs; mark wake-stage measures N/A and keep action/miss/wrong counts. Establish a fresh frozen protocol.
 5. **No verified alternative:** use labelled trainer/recorded evidence and report incomplete hands-on work — **WHY:** do not present a simulation as a working student system.
 
-The existing `04_keyword_test` records then infers with gaps and uses GPIO2. It is not a verified continuous listener. An EI backup needs a matching exported library, acquisition, unknown/noise classes, action gate and separate rehearsal. [13][16] “Sure twice” also needs a defined reset/rearm rule; do not assume it is implemented.
+This folder has no ready Edge Impulse sound sketch. An EI backup needs a matching exported library, acquisition, unknown/noise classes, action gate and separate rehearsal. [13][16] “Sure twice” also needs a written reset/rearm rule.
 
 ## 6. Hand-in
 

@@ -1,5 +1,6 @@
 // Step 2b - Microphone DIAGNOSE (INMP441 + Freenove ESP32-S3)
-// Reads BOTH channels (left + right) and tells you which one has real sound.
+// Reads BOTH channels (left + right) and shows which one reacts to your voice.
+// These numbers are hints: very large values can also mean loud sound or a wiring fault.
 // Open Tools > Serial Monitor at 115200. Stay quiet 3 s, then talk, then clap.
 //
 // Wiring (same as before)

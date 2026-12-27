@@ -83,7 +83,7 @@ void loop() {
     Serial.println(").");
     Serial.println("  -> Check SD -> GPIO 21, L/R -> GND, VDD -> 3V3, and the solder joints");
   } else if (avg > 30000) {
-    // Real sound is small most of the time. Huge values ALL the time = random bits, not sound.
+    // Real sound is small most of the time. Huge values ALL the time can mean loud sound, clipping or a loose wire.
     Serial.println("CHECK: large average level. Check quiet-versus-speech response, wiring and clipping.");
     Serial.println("  -> Mic probably has no power, or SD / L/R is loose.");
     Serial.println("  -> Check VDD -> 3V3, GND, L/R -> GND, SD -> 21, and the solder joints");

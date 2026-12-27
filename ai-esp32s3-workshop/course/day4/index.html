@@ -148,7 +148,7 @@
     <div class="card ok step" data-anim="right"><h3>Checkpoint ✓</h3><ul class="dots"><li>Quiet: small and steady</li><li>Speech: clearly bigger</li><li>Clap: a jump, then back down</li><li>Not stuck, not always at maximum</li></ul>
       <p class="small">"OK" or "VARYING DATA" alone is not proof. Require the same quiet → speech → quiet response for both partners.</p></div>
   </div>
-  <aside class="notes"><b>Timing:</b> 18 min: 6 wiring, 6 upload + test, 6 diagnosis/buffer.<br>02_mic_diagnose's "REAL SOUND" is a hint, not proof: floating wires also produce changing numbers. Require the repeatable quiet → speech → quiet pattern.<br>03_wire_check is a trainer recovery tool (mic removed).<br><b>Bridge:</b> "Does a big number prove good audio?"</aside>
+  <aside class="notes"><b>Timing:</b> 18 min: 6 wiring, 6 upload + test, 6 diagnosis/buffer.<br>02_mic_diagnose's "VARYING DATA" is a hint, not proof: floating wires also produce changing numbers. Require the repeatable quiet → speech → quiet pattern.<br><b>Bridge:</b> "Does a big number prove good audio?"</aside>
 </section>
 
 <section class="slide" id="signal-check" data-part="Part 1 · Check" data-src="[11]" data-title="Signal check">
@@ -181,7 +181,7 @@
     <tr class="step"><td>Language</td><td>Any, if you collect it (Arabic too)</td><td>English commands</td></tr>
     <tr class="step"><td>Our job</td><td>Collect, train, test, deploy</td><td>Connect, design commands, <b>test</b></td></tr></table>
   <p class="note step" data-anim="fade">Our own rehearsal: 2 words, ~95 phone clips, one voice → test 92 %, but silence was called "On" 3 times.</p>
-  <aside class="notes">Edge Impulse keyword-spotting tutorial: collect target keyword, noise and unknown classes, about 10 minutes per class for its example [13]; transfer learning for keywords still needs labelled examples [16]. Speech Commands: limited-vocabulary recognition must reject background and unknown speech [19].<br><b>Arabic:</b> ESP-SR has no Arabic commands; an Edge Impulse Arabic keyword is a Day 6 challenge.<br><b>Bridge:</b> "So what does ESP-SR do inside?"</aside>
+  <aside class="notes">Edge Impulse keyword-spotting tutorial: collect target keyword, noise and unknown classes, about 10 minutes per class for its example [13]; transfer learning for keywords still needs labelled examples [16]. Speech Commands: limited-vocabulary recognition must reject background and unknown speech [19].<br><b>Arabic:</b> ESP-SR has no Arabic commands; an Arabic keyword trained in Edge Impulse is a good project after the workshop.<br><b>Bridge:</b> "So what does ESP-SR do inside?"</aside>
 </section>
 
 <section class="slide" id="pipeline" data-part="Part 2 · Inside ESP-SR" data-src="[1] [2] [3] [4]" data-title="Pipeline">
@@ -190,10 +190,10 @@
   <div class="flowx mt2" id="pipe" data-anim="up" data-delay=".2"><span>🎤 mic<br><small>16 kHz</small></span><i>→</i><span>AFE<br><small>clean up</small></span><i>→</i><span>VAD<br><small>speech?</small></span><i>→</i><span>WakeNet<br><small>"Hi ESP"?</small></span><i>→</i><span>MultiNet<br><small>which command?</small></span><i>→</i><span>our code<br><small>action</small></span></div>
   <div class="cols-3 mt2">
     <div class="card step" data-anim="up"><h3>VAD</h3><p>"Is someone speaking?" It does <b>not</b> know what was said.</p></div>
-    <div class="card step" data-anim="up"><h3>WakeNet</h3><p>Listens all the time, only for <b>"Hi ESP"</b>.</p></div>
+    <div class="card step" data-anim="up"><h3>WakeNet</h3><p>While waiting, it listens only for <b>"Hi ESP"</b>.</p></div>
     <div class="card ok step" data-anim="up"><h3>MultiNet</h3><p>After the wake word: which of <b>our</b> sentences?</p></div>
   </div>
-  <aside class="notes">AFE = audio front end that prepares mic audio [3]; VADNet = voice activity detection [4]; WakeNet9 "Hi ESP" [2]; MultiNet7 English command recognition [1]. Installed core 3.3.8 bundles wn9_hiesp, mn7_en and vadnet1_medium (verified in srmodels.bin).<br>This is a conceptual path. VAD and WakeNet work within the audio front end; the boxes do not mean six independent models running one after another.<br><b>Why two stages:</b> the wake word keeps the command model from reacting to every sentence in the room.<br><b>Bridge:</b> "What must be installed correctly for this to run?"</aside>
+  <aside class="notes">AFE = audio front end that prepares mic audio [3]; VADNet = voice activity detection [4]; WakeNet9 "Hi ESP" [2]; MultiNet7 English command recognition [1]. Installed core 3.3.8 bundles wn9_hiesp, mn7_en and vadnet1_medium (verified in srmodels.bin).<br>While MultiNet listens for a command, WakeNet pauses; after a command or a timeout it listens again.<br>This is a conceptual path. VAD and WakeNet work within the audio front end; the boxes do not mean six independent models running one after another.<br><b>Why two stages:</b> the wake word keeps the command model from reacting to every sentence in the room.<br><b>Bridge:</b> "What must be installed correctly for this to run?"</aside>
 </section>
 
 <section class="slide" id="settings" data-part="Part 2 · Setup" data-src="[7] [8] [9]" data-title="Settings">
@@ -275,7 +275,7 @@
   <div class="kicker" data-anim="fade">How do phrases select actions?</div>
   <h2 data-anim="up">Sentences → <em>action ID</em> → colour</h2>
   <div class="row mt" style="gap:40px;align-items:flex-start">
-    <pre class="box" data-anim="left" data-delay=".2" style="flex:1.2;font:24px/1.55 Consolas,monospace;color:var(--navy);margin:0">enum { ACT_RED, ACT_GREEN, ACT_BLUE, ACT_OFF };
+    <pre class="box" data-anim="left" data-delay=".2" style="flex:1.2;font:24px/1.55 Consolas,monospace;color:var(--navy);margin:0">enum { ACT_RED = 1, ACT_GREEN, ACT_BLUE, ACT_OFF };
 
 {ACT_RED,   <b>"Turn on the red light"</b>},
 {ACT_GREEN, <b>"Turn on the green light"</b>},
@@ -288,7 +288,7 @@
       <div class="card amber step mt" data-anim="up"><h3>Good commands</h3><p>2–6 words, no digits, <b>sound different</b> from each other.</p></div>
     </div>
   </div>
-  <aside class="notes">Arduino ESP_SR accepts English text and converts it to phonemes internally (flite_g2p) [5]; command text buffer 256 bytes [6]; MultiNet supports many commands (docs: up to 300) [1], but we teach four actions. No Arabic numerals or special characters in commands [1].<br>2–6 words is our design guideline. The 256-byte text buffer is not the accepted phrase-length limit. Keep phrases short and check actual registration. Model validation also checks phonemes [6][12][21].<br><b>Why command_id:</b> aliases share one action; phrase number is just the line.<br><b>Bridge:</b> "Now change the interface yourselves."</aside>
+  <aside class="notes">Arduino ESP_SR accepts English text and converts it to phonemes internally (flite_g2p) [5]; command text buffer 256 bytes [6]; MultiNet supports many commands (docs: up to 300) [1], but we teach four actions. No Arabic numerals or special characters in commands [1].<br>2–6 words is our design guideline. The 256-byte text buffer is not the accepted phrase-length limit. Keep phrases short and check actual registration. Model validation also checks phonemes [6][12][21].<br><b>Why "= 1":</b> MultiNet command IDs start from 1, not 0 [1].<br><b>Why command_id:</b> aliases share one action; phrase number is just the line.<br><b>Bridge:</b> "Now change the interface yourselves."</aside>
 </section>
 
 <section class="slide" id="lab-c" data-part="Lab C · 23 min" data-src="[1] [5]" data-title="Lab C: customise">
@@ -344,7 +344,7 @@
     </div>
   </div>
   <span class="step demo" data-demo="t1"></span>
-  <aside class="notes">Protocol agreed with Codex; 28 minutes in Lab E. Count unwanted WAKE and ACTION events separately. For wake + unrelated speech, record whether the board actually armed; report unwanted actions per actual armed window and failed wakes separately. Keep the planned five trials visible. 5 s is our observation rule, not an ESP-SR timeout. Press → to fill the grid with an example result.<br><b>Why a new person:</b> both partners tuned the commands; the new person was not used during tuning. (Whether similar voices were in Espressif's training data is unknown.)<br>Stagger speaking turns between stations so neighbours do not trigger each other.<br><b>Bridge:</b> "What do we try before the final test?"</aside>
+  <aside class="notes">28 minutes in Lab E. Count unwanted WAKE and ACTION events separately. For wake + unrelated speech, record whether the board actually armed; report unwanted actions per actual armed window and failed wakes separately. Keep the planned five trials visible. 5 s is our observation rule, not an ESP-SR timeout. Press → to fill the grid with an example result.<br><b>Why a new person:</b> both partners tuned the commands; the new person was not used during tuning. (Whether similar voices were in Espressif's training data is unknown.)<br>Stagger speaking turns between stations so neighbours do not trigger each other.<br><b>Bridge:</b> "What do we try before the final test?"</aside>
 </section>
 
 <section class="slide" id="lab-d" data-part="Lab D · 13 min" data-src="[1]" data-title="Lab D: challenge">
@@ -416,7 +416,7 @@
     <div class="card" data-anim="up" data-delay=".2"><div class="num">3</div><p style="margin-top:10px">Why 32-bit from the mic but 16-bit to ESP-SR?</p><p class="small step">→ mic sends 24 bits in 32-bit slots; ESP-SR wants 16-bit</p></div>
     <div class="card" data-anim="up" data-delay=".25"><div class="num">4</div><p style="margin-top:10px">Why test random speech and noise?</p><p class="small step">→ unwanted actions can happen in ordinary speech and noise, not only when we try to fool it</p></div>
     <div class="card" data-anim="up" data-delay=".3"><div class="num">5</div><p style="margin-top:10px">4 of 20 tries missed, 2 false actions in 5 min. Report it.</p><p class="small step">→ 4/20 = 20 % missed · 2 per 5 minutes</p></div>
-    <div class="card" data-anim="up" data-delay=".35"><div class="num">6</div><p style="margin-top:10px">After a command or timeout, what happens? What could a second sensor check before action?</p><p class="small step">→ back to wake mode, colour kept · e.g. a gesture opens a short voice window</p></div>
+    <div class="card" data-anim="up" data-delay=".35"><div class="num">6</div><p style="margin-top:10px">After a command or timeout, what happens? What could a second sensor check before action?</p><p class="small step">→ back to wake mode, colour kept · e.g. the distance sensor: is someone near?</p></div>
   </div>
   <aside class="notes">Reveal answers with → after students compared. Team hand-in: frozen sketch, 4-action table, test sheet with denominators, one limitation, one Day 6 idea.</aside>
 </section>
@@ -424,10 +424,10 @@
 <section class="slide dark" id="next" data-part="Next" data-title="Next: vision">
   <div class="kicker" data-anim="fade">Tomorrow · Day 5</div>
   <h1 data-anim="up" style="font-size:96px">The board <em>sees</em></h1>
-  <p class="lead" data-anim="up" data-delay=".2" style="max-width:1100px">Day 3 moved, Day 4 heard. Tomorrow the camera: <b>pixels → model → decision</b>. Day 6 combines senses: e.g. <b>a gesture opens the voice window</b>.</p>
+  <p class="lead" data-anim="up" data-delay=".2" style="max-width:1100px">Day 3 moved, Day 4 heard. Tomorrow the camera: <b>pixels → model → decision</b>. Day 6 combines two senses: <b>a model + the distance sensor</b>.</p>
   <div class="map" data-anim="fade" data-delay=".4" style="margin-top:60px"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="done">3 Motion</span><span class="done">4 Sound</span><span class="here">5 Vision</span><span>6 Project</span></div>
   <div class="turntable" data-anim="zoom" data-delay=".4" data-sprite="../../assets/3d/esp32-turn.webp" data-frames="36" data-cols="6" data-spin="8" style="position:absolute;right:160px;top:540px;width:400px;height:400px"></div>
-  <aside class="notes"><b>Bring tomorrow:</b> the same kit; the camera is already on the board. Keep the mic wired if you want to try a Day 6 combination (IMU 41/42 + mic 1/47/21 fit together).</aside>
+  <aside class="notes"><b>Bring tomorrow:</b> the same kit; the camera is already on the board. Unplug the microphone after class: Day 6 needs pins 47 and 21 for the distance sensor.</aside>
 </section>
 
 <!-- ===================== APPENDIX ===================== -->
@@ -445,7 +445,7 @@
     <tr><td>Servo twitches / LED 2 odd</td><td>Day 3 servo still on GPIO 2</td><td>Unplug the servo signal</td></tr>
     <tr><td>Upload: "Access is denied" or COM number changes</td><td>Serial Monitor holds the port; two USB sockets</td><td>Close the Serial Monitor; use the labelled socket</td></tr>
   </table>
-  <aside class="notes">From our own Day 4 troubleshooting log (25 items) and Codex review. Partition facts [7]; mic facts [11].</aside>
+  <aside class="notes">From our own Day 4 troubleshooting log (25 items). Partition facts [7]; mic facts [11].</aside>
 </section>
 
 <section class="slide" id="pins" data-appendix data-part="Appendix" data-src="[11]" data-title="Pins">
@@ -454,7 +454,7 @@
     <table class="t" style="font-size:23px"><tr><th>Pin</th><th>Day 4 job</th><th>Unplug first</th></tr>
       <tr><td>GPIO 1</td><td>mic SCK</td><td>Day 1 button</td></tr><tr><td>GPIO 47</td><td>mic WS</td><td>Day 1 TRIG</td></tr><tr><td>GPIO 21</td><td>mic SD</td><td>Day 1 ECHO divider</td></tr>
       <tr><td>GPIO 2</td><td>listening LED (onboard)</td><td>Day 3 servo signal</td></tr><tr><td>GPIO 48</td><td>RGB light (onboard)</td><td>—</td></tr></table>
-    <div class="card"><h3>Day 6 combination that fits</h3><p>IMU (SDA 41, SCL 42) + mic (1, 47, 21) + RGB 48: no pin moves. A servo on GPIO 2 returns only if the listening LED is dropped.</p></div>
+    <div class="card"><h3>Own project after the workshop</h3><p>IMU (SDA 41, SCL 42) + mic (1, 47, 21) + RGB 48: no pin moves. A servo on GPIO 2 returns only if the listening LED is dropped.</p></div>
   </div>
   <aside class="notes">Pin plan for the whole course: see Day 3 appendix "pins".</aside>
 </section>
@@ -462,7 +462,7 @@
 <section class="slide" id="ei-backup" data-appendix data-part="Appendix" data-src="[13] [16]" data-title="Backup plan">
   <div class="kicker">If ESP-SR fails the rehearsal</div><h2 style="font-size:52px">Backup: an <em>Edge Impulse</em> keyword model</h2>
   <ul class="dots mt"><li>Prepared trainer project: keyword, <b>noise</b> and <b>unknown</b> classes [13]</li><li>Arduino library export, same INMP441 wiring</li><li>Use only a prepared, rehearsed EI build. Record its vocabulary, acquisition timing and action rule.</li><li>No wake stage → wake measures N/A; replace the no-wake trap with five non-target inputs. Keep correct / missed / wrong / unwanted-action counts with real denominators.</li></ul>
-  <p class="note">04_keyword_test records, then classifies, with gaps. It does not establish continuous listening or a twice-and-rearm action rule. Rehearse a complete alternative before class and update its slides and test sheet.</p>
+  <p class="note">Rehearse the whole alternative before class: continuous listening, the action rule, its slides and its test sheet.</p>
   <aside class="notes">Decision made before class, not during. EI transfer learning for keywords [16].</aside>
 </section>
 

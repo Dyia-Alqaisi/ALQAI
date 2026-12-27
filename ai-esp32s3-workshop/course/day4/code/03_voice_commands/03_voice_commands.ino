@@ -24,8 +24,9 @@ const int PIN_LISTEN = 2;        // onboard small LED = "I'm listening for a com
 I2SClass i2s;
 
 // 1) One ID per ACTION (what the board does)
-enum { ACT_RED, ACT_GREEN, ACT_BLUE, ACT_OFF };
-const char *ACT_NAME[] = {"red", "green", "blue", "off"};
+//    WHY "= 1": Espressif's MultiNet docs say command IDs start from 1, never 0.
+enum { ACT_RED = 1, ACT_GREEN, ACT_BLUE, ACT_OFF };
+const char *ACT_NAME[] = {"none", "red", "green", "blue", "off"};
 
 // 2) The sentences that trigger each action. Plain English, 2–6 words, no digits.
 //    Lab C: change ONE sentence or add ONE extra sentence (alias) for an action.
