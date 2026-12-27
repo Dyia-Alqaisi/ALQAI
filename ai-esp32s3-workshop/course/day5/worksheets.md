@@ -31,7 +31,7 @@
 <h2>Lab 1 · Camera check (WHY: prove the input before any AI)</h2>
 <table>
 <tr><th style="width:60%">Check</th><th>✓ / note</th></tr>
-<tr><td>Upload settings: ESP32S3 Dev Module, OPI PSRAM, 16MB</td><td></td></tr>
+<tr><td>Upload settings: ESP32S3 Dev Module, OPI PSRAM, 16MB, partition <b>16M Flash (3MB APP/9.9MB FATFS)</b></td><td></td></tr>
 <tr><td>Serial Monitor closed before connecting the collector</td><td></td></tr>
 <tr><td>Collector shows READY · 320 × 240 JPEG</td><td></td></tr>
 <tr><td>One servo picture saved and <b>opened</b> from the file</td><td></td></tr>
@@ -109,6 +109,7 @@
 <tr><th>prepare ms</th><th>DSP ms</th><th>classify ms</th><th>total ms</th><th>internal free / PSRAM free after 1st inference</th></tr>
 <tr class="live"><td></td><td></td><td></td><td></td><td></td></tr>
 </table>
+<p>The total does not include printing and the 100 ms pause. From showing the object to the light (phone stopwatch): ______ s</p>
 <h2>Live trials (label correct? LED correct?)</h2>
 <table class="live">
 <tr><th>Condition</th><th>servo</th><th>sonar</th><th>background</th></tr>
@@ -116,7 +117,7 @@
 <tr><td>Other team's object · 3 tries each</td><td>__/3 · __/3</td><td>__/3 · __/3</td><td>—</td></tr>
 <tr><td>Empty scene / unrelated objects · 3</td><td colspan="3">LED stayed off: __/3</td></tr>
 </table>
-<h2>One failure and what data might fix it</h2>
+<h2>One failure we saw (or "none in ___ tries") and what data to add</h2>
 <div class="answer"></div>
 </div>
 <div>

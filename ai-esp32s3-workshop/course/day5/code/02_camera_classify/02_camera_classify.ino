@@ -73,7 +73,7 @@ static bool modelMatches() {
   }
   // WHY: check the function before interpreting its config as an Image config.
   // WHY: current EI exports define ei_dsp_blocks as a POINTER plus ei_dsp_blocks_size,
-  // so sizeof() cannot count the blocks (Claude check against a 2026 export).
+  // so sizeof() cannot count the blocks (checked against a 2026 export).
   if (ei_dsp_blocks_size != 1 ||
       ei_dsp_blocks[0].extract_fn != extract_image_features || !ei_dsp_blocks[0].config) {
     stopWith("Expected one Image processing block."); return false;

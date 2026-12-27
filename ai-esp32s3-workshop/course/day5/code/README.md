@@ -22,7 +22,7 @@ At start the sketch checks: camera model, 96 × 96 input, one RGB image block, l
 1. Edge Impulse → Deployment → Arduino library → **Quantized (int8)** → Build.
 2. Arduino IDE → Sketch → Include Library → Add .ZIP Library. If the trainer reference library with the same name is installed, replace it first and check that Arduino uses YOUR library.
 3. If your project is not named `servo_sonar`, change line 3: `#include <YOUR_PROJECT_inferencing.h>`.
-4. Known sample (trainer helps): paste 9,216 raw packed RGB features of one **validation** picture into `known_sample.h`, set `KNOWN_SAMPLE_IS_PLACEHOLDER = false`, send `k`, compare all three scores with Studio's INT8 result. A placeholder cannot pass.
+4. Known sample: open `../known_sample_maker.html`, paste the raw features of one **validation** picture, download `known_sample.h` into the sketch folder, send `k`, compare all three scores with Studio's INT8 result. A placeholder cannot pass.
 
 ## Changing camera orientation
 If pictures are upside-down or mirrored, edit `set_vflip` / `set_hmirror` in **every** copy of `camera_setup.h`, then re-collect.

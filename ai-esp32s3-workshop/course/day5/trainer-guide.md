@@ -6,7 +6,7 @@ Reference numbers [1]–[16] match the deck's reference slides.
 
 ## 1. Before the session
 
-### Preflight — prepare eight stations
+### Preflight — prepare seven stations plus one spare
 
 | Check | Item — WHY |
 |---|---|
@@ -14,7 +14,7 @@ Reference numbers [1]–[16] match the deck's reference slides.
 | □ | Arduino IDE with **Espressif core 3.3.8** (frozen); copy `01_camera_capture`, `02_camera_classify` and `collector.html` — WHY: the camera code and the EI library were checked on this core. |
 | □ | Board **ESP32S3 Dev Module**, **OPI PSRAM**, **16MB**, partition **16M Flash (3MB APP/9.9MB FATFS)** — WHY: the camera frame buffer and the 230 KB decoded picture live in PSRAM. |
 | □ | Label the working USB socket and its **USB CDC On Boot** setting; the collector's speed menu must match `Serial.begin(921600)` — WHY: a mismatched socket or speed gives "no READY". |
-| □ | Open `collector.html` in **Chrome or Edge** on every laptop (file opened locally is fine) and press **Enter DEMO** once — WHY: confirms Web Serial support and the page before class. |
+| □ | Open `collector.html` in **Chrome or Edge** on every laptop (file opened locally is fine) press **Enter DEMO** once, then **connect a real board**, get READY and save one JPEG — WHY: DEMO checks only the page; a real capture checks Web Serial, driver and cable. |
 | □ | Each team has an Edge Impulse account (free) or a shared trainer project per team, created before class — WHY: sign-up e-mails can take minutes. |
 | □ | Precompile `02_camera_classify` with the **trainer reference library** on every laptop — keep the reference ZIP available; before installing a team export with the same library name, replace the installed reference copy and verify Arduino selects the team's library (otherwise installation can fail or the wrong model compiles) — WHY: the first EI library compile can take 10–25 minutes; a warm cache cuts Lab 3. |
 | □ | Prepare the **fallback dataset** (150 images, same classes) and the **trainer reference library** (`servo_sonar_inferencing`) — WHY: a team whose collection or training fails still deploys and tests. |
@@ -29,13 +29,13 @@ Run the whole path once on one station, end to end, and keep the evidence:
 2. Unplug the cable during a burst: the collector reports a failure and **does not count** a partial picture. WHY: proves the transfer checks (length, footer, CRC).
 3. Largest expected scene (busy background): note the biggest JPEG size; it must stay below 64 KiB. WHY: larger frames are rejected by design.
 4. Orientation and colour: photograph a **red card** and a **blue card**. Upside-down or mirrored → change `set_vflip`/`set_hmirror` in `camera_setup.h` (all copies). Red and blue swapped on the board → check the BGR→RGB line in `cropAndResize()`. WHY: the training images and the board must see the same picture.
-5. Train the reference project with the deck's settings; export **Quantized (int8)**; put one validation picture's 9,216 raw packed RGB features into `known_sample.h`, set `KNOWN_SAMPLE_IS_PLACEHOLDER = false`, and confirm the board's `k` result matches Studio's INT8 result within a small tolerance. WHY: separates model/runtime problems from camera problems.
+5. Train the reference project with the deck's settings; export **Quantized (int8)**; make `known_sample.h` from one validation picture with `known_sample_maker.html`, and confirm the board's `k` result matches Studio's INT8 result within a small tolerance. WHY: separates model/runtime problems from camera problems. Then hold the same object in the square and compare the live picture with Studio (crop, direction, red/blue): the known sample does not test the camera path.
 6. Run `02_camera_classify` for 10 minutes: no resets, no STOP line, `median10` line printed. Record prepare / DSP / classify / total ms and the RAM lines. WHY: the timing slide uses your real numbers, not the deck's example.
 
 ### Experiment rules
 
 - **Objects only.** No faces or people, no screens, no papers with names, in any picture, including the background. WHY: privacy, and pictures are uploaded to Edge Impulse's cloud [4][14].
-- **Same plan for every class**: both backgrounds and the light change appear in servo, sonar **and** background. WHY: otherwise the model can learn "white paper = servo" (shortcut learning, the Day 3 fan lesson).
+- **Same plan for every class**: both backgrounds and the light change appear in servo, sonar **and** background. WHY: otherwise the model can learn "white paper = servo" (shortcut learning, Day 2: "blue = Zib").
 - **Test is a separate session**: new position or light, captured after training data, uploaded as **Test**, opened **once** after freezing. WHY: burst pictures look alike; a random split would be too easy [3].
 - **Keep the collector's original QVGA JPEG.** The square on the preview is a guide; Edge Impulse does the crop (Fit shortest axis) [11].
 
@@ -53,7 +53,7 @@ Run the whole path once on one station, end to end, and keep the evidence:
 | 88–103 / 15 | `results`, `export`, `known-sample`, `match` | Read the matrix, freeze, run Test once, export INT8, start the compile — separate development from assessment. | Start compiles early; they are slow. |
 | 103–133 / 30 | `lab-3`, `policy` | Known sample → live scores → enable LED — isolate runtime and camera problems. | Teams with a failed model use the reference library. |
 | 133–158 / 25 | `lab-4` | Measure 10 cycles; new background; borrowed objects; one failure — test practical limits. | Pair teams for object swaps. |
-| 158–168 / 10 | `fomo` | Compare scene labels with centroids and counts — when a classifier is not enough. | Live FOMO demo with the prepared model. |
+| 158–168 / 10 | `fomo` | Compare scene labels with centroids and counts — when a classifier is not enough. | Live FOMO demo with the prepared model. **Optional:** if any team has no working deployment at minute 158, use 158–175 to fix it. |
 | 168–175 / 7 | `emotioncam` | Pipeline, ~3 s inference, one-person data — responsible claims about people. | Show the approved recording only. |
 | 175–180 / 5 | `exit`, `next` | Six answers; Day 6 proposal — prepare the next build. | Collect hand-ins. |
 | **Total** | **180 minutes including the 10-minute break** | | |
@@ -77,7 +77,7 @@ A picture is a grid of numbers: each pixel has Red, Green, Blue values 0–255. 
 "Fit shortest axis" keeps the centre 240 × 240 and resizes it to 96 × 96; "Squash" squeezes the whole frame [11]. **Do:** toggle both buttons — the servo gets thinner with Squash. **Say:** "Keep the object inside the square." **Bridge:** "How do 96 × 96 pixels become 'servo 0.93'?"
 
 #### `transfer`
-Transfer learning reuses MobileNetV1 trained on many photos; only a small new last layer learns our three classes [1]. "Edges → shapes → parts" is the usual simplified picture of CNN layers [13]. **Say:** "We have 40 photos per class, not millions." Accuracy on our board is not promised by the docs: we measure it. **Bridge:** "What kind of answer does this model give?"
+Transfer learning reuses MobileNetV1 pretrained on ImageNet (over a million photos); only a small new last layer learns our three classes [1]. "Edges → shapes → parts" is the usual simplified picture of CNN layers [13]. **Say:** "We have 40 photos per class, not a million." Accuracy on our board is not promised by the docs: we measure it. **Bridge:** "What kind of answer does this model give?"
 
 #### `task`
 Classification = one label per picture. Detection = boxes. FOMO = centre dots, count, no size [6]. **Ask:** "Two servos in view?" (Still just "servo".) **Bridge:** "Can our board give us useful pictures?"
@@ -140,18 +140,18 @@ Training pool 40 per class, split by Studio into a learning subset and a validat
 3. Generate features; look at a few processed images. **WHY:** catch a wrong crop before training.
 4. Start training (it runs during the break). **WHY:** training takes minutes.
 
-**INT8 in one line:** 8-bit numbers instead of 32-bit, about 4× smaller, a little less exact [5].
+**INT8 in one line:** 8-bit numbers instead of 32-bit: the stored weights get about 4× smaller, a little less exact [5]. Picture buffers and the rest of the program do not shrink.
 
 ### 88–103 — Evidence and export
 
 #### `results`
-Read the validation confusion matrix first (actual ↓, predicted →). Then **freeze** the model and run Model testing **once**. Report correct/30 **and** per class. Example: 27/30, but background 8/10: two backgrounds were labelled servo. They could produce a false green light if servo scores reach 0.80 on two consecutive live frames. After Test results change the model, those pictures are no longer a fair test.
+Read the validation confusion matrix first (actual ↓, predicted →). Then **freeze** the model, select **Quantized (int8)** in Model testing (off by default: settings menu beside Classify all) and run it **once**. **WHY:** it is the version we deploy. Report correct/30 **and** per class. Example: 27/30, but background 8/10: two backgrounds were labelled servo. They could produce a false green light if servo scores reach 0.80 on two consecutive live frames. After Test results change the model, those pictures are no longer a fair test.
 
 #### `export`
 Deployment → Arduino library → Quantized (int8) → Sketch → Include Library → Add .ZIP. Header `servo_sonar_inferencing.h` if the project is named servo_sonar; otherwise change the `#include` (comment at the top of the sketch). Start the compile now.
 
 #### `known-sample`
-Before compiling, the trainer helps each team replace the placeholder with 9,216 raw packed RGB features from a validation picture, compares that picture in Studio with the team's frozen INT8 model and records all three scores. Set `KNOWN_SAMPLE_IS_PLACEHOLDER = false`, upload, send **k**, compare. A placeholder cannot pass this checkpoint. **WHY:** this checks the exported runtime on identical input [5]. Matching scores support correct deployment for this sample; live failures may still involve the model, scene, camera or preprocessing. The packed signal is one `0xRRGGBB` value per pixel, 9,216 values [12]. With the placeholder pattern the line says `PLACEHOLDER PATTERN, no accuracy claim` — it cannot pass the checkpoint.
+Before compiling: open `known_sample_maker.html` → paste the raw features of one validation picture from Studio → check the preview → type the three INT8 scores → **Download** → put `known_sample.h` in the sketch folder. Upload, send **k**, compare. A placeholder cannot pass this checkpoint. **WHY:** this checks the exported runtime on identical input [5]. Matching scores support correct deployment for this sample; live failures may still involve the model, scene, camera or preprocessing. The packed signal is one `0xRRGGBB` value per pixel, 9,216 values [12]. With the placeholder pattern the line says `PLACEHOLDER PATTERN, no accuracy claim` — it cannot pass the checkpoint.
 
 #### `match`
 Crop x 40…279, y 0…239 → 240 × 240 → 96 × 96; not mirrored; R G B order (red/blue card test); 96 × 96. The sketch checks at start: camera model, 96 × 96, one RGB Image block, three labels by name, INT8, not object detection. A mismatch prints `STOP: …` with the expected configuration and keeps the LED off. Startup checks cannot verify crop, orientation or colours: students check those with the saved picture and red/blue cards.
@@ -174,7 +174,7 @@ servo ≥ 0.80 twice in a row → green; sonar ≥ 0.80 twice → blue; first qu
 2. Three new placements per class on a **new background**. **WHY:** did it learn the desk?
 3. Three tries with **another team's** servo and sonar. **WHY:** a different object of the same kind.
 4. Empty scenes and unrelated objects. **WHY:** no light by mistake.
-5. Write down **one failure** and what data might fix it. **WHY:** repairs must follow evidence.
+5. Write down **one failure you saw** and what data might fix it. None? Write "none in ___ tries" and one condition you did not test. **WHY:** repairs must follow evidence.
 
 Allocation: 7 min measuring, 12 min trials, 6 min reporting. Record **label correct** and **LED correct** separately. RAM lines: internal free and PSRAM free are separate numbers; they are snapshots, not peak use.
 
@@ -189,7 +189,7 @@ Grid of cells, each asks "is an object centre here?" Count = number of dots; no 
 ### 175–180 — Exit and bridge
 
 #### `exit` — expected essentials
-1. No: one label per picture; counting needs FOMO. 2. Centre 240 × 240, then 96 × 96. 3. Burst pictures look alike; the test must be new. 4. prepare (and total). 5. servo ≥ 0.80 twice; off when unsure, background or error. 6. Objects only; one-person data, label ≠ feeling.
+1. No: one label per picture; counting needs a detector, for example FOMO (centre points) or boxes. 2. Centre 240 × 240, then 96 × 96. 3. Burst pictures look alike; the test must be new. 4. prepare (and total). 5. servo ≥ 0.80 twice; off when unsure, background or error. 6. Objects only; one-person data, label ≠ feeling.
 
 **Team hand-in:** Test result /30 per class, measurement row, one failure + repair idea, Day 6 proposal.
 

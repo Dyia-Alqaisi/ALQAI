@@ -17,9 +17,9 @@
 | [13] | Stanford CS231n — Understanding CNNs. https://cs231n.github.io/understanding-cnn/ | Layers learn edges → shapes → parts (simplified) → `transfer` |
 | [14] | Harvard TinyML (CRESTLEX). https://tinyml.seas.harvard.edu/CRESTLEX3/ | Responsible data collection; benchmark for course structure → `responsible` |
 | [15] | ALQ-AI — EmotionCam project notes (internal, 2026). | MobileNetV2 α0.50, 128×128 RGB, SD → PSRAM, ~3 s per picture → `emotioncam` |
-| [16] | Coursera / Edge Impulse — Computer Vision with Embedded ML. https://www.coursera.org/learn/computer-vision-with-embedded-machine-learning | Benchmark: collect → train → deploy → test sequence for image classification |
+| [16] | Coursera / Edge Impulse — Computer Vision with Embedded ML. https://www.coursera.org/learn/computer-vision-with-embedded-machine-learning | Benchmark: collect → train → deploy → test sequence for image classification. That course is much wider; today is one guided classification pipeline, and detection (FOMO) is only a demo |
 
 ## Code sources
-- `01_camera_capture`, `02_camera_classify`, `collector.html`, `camera_setup.h`, `known_sample.h`: written for this course (Codex implementation of the agreed spec; Claude review). Fix by Claude: `ei_dsp_blocks` is a pointer in current EI exports, so the block count uses `ei_dsp_blocks_size`.
+- `01_camera_capture`, `02_camera_classify`, `collector.html`, `camera_setup.h`, `known_sample.h`: written for this course. Note: `ei_dsp_blocks` is a pointer in current Edge Impulse exports, so the block count uses `ei_dsp_blocks_size`.
 - Verified: `01_camera_capture` compiles on core 3.3.8 (370,385 bytes); the collector passed a fake-serial protocol test (10 frames counted, corrupted CRC rejected, ZIP + manifest valid).
 - Not verified without hardware: real camera colours/orientation, transfer speed, model accuracy, timing.

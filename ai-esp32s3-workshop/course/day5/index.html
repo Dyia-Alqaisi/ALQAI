@@ -96,7 +96,7 @@
       <rect x="260" y="90" width="150" height="260" rx="14" fill="#16337A"/><text x="335" y="210" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">edges</text><text x="335" y="240" text-anchor="middle" font-size="18" fill="#A8D8F7">lines</text>
       <rect x="440" y="110" width="150" height="220" rx="14" fill="#16337A"/><text x="515" y="215" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">shapes</text><text x="515" y="245" text-anchor="middle" font-size="18" fill="#A8D8F7">corners, circles</text>
       <rect x="620" y="130" width="150" height="180" rx="14" fill="#16337A"/><text x="695" y="220" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">parts</text><text x="695" y="250" text-anchor="middle" font-size="18" fill="#A8D8F7">textures</text>
-      <text x="515" y="390" text-anchor="middle" font-size="24" font-weight="700" fill="#16337A">🔒 learned from millions of photos (kept)</text>
+      <text x="515" y="390" text-anchor="middle" font-size="24" font-weight="700" fill="#16337A">🔒 learned from over a million photos (kept)</text>
     </g>
     <rect x="860" y="150" width="190" height="140" rx="14" fill="#1E9E6A"/><text x="955" y="215" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">new layer</text><text x="955" y="248" text-anchor="middle" font-size="19" fill="#fff">trained today</text>
     <g font-size="26" font-weight="700"><rect x="1150" y="70" width="300" height="70" rx="14" fill="#E3F6EE"/><text x="1170" y="115" fill="#1E9E6A">servo   0.93</text>
@@ -106,10 +106,10 @@
   </svg>
   <div class="cols-3 mt">
     <div class="card step" data-anim="up"><h3>MobileNetV1 α0.1</h3><p>A small vision model made for phones and chips.</p></div>
-    <div class="card step" data-anim="up"><h3>Why reuse?</h3><p>We have 40 photos per class, not millions.</p></div>
+    <div class="card step" data-anim="up"><h3>Why reuse?</h3><p>We have 40 photos per class, not a million.</p></div>
     <div class="card ok step" data-anim="up"><h3>Scores add to 1</h3><p>Same idea as Day 3's gesture scores.</p></div>
   </div>
-  <aside class="notes">EI transfer learning (images): starts from a pretrained MobileNet and trains a new final layer on our classes; MobileNetV1 α0.1 at 96×96 is listed as a small option for RGB or grayscale [1]. The "edges → shapes → parts" picture is the usual simplified explanation of CNN layers [13].<br>Accuracy on our board is NOT guaranteed by the docs: we measure it.<br><b>Bridge:</b> "What kind of answer does this model give?"</aside>
+  <aside class="notes">EI transfer learning (images): starts from a MobileNet pretrained on ImageNet (over a million labelled photos) and trains a new final layer on our classes; MobileNetV1 α0.1 at 96×96 is listed as a small option for RGB or grayscale [1]. <b>Say:</b> "A filter is a small window that slides over the picture and lights up when it finds its pattern, for example an edge. Later layers combine small patterns into bigger ones." The "edges → shapes → parts" picture is the usual simplified explanation of CNN layers [13].<br>Accuracy on our board is NOT guaranteed by the docs: we measure it.<br><b>Bridge:</b> "What kind of answer does this model give?"</aside>
 </section>
 
 <section class="slide" id="task" data-part="Part 2 · The model" data-src="[6]" data-title="Classify vs detect">
@@ -120,7 +120,7 @@
     <div class="card" data-anim="up" data-delay=".2"><h3>Detection</h3><svg viewBox="0 0 300 200" style="width:100%;height:200px"><rect x="10" y="10" width="280" height="180" rx="12" fill="#F6F9FD" stroke="#D3E4F5" stroke-width="3"/><rect x="40" y="50" width="90" height="80" fill="none" stroke="#2B94EF" stroke-width="4"/><rect x="170" y="90" width="90" height="80" fill="none" stroke="#2B94EF" stroke-width="4"/><text x="45" y="44" font-size="20" fill="#1E4FA8">servo</text><text x="175" y="84" font-size="20" fill="#1E4FA8">servo</text></svg><p>Where, and how many? (boxes)</p></div>
     <div class="card" data-anim="up" data-delay=".3"><h3>FOMO</h3><svg viewBox="0 0 300 200" style="width:100%;height:200px"><rect x="10" y="10" width="280" height="180" rx="12" fill="#F6F9FD" stroke="#D3E4F5" stroke-width="3"/><circle cx="85" cy="90" r="14" fill="#2B94EF"/><circle cx="215" cy="130" r="14" fill="#2B94EF"/></svg><p>Centre dots: where + count, no size</p></div>
   </div>
-  <div class="banner step" data-anim="up">Two servos in view? Our classifier still says just <b>"servo"</b>. Counting needs FOMO (demo at the end).</div>
+  <div class="banner step" data-anim="up">Two servos in view? Our classifier still says just <b>"servo"</b>. Counting needs a <b>detector</b>, such as FOMO.</div>
   <aside class="notes">FOMO outputs object centroids on a grid, useful for location and counting, not sizes [6].<br><b>Bridge:</b> "Can our board give us useful pictures?"</aside>
 </section>
 
@@ -148,7 +148,7 @@
   <h2 data-anim="up">Get <em>one real picture</em> from your board</h2>
   <div class="cols-2 mt">
     <div class="card" data-anim="left" data-delay=".2"><h3>Steps</h3><ol class="steps3">
-      <li class="step">Upload <b>01_camera_capture</b> (OPI PSRAM, 16MB)<span class="why">Why: the camera needs PSRAM for its picture buffer.</span></li>
+      <li class="step">Tools → Partition: <b>16M Flash (3MB APP/9.9MB FATFS)</b>, OPI PSRAM. Upload <b>01_camera_capture</b><span class="why">Why: yesterday's speech partition is still selected; the camera needs PSRAM.</span></li>
       <li class="step"><b>Close</b> Serial Monitor, open <b>collector.html</b> in Chrome<span class="why">Why: only one program can own the port.</span></li>
       <li class="step">Connect → check "READY 320 240"<span class="why">Why: proves camera, size and connection before ML.</span></li>
       <li class="step">Servo inside the square → Capture → download → <b>open the file</b><span class="why">Why: a preview is not proof that saving works.</span></li>
@@ -191,7 +191,7 @@
     <tr class="step"><td><b>C</b></td><td>background 2</td><td>turn + distance</td></tr>
     <tr class="step"><td><b>D</b></td><td>new light (lamp / window)</td><td>same kinds of changes</td></tr></table>
   <div class="banner step" data-anim="up">If only servos are photographed on the white paper, the model may learn <b>"white paper = servo"</b>. Same backgrounds for <b>all</b> classes.</div>
-  <aside class="notes">Matched conditions across classes prevent shortcut learning (the Day 3 "fan" lesson). Hands out of the picture, or in all classes equally.<br><b>Bridge:</b> "Which pictures must the model never see while training?"</aside>
+  <aside class="notes">Matched conditions across classes prevent shortcut learning (Day 2: "blue = Zib"). Hands out of the picture, or in all classes equally.<br><b>Bridge:</b> "Which pictures must the model never see while training?"</aside>
 </section>
 
 <section class="slide" id="splits" data-part="Part 3 · Data" data-src="[3] [4]" data-title="Splits">
@@ -277,8 +277,8 @@
       <ul class="dots"><li class="step">Per class: servo 9/10 · sonar 10/10 · background <b>8/10</b></li><li class="step">2 backgrounds called "servo" → a false green light <b>could</b> happen if servo reaches 0.80 twice in a row live</li><li class="step">10 per class = a rough estimate, not a guarantee</li></ul>
     </div>
   </div>
-  <div class="banner step" data-anim="up">Freeze the model, <b>then</b> run Test once. Report <b>correct / 30</b> and per class.</div>
-  <aside class="notes">Validation (during training) guides changes; Test (sealed) is evaluated once after freezing. Example numbers for teaching.<br><b>Ask:</b> "Which mistake is worse for our LED: servo→sonar or background→servo?"<br><b>Bridge:</b> "How does the model reach our board?"</aside>
+  <div class="banner step" data-anim="up">Freeze the model, choose <b>Quantized (int8)</b>, <b>then</b> run Test once. Report <b>correct / 30</b> and per class.</div>
+  <aside class="notes">Validation (during training) guides changes; Test (sealed) is evaluated once after freezing. In Model testing, int8 is off by default: enable it in the settings menu beside "Classify all", then select it. It is the model we deploy. Example numbers for teaching.<br><b>Ask:</b> "Which mistake is worse for our LED: servo→sonar or background→servo?"<br><b>Bridge:</b> "How does the model reach our board?"</aside>
 </section>
 
 <section class="slide" id="export" data-part="Part 5 · Deploy" data-src="[5]" data-title="Export">
@@ -304,9 +304,9 @@
       <rect x="330" y="210" width="230" height="80" rx="14" fill="#fff" stroke="#D3E4F5" stroke-width="3"/><text x="445" y="260" text-anchor="middle" font-size="22" font-weight="700" fill="#0B1F4B">chip: servo 0.90</text>
       <text x="610" y="170" font-size="44" font-weight="700" fill="#1E9E6A">≈ ✓</text><text x="610" y="210" font-size="22" fill="#5E6F92">export matches</text>
     </svg>
-    <ul class="dots" style="flex:1" data-anim="up" data-delay=".3"><li>Paste one validation picture's 9,216 raw features into <b>known_sample.h</b> (trainer helps)</li><li>Send <b>k</b>: compare all three scores with Studio (INT8)</li><li>Match → deployment works for this sample. Live failures can still be model, scene, camera or crop.</li></ul>
+    <ul class="dots" style="flex:1" data-anim="up" data-delay=".3"><li>Paste one validation picture's raw features into <b>known_sample_maker.html</b>; it writes <b>known_sample.h</b> for you</li><li>Send <b>k</b>: compare all three scores with Studio (INT8)</li><li>Match → deployment works for this sample. Live failures can still be model, scene, camera or crop.</li></ul>
   </div>
-  <aside class="notes">EI's static-buffer test: paste a sample's raw features and compare with Studio [5]. The image signal is one packed 0xRRGGBB value per pixel (9,216 values for 96×96) [12].<br>Before compiling, the trainer helps each team replace the placeholder with 9,216 raw packed RGB features from a validation picture (Studio: raw features), compares that picture in Studio with the frozen INT8 model and records all three scores. Set KNOWN_SAMPLE_IS_PLACEHOLDER=false. A placeholder cannot pass this checkpoint.<br><b>Bridge:</b> "What must the live camera input match?"</aside>
+  <aside class="notes">EI's static-buffer test: paste a sample's raw features and compare with Studio [5]. The image signal is one packed 0xRRGGBB value per pixel (9,216 values for 96×96) [12].<br><b>Do, before compiling:</b> open known_sample_maker.html, paste the raw features of one validation picture, check that the preview shows the right object, type the three INT8 scores from Studio, download known_sample.h into the sketch folder. No typing of thousands of numbers.<br><b>Limit:</b> this checks the exported model only, not capture and crop; "match" (next slide) covers those. A placeholder cannot pass this checkpoint.<br><b>Bridge:</b> "What must the live camera input match?"</aside>
 </section>
 
 <section class="slide" id="match" data-part="Part 5 · Deploy" data-src="[11] [12]" data-title="Match the input">
@@ -364,9 +364,9 @@
       <li>3 new placements per class on a <b>new background</b><span class="why">Why: did it learn the desk?</span></li>
       <li>3 tries with <b>another team's</b> servo and sonar<span class="why">Why: a different object of the same kind.</span></li>
       <li>Empty scenes + unrelated objects<span class="why">Why: no light by mistake.</span></li>
-      <li>Write down <b>one failure</b> + what data might fix it<span class="why">Why: repairs should follow observed failures.</span></li></ol></div>
+      <li>Write down <b>one failure</b> you saw (or "none in __ tries") + what data to add<span class="why">Why: repairs should follow observed failures.</span></li></ol></div>
   </div>
-  <aside class="notes"><b>Timing:</b> 7 min measuring, 12 min trials, 6 min reporting. Example ms values are illustrative: students record their own.<br>Median of 10 = average of 5th and 6th sorted values. Record label correct and LED correct separately.<br><b>Bridge:</b> "What if we need where things are, or how many?"</aside>
+  <aside class="notes"><b>Timing:</b> 7 min measuring, 12 min trials, 6 min reporting. Example ms values are illustrative: students record their own.<br>Median of 10 = average of 5th and 6th sorted values. Record label correct and LED correct separately. The total does not include printing and the 100 ms pause, so the time a person feels is longer. Never invent a failure: "none in 21 tries" is a valid result.<br><b>Bridge:</b> "What if we need where things are, or how many?"</aside>
 </section>
 
 <section class="slide" id="fomo" data-part="Part 6 · Beyond" data-src="[6]" data-title="FOMO demo">
@@ -402,7 +402,7 @@
   <div class="kicker" data-anim="fade">Exit ticket · 5 min · short answers on the worksheet</div>
   <h2 data-anim="up">Explain it in <em>your own words</em></h2>
   <div class="cols-3 mt">
-    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><p style="margin-top:10px">Can our classifier find two servos? Why?</p><p class="small step">→ no: one label per picture; counting needs FOMO</p></div>
+    <div class="card" data-anim="up" data-delay=".1"><div class="num">1</div><p style="margin-top:10px">Can our classifier find two servos? Why?</p><p class="small step">→ no: one label per picture; counting needs a detector, e.g. FOMO</p></div>
     <div class="card" data-anim="up" data-delay=".15"><div class="num">2</div><p style="margin-top:10px">What does Fit shortest axis do to 320×240?</p><p class="small step">→ keeps the centre 240×240, then 96×96</p></div>
     <div class="card" data-anim="up" data-delay=".2"><div class="num">3</div><p style="margin-top:10px">Why take Test pictures in a separate session?</p><p class="small step">→ burst pictures look alike; the test must be new</p></div>
     <div class="card" data-anim="up" data-delay=".25"><div class="num">4</div><p style="margin-top:10px">Which time includes capture and crop?</p><p class="small step">→ prepare (and total)</p></div>
@@ -452,7 +452,7 @@
 
 <section class="slide" id="cameraweb" data-appendix data-part="Appendix" data-src="[7]" data-title="Fallback">
   <div class="kicker">If Web Serial fails on a laptop</div><h2 style="font-size:52px">Fallback: <em>CameraWebServer</em></h2>
-  <ul class="dots mt"><li>File → Examples → ESP32 → Camera → CameraWebServer, camera model = ESP32S3_EYE</li><li>Enter the classroom Wi-Fi, upload, open the printed IP in a browser</li><li>Set 320×240 (QVGA), press "Get Still", save each picture with the label in the name</li><li>Slower and needs Wi-Fi: use only if the collector fails after the trainer checked it</li></ul>
+  <ul class="dots mt"><li>File → Examples → ESP32 → Camera → CameraWebServer. In <code>board_config.h</code> turn on only <code>CAMERA_MODEL_ESP32S3_EYE</code></li><li>Enter the classroom Wi-Fi, upload, open the printed IP in a browser</li><li>Set 320×240 (QVGA), press "Get Still", save each picture with the label in the name</li><li>Slower and needs Wi-Fi: use only if the collector fails after the trainer checked it</li></ul>
   <aside class="notes">Freenove camera web server tutorial [7]. Rehearse it once; classroom Wi-Fi with client isolation can block it.</aside>
 </section>
 
