@@ -81,7 +81,7 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
     <div class="card" data-anim="left" data-delay=".2">
       <h3>The rule</h3>
       <pre style="margin-top:12px;font-size:30px"><span class="k">if</span> (distance &lt; 10) alarm();</pre>
-      <p class="small">A person picked the number <b>10 cm</b>.</p>
+      <p class="small">A person picked the number <b>10 cm</b>. (Our alarm had more zones; today we look at this one.)</p>
     </div>
     <div class="card amber step" data-anim="right">
       <h3>Two questions</h3>
@@ -111,7 +111,7 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
     </div>
   </div>
   <p class="note step" data-anim="fade">A rule can work for a defined case. When there are many cases, there is <b>another approach: learn from examples</b>.</p>
-  <aside class="notes"><b>Ask:</b> pairs write one rule (2 min). Press → and test it against each case. Do <b>not</b> say "rules fail": a careful rule may work in controlled conditions [agreed with Codex].<br><b>Why:</b> students feel how many cases a rule must cover, so the idea of learning from examples answers a problem they just met.<br><b>Bridge:</b> "What does 'learn from examples' look like? Let me show you one."</aside>
+  <aside class="notes"><b>Ask:</b> pairs write one rule (2 min). Press → and test it against each case. Do <b>not</b> say "rules fail": a careful rule may work in controlled conditions.<br><b>Why:</b> students feel how many cases a rule must cover, so the idea of learning from examples answers a problem they just met.<br><b>Bridge:</b> "What does 'learn from examples' look like? Let me show you one."</aside>
 </section>
 
 <section class="slide" id="demo" data-part="Part 1 · Rules → examples" data-src="[6] [7] [13]" data-title="A model that learned">
@@ -438,11 +438,11 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
   <div class="map mt2" data-anim="fade" data-delay=".3"><span class="done">1 A rule</span><span class="done">2 Learning</span><span class="here">3 Motion</span><span>4 Sound</span><span>5 Vision</span><span>6 Project</span></div>
   <div class="cols-3 mt2">
     <div class="card" data-anim="up" data-delay=".4"><h3>Bring</h3><p>Laptop, charger, your worksheet.</p></div>
-    <div class="card" data-anim="up" data-delay=".5"><h3>Think about</h3><p>3 gestures + "idle" your team will record.</p></div>
+    <div class="card" data-anim="up" data-delay=".5"><h3>Think about</h3><p>Tomorrow: <b>wave</b>, <b>up–down</b>, <b>circle</b>, <b>still</b>. Which two will a model mix up?</p></div>
     <div class="card" data-anim="up" data-delay=".6"><h3>Remember</h3><p>Variety beats repetition. Keep a fair test aside.</p></div>
   </div>
   <p class="lead mt" data-anim="up" data-delay=".7" style="font-size:28px">Tomorrow we train a <b>new motion model</b>. Today's image model is not the one we deploy.</p>
-  <aside class="notes">Day 3 records MPU6050 motion data in Edge Impulse and deploys the model to the ESP32-S3. Today's image model is not the one we deploy.</aside>
+  <aside class="notes">Ask for a quick guess: which two gestures will be confused? Students write it in the last line of the worksheet; Day 3 starts from it.<br>Day 3 records MPU6050 motion data in Edge Impulse and deploys the model to the ESP32-S3. Today's image model is not the one we deploy.</aside>
 </section>
 
 <!-- ===================== APPENDIX ===================== -->
@@ -457,7 +457,7 @@ body.nomotion #wave-rule path{stroke-dashoffset:0!important}
     <tr><td><b>Google</b> ML Crash Course</td><td>Training as "predict, measure error, adjust"; data splits</td></tr>
     <tr><td><b>Harvard</b> Fundamentals of TinyML</td><td>Responsible AI design; our discussion asks whose conditions are missing and what errors could cost</td></tr>
     <tr><td><b>Coursera / Edge Impulse</b> Embedded ML</td><td>The pipeline we tour; motion comes on Day 3</td></tr>
-    <tr><td><b>Andrew Ng</b> ML Specialization · <b>Stanford</b> CS231n · <b>Helsinki</b> Elements of AI</td><td>Supervised classification first; maths of networks later</td></tr>
+    <tr><td><b>Andrew Ng</b> ML Specialization · <b>Stanford</b> CS231n · <b>Helsinki</b> Elements of AI</td><td>Supervised learning before deep networks. Classification first and little maths is <b>our</b> choice for beginners</td></tr>
     <tr><td>Hong et al. CHI 2020 · Sulmont et al. TOCE 2019</td><td>Beginner misconceptions we target on purpose</td></tr>
   </table>
   <p class="note">These sources informed our choices; they do not endorse this course. Examples, sequence and timings are ALQ-AI teaching decisions.</p>
