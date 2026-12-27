@@ -6,11 +6,11 @@ Board: Freenove / LAFVIN ESP32-S3-WROOM camera board. Language: English. No prio
 | Day | Topic | Branch | Status |
 |---|---|---|---|
 | 1 | Edge AI + your first microcontroller | `day-1-edge-ai-first-microcontroller` | In review |
-| 2 | How machines learn | `day-2-how-machines-learn` | Planned |
-| 3 | Motion AI: gestures on the chip | `day-3-motion-ai` | Planned |
-| 4 | Sound AI: voice commands | `day-4-sound-ai` | Planned |
-| 5 | Vision AI on the chip | `day-5-vision-ai` | Planned |
-| 6 | Combining sensors + demo day | `day-6-sensor-fusion-demo` | Planned |
+| 2 | How machines learn | `day-2-how-machines-learn` | In review |
+| 3 | Motion AI: gestures on the chip | `day-3-motion-ai` | In review |
+| 4 | Sound AI: an offline voice controller | `day-4-sound-ai` | In review |
+| 5 | Vision AI on the chip | `day-5-vision-ai` | In review |
+| 6 | Combining sensors + demo day | `day-6-sensor-fusion-demo` | In review |
 
 ## Workflow
 - `main` holds only finished, approved material.
@@ -21,5 +21,5 @@ Board: Freenove / LAFVIN ESP32-S3-WROOM camera board. Language: English. No prio
 | Path | What |
 |---|---|
 | `course/00-slide-plan.md` | Slide outline for all 6 days |
-| `course/dayN/` | Live slides (`index.html`, built on [`deck-engine/`](../deck-engine/)) + PDF, `trainer-guide.md`, `sources.md`, `code/` |
+| `course/dayN/` | Live slides (`index.html`, built on [`deck-engine/`](../deck-engine/)), `trainer-guide.md`, `sources.md`, printable `worksheets.md` (Days 2–6), `code/` |
 | `assets/` | Logos, fonts, kit photo used by the slides |

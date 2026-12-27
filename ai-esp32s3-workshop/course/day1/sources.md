@@ -10,7 +10,7 @@ These courses and research informed the workshop. It is ALQ-AI's own course, not
 
 | Source | What it covers | What we took |
 |---|---|---|
-| Harvard CS249r / HarvardX TinyML [8] | "Welcome to TinyML": what TinyML is, applications, challenges, responsible AI | Start with *why*. Responsible AI from day one |
+| Harvard instructor TinyML syllabus [8] | "Welcome to TinyML": what TinyML is, applications, challenges, responsible AI | Start with *why*. Responsible AI from day one |
 | Stanford EE292D [9] | Intro to edge ML + Lab 0: set up the board, "first embedded project" | A hands-on hardware lab in the first session |
 | MIT 6.5940 (Song Han) [10] | The efficiency problem: models grow faster than device memory | The "small memory = small model" trade-off |
 | Coursera / Edge Impulse, *Intro to Embedded ML* [6] | What ML is, **limitations and ethics**, ML on embedded devices, hardware | ML definition, limits of ML, start from real sensor data |
@@ -33,7 +33,7 @@ Our Day 1 = Harvard's *why* + Stanford's *Lab 0* + Coursera's *limits* + MIT's *
 | Cloud computing | On-demand computing resources (servers, storage, software) used over the internet. | [4] |
 | Edge computing | Computing done close to where data is created (devices, sensors) instead of a far data centre. | [3] |
 | Edge AI | Running AI models directly on local edge devices, such as sensors or IoT devices, for real-time processing. | [2] |
-| TinyML / embedded ML | Deploying ML models to microcontrollers: very small, low-power, low-cost devices. | [6], [7] |
+| TinyML / embedded ML | Embedded ML = running ML inside a device. TinyML = its smallest form: ML on microcontrollers, with very little power and memory. | [6], [7] |
 | Cloud AI | A model runs on remote servers; the device sends input over the internet. | [31] |
 | Hybrid AI | AI work distributed between cloud and edge devices; e.g. on-device first, cloud for larger models. | [32], [33] |
 | Gateway | A nearby computer that connects local devices to the network; edge AI can also run there. | [31] |

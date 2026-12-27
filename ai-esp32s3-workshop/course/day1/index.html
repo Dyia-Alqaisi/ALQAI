@@ -115,7 +115,7 @@ tr.lit td{background:#E3F6EE;color:var(--green);font-weight:700}
     </div>
   </div>
   <div class="banner step" data-anim="up">Machine learning is <b>one approach to AI</b>.</div>
-  <aside class="notes"><b>Say:</b> "Way 1: a person writes the rule. Way 2: we show examples and training builds a model." Press → to reveal way 2, then the banner.<br><b>Words:</b> example = one piece of data; label = its correct answer ("yes"); model = the numbers training produces [1].<br><b>If asked about deep learning:</b> one kind of machine learning that uses neural networks with many layers; we meet it later.<br><b>Bridge:</b> "What exactly happens between the examples and the answer?"</aside>
+  <aside class="notes"><b>First:</b> "Don't worry about reading this code yet. It only says: if close, alarm."<br><b>Say:</b> "Way 1: a person writes the rule. Way 2: we show examples and training builds a model." Press → to reveal way 2, then the banner.<br><b>Words:</b> example = one piece of data; label = its correct answer ("yes"); model = the numbers training produces [1].<br><b>If asked about deep learning:</b> one kind of machine learning that uses neural networks with many layers; we meet it later.<br><b>Bridge:</b> "What exactly happens between the examples and the answer?"</aside>
 </section>
 
 <section class="slide" id="training-inference" data-part="Part 1 · The idea" data-src="[1] [6]" data-title="Training and inference">
@@ -153,7 +153,7 @@ tr.lit td{background:#E3F6EE;color:var(--green);font-weight:700}
       <p>The trained model gets a <b>new input</b> and gives a <b>prediction</b>. This is what runs on our board.</p>
     </div>
   </div>
-  <aside class="notes"><b>Say:</b> "Training = learning from labelled examples. Inference = using the trained model on something new." [1]<br><b>Check:</b> "When your phone recognises your voice right now, is that training or inference?" → inference.<br><b>Bridge:</b> "Once we have a trained model, where can we run it?"</aside>
+  <aside class="notes"><b>Say:</b> "In this course, training = learning from labelled examples. Inference = using the trained model on something new." [1] (Some machine learning learns without labels; we touch it on Day 3 with anomaly detection.)<br><b>Check:</b> "When your phone recognises your voice right now, is that training or inference?" → inference.<br><b>Bridge:</b> "Once we have a trained model, where can we run it?"</aside>
 </section>
 
 <section class="slide" id="where-ai-runs" data-part="Part 1 · The idea" data-src="[2] [7] [31] [32] [33]" data-title="Cloud, Edge, Hybrid AI">
@@ -226,9 +226,9 @@ tr.lit td{background:#E3F6EE;color:var(--green);font-weight:700}
     <p class="lead" id="net-msg" style="font-size:28px">Press to switch the internet off. What still works?</p>
   </div>
   <span class="step demo" data-demo="net-off"></span>
-  <div class="flow mt step" data-anim="up"><span class="k">OUR COURSE</span><span>Collect examples</span>→<span>Train in the cloud</span>→<span>Test</span>→<span>Copy model to the board</span>→<span class="on">Inference on the ESP32-S3</span></div>
-  <p class="note step" data-anim="fade">Training happens in the cloud, but after that every prediction runs on the chip, with no internet. So our <b>inference is Edge AI</b>, not hybrid.</p>
-  <aside class="notes"><b>Say:</b> read the table row by row. "No answer is always best; engineers choose per task." IBM [31]: edge AI reduces latency and can function offline; cloud AI is more scalable. Keep the words qualified ("usually", "can").<br><b>Interactive:</b> click the button (or ask a student). Internet OFF → cloud stops, edge keeps working, hybrid keeps its local part.<br><b>Bridge:</b> "Even when we choose the right place, is the answer always correct?"</aside>
+  <div class="flow mt step" data-anim="up"><span class="k">DAYS 3 AND 5</span><span>Collect examples</span>→<span>Train in the cloud</span>→<span>Test</span>→<span>Copy model to the board</span>→<span class="on">Inference on the ESP32-S3</span></div>
+  <p class="note step" data-anim="fade">On Day 4 Espressif already trained the model for us. On all three days every prediction runs on the chip, with no internet. So our <b>inference is Edge AI</b>, not hybrid.</p>
+  <aside class="notes"><b>Say:</b> read the table row by row. "No answer is always best; engineers choose per task." IBM [31]: edge AI reduces latency and can function offline; cloud AI is more scalable. Keep the words qualified ("usually", "can").<br><b>Exact picture:</b> Day 2 trains and predicts in the browser. Days 3 and 5 train in Edge Impulse's cloud. Day 4 uses models Espressif trained.<br><b>Interactive:</b> click the button (or ask a student). Internet OFF → cloud stops, edge keeps working, hybrid keeps its local part.<br><b>Bridge:</b> "Even when we choose the right place, is the answer always correct?"</aside>
 </section>
 
 <section class="slide" id="ai-can-fail" data-part="Part 1 · The idea" data-src="[1] [6] [8]" data-title="A prediction can be wrong">
@@ -459,7 +459,7 @@ tr.lit td{background:#E3F6EE;color:var(--green);font-weight:700}
     <div class="card step" data-anim="up"><h3>Serial Monitor</h3><p><code>Serial.begin(115200);</code> starts the link.<br><code>Serial.println("LED ON");</code> sends a line.<br>Tools → Serial Monitor → <b>115200 baud</b>.</p><p class="small">Garbage text? The speeds do not match.</p></div>
   </div>
   <p class="note step" data-anim="fade">Fallback if the UART port fails: use the "USB" port with USB CDC On Boot = <b>Enabled</b>. The port and the setting always go together.</p>
-  <aside class="notes">Installation was prework (Arduino IDE 2, esp32 core 2.0.17 [19], CH343 driver [34]).<br><b>Words:</b> IDE = the app to write and upload code; compile = translate code for the chip; COM port = Windows' name for the USB connection; baud = bits per second.<br>Only one program can use the port: close the monitor if upload says "port busy".<br><b>Bridge:</b> "Now let's make circuit and code work together."</aside>
+  <aside class="notes">Installation was prework (Arduino IDE 2, esp32 core 3.3.8 [19], the same version all six days, CH343 driver [34]).<br><b>Words:</b> IDE = the app to write and upload code; compile = translate code for the chip; COM port = Windows' name for the USB connection; baud = bits per second.<br>Only one program can use the port: close the monitor if upload says "port busy".<br><b>Bridge:</b> "Now let's make circuit and code work together."</aside>
 </section>
 
 <!-- ===================== PART 4 · LABS ===================== -->
@@ -606,7 +606,7 @@ digitalWrite(TRIG_PIN, LOW);
   Serial.println(t * 0.0343 / 2.0);
 }</pre>
     <div style="flex:1">
-      <div class="card" data-anim="right" data-delay=".3"><p><code>pulseIn</code> measures how long ECHO stays HIGH, in µs. If nothing returns within 30 ms it gives <b>0</b>: we print "no echo", never "0 cm".</p></div>
+      <div class="card" data-anim="right" data-delay=".3"><p><code>pulseIn</code> measures how long ECHO stays HIGH, in µs. If it gets no complete echo within 30 ms it gives <b>0</b>: we print "no echo", never "0 cm".</p></div>
       <div class="card ok mt step" data-anim="up"><h3>Checkpoint ✓</h3><p>Ruler test: a flat book at <b>10 cm</b> and <b>30 cm</b> reads within about ±1 cm.</p><p class="small">Optional: Tools → Serial Plotter draws the line.</p></div>
     </div>
   </div>
@@ -633,8 +633,8 @@ digitalWrite(TRIG_PIN, LOW);
     <div class="card" data-anim="up" data-delay=".2"><h3>Active buzzer</h3><p>Has its own oscillator: beeps with a steady <code>HIGH</code>.</p></div>
     <div class="card" data-anim="up" data-delay=".35"><h3>Passive buzzer</h3><p>Needs a changing signal, for example <code>tone(14, 2000)</code>.</p></div>
   </div>
-  <div class="card amber mt step" data-anim="up"><h3>Our kit's buzzer</h3><p>Signal → <b>GPIO 14</b>, other side → <b>GND</b>, exactly as the trainer shows for this part. Our sketch uses a steady <code>HIGH</code>, so it needs an <b>active</b> buzzer.</p><p class="small">Before class the trainer checks the part's datasheet: if it needs more current than a pin should give, it gets a transistor driver.</p></div>
-  <aside class="notes">Identify the kit buzzer in rehearsal (test it; don't judge by the sticker). Direct GPIO drive only if the part's datasheet allows a 3.3 V control signal and its current; otherwise a transistor driver designed for that part [24][11]. Replace this slide's wording with the verified circuit after rehearsal.</aside>
+  <div class="card amber mt step" data-anim="up"><h3>Our kit's buzzer</h3><p>Use only the circuit <b>the trainer tested</b> for this part (signal from <b>GPIO 14</b>, shared <b>GND</b>). Our sketch uses a steady <code>HIGH</code>, so it needs an <b>active</b> buzzer.</p><p class="small">Some buzzers need more current than a pin should give; those get a transistor driver. Not tested yet? Build Lab 4 with the LED only.</p></div>
+  <aside class="notes"><b>Before class, write down:</b> part number, supply voltage, control voltage, current. No verified circuit → Lab 4 runs with the LED only.<br>Identify the kit buzzer in rehearsal (test it; don't judge by the sticker). Direct GPIO drive only if the part's datasheet allows a 3.3 V control signal and its current; otherwise a transistor driver designed for that part [24][11]. Replace this slide's wording with the verified circuit after rehearsal.</aside>
 </section>
 
 <section class="slide" id="lab4" data-part="Lab 4 · 18 min" data-src="[16] [24] [25]" data-title="Lab 4 Parking alarm">
@@ -658,10 +658,10 @@ digitalWrite(TRIG_PIN, LOW);
 }</pre>
     <div style="flex:1">
       <div class="card" data-anim="right" data-delay=".3"><p>Upload <code>04_distance_alarm</code>. <code>readDistanceCm()</code> turns a timeout into <b>−1</b>, so the first check catches it.</p></div>
-      <div class="card ok mt step" data-anim="up"><h3>Test every case ✓</h3><ul class="dots"><li>5 cm → continuous</li><li><b>10 cm</b> → beeps (edge)</li><li>20 cm → beeps faster than at 35</li><li><b>40 cm</b> → quiet (edge)</li><li>far ceiling → SENSOR ERROR</li></ul></div>
+      <div class="card ok mt step" data-anim="up"><h3>Test every case ✓</h3><ul class="dots"><li>5 cm → continuous</li><li><b>10 cm</b> → beeps (edge)</li><li>20 cm → beeps faster than at 35</li><li><b>40 cm</b> → quiet (edge)</li><li>no complete echo → SENSOR ERROR</li></ul></div>
     </div>
   </div>
-  <aside class="notes">Code shown is the real loop() logic, slightly shortened. map() re-maps 10–40 cm to a 60–600 ms pause with whole numbers [16].<br>Explain each result with Sense → Think → Act. Fast teams: traffic-light LEDs (extra verified pins + resistors, ask first).</aside>
+  <aside class="notes"><b>Say first:</b> "readDistanceCm() is a job with a name; it gives back a number. true / false mean on / off here. (int) makes a whole number."<br><b>Showing SENSOR ERROR:</b> a far ceiling can still send an echo and correctly read as quiet. For a sure demo, unplug the ECHO wire (power off first).<br>Code shown is the real loop() logic, slightly shortened. map() re-maps 10–40 cm to a 60–600 ms pause with whole numbers [16].<br>Explain each result with Sense → Think → Act. Fast teams: traffic-light LEDs (extra verified pins + resistors, ask first).</aside>
 </section>
 
 <!-- ===================== PART 7 · WRAP-UP ===================== -->
@@ -717,7 +717,9 @@ digitalWrite(TRIG_PIN, LOW);
 <tr><td><b>Coursera</b> · Edge Impulse, Intro to Embedded ML</td><td>Clear ML definitions and the <b>limits</b> of ML</td></tr>
 <tr><td><b>Paper</b> · Reddi et al., Harvard Data Science Review</td><td>Low-cost hardware <b>widens access</b> to applied ML</td></tr>
 </table>
+<p class="note">These university courses assume programming or ML experience. We adapt selected ideas for beginners; we do not cover their full depth.</p>
 <p class="note">ALQ-AI's own course, informed by these sources. Not endorsed by these institutions. Facts on each slide are cited at the bottom: <b>Sources [n]</b>.</p>
+<aside class="notes">The Edge Impulse course recommends some Arduino or C/C++ experience. Our students start without it, so we give working sketches, teach only the few lines they change, and check their explanations and tests.</aside>
 </section>
 
 <section class="slide" id="troubleshoot" data-appendix data-part="Appendix · Help" data-src="[13] [16] [19] [25] [30] [34]" data-title="Troubleshooting">

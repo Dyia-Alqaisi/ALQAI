@@ -1,6 +1,6 @@
 # Day 1 trainer guide — Edge AI and your first microcontroller
 
-For Dyia. Version 4 (2026-12-03): new story order and animated deck. Version 3 came from a 3-round review: Codex judged the deck, Claude judged Codex's review, then both debated and agreed on a final change list (`IEEE-RAS-UJ/reference/day1-review/`).
+For Dyia. Version 4 (2026-12-03): new story order and animated deck. Reviewed again on 2026-12-27.
 Numbers in brackets like [11] point to `sources.md` and the last two slides.
 
 Each slide below has: **Say** (simple words to use) · **Words** (meaning of each term) · **If asked** (likely questions).
@@ -15,7 +15,7 @@ Each slide below has: **Say** (simple words to use) · **Words** (meaning of eac
 | ☐ | 8 kits + 1 spare. Each kit: board, **data** USB-C cable, breadboard, 2 LEDs, 2× 220 Ω, 2× 1 kΩ, 1× 2 kΩ, push button, buzzer, HC-SR04, ~15 jumper wires |
 | ☐ | **Identify the kit buzzer** (see Lab 4) before class |
 | ☐ | Every board flashed with `01_blink` once at home → proves board + cable |
-| ☐ | Students get the setup sheet (slide 18) **2 days before**: Arduino IDE 2, esp32 core **2.0.17**, CH343 driver |
+| ☐ | Students get the setup sheet (slide 18) **2 days before**: Arduino IDE 2, esp32 core **3.3.8**, CH343 driver |
 | ☐ | Code on a USB stick and as a link (GitHub `ai-esp32s3-workshop/course/day1/code`) |
 | ☐ | Decide: do kits stay on site or go home? (Slide 32 homework is code-only until decided.) |
 
@@ -62,7 +62,7 @@ The same notes appear inside the deck: press **P** for presenter view. Appendix 
 **If asked "is ChatGPT a model?"** → Yes, a very large one running on big servers. Ours will be tiny.
 
 ### Slide 4 — Training creates a model, inference uses it (new)
-**Say:** "Training = learning from labelled examples. Inference = using the trained model on something new." [1][6]
+**Say:** "In this course, training = learning from labelled examples. Inference = using the trained model on something new." [1][6]
 **Check:** "Your phone recognising your voice right now: training or inference?" → inference.
 **Bridge:** "Once we have a model, where can we run it?"
 
@@ -79,7 +79,7 @@ The same notes appear inside the deck: press **P** for presenter view. Appendix 
 ### Slide 6 — Why choose one place over another?
 **Say:** read one row at a time. "No answer is always best. Engineers choose per task."
 Facts from IBM [31]: edge AI "significantly reduces latency" and can "function offline"; cloud AI is "more scalable"; edge keeps sensitive data local.
-**Important:** our workflow (train in the cloud → run on the chip) is a **cloud–edge development workflow**. After deployment each prediction runs only on the chip, so the *inference* is Edge AI, not hybrid.
+**Important:** Day 2 trains and predicts in the browser; Day 4 uses models Espressif trained. The Day 3 and Day 5 workflow (train in the cloud → run on the chip) is a **cloud–edge development workflow**. After deployment each prediction runs only on the chip, so the *inference* is Edge AI, not hybrid.
 **Discuss prompt:** "The internet fails. What still works?" → Edge parts still work; cloud parts stop.
 **Interactive:** click **Internet: ON** to switch it off: Cloud stops, Edge keeps working, Hybrid keeps its on-device part.
 
@@ -148,10 +148,10 @@ The slide now shows the full Blink loop: on, wait, off, wait.
 ### Slide 18 — Upload, then the board talks back
 **Say:** "Most of you did this at home. Check the five Tools settings, then do the checkpoint: open Blink, Verify, Upload, the on-board LED blinks."
 **Words:** *IDE* — the app to write, compile and upload code. *Board package / core* — files that teach the IDE about the ESP32 [19]. *Driver (CH343)* — lets Windows talk to the board's USB-serial chip [34]. *COM port* — Windows' name for that connection.
-**Why 2.0.17:** the Edge Impulse Arduino library we use later is built and tested for the 2.0.x core; we pin one version so all laptops behave the same. *Record the exact version that works in rehearsal.*
+**Why 3.3.8:** one version for all six days, so nobody reinstalls in the middle of the course. Day 4 (offline speech) uses the speech models and the "ESP SR 16M" partition of this core, and the sketches of Days 1–6 were compiled on it. Edge Impulse's Arduino page says its ESP32 examples are tested on core 2.0.4 and describes a fix for core 3.x (see the Day 3 guide, troubleshooting). *Record the exact version that works in rehearsal.*
 
-**Words:** *Serial* — data sent one bit after another. *Baud* — bits per second. `Serial.begin(115200)` sets it [16]. *Serial Plotter* — draws numbers; `name:value` labels the line [18].
-**Trainer detail:** with the native USB port (CDC), the baud number doesn't change the real speed, but the monitor setting must still match for clean text in our setup. Only one program can use the COM port: close the monitor if an upload says "port busy".
+**Words:** *Serial* — data sent one bit after another. *Baud* — signal changes per second; on this serial link it equals bits per second. `Serial.begin(115200)` sets it [16]. *Serial Plotter* — draws numbers; `name:value` labels the line [18].
+**Trainer detail:** on the USB-serial (CH343) port the monitor speed must match `Serial.begin()`, or the text is garbage. On the native USB port (CDC) the number does not set the speed. We always set it, so one habit works on both. Only one program can use the COM port: close the monitor if an upload says "port busy".
 
 ### Slide 19 — Lab 1: Blink
 **Say:** "Unplug, wire, check, plug in, upload."
@@ -193,7 +193,7 @@ The moving pulse on the slide is slowed down for explanation.
 The 25 minutes cover both Lab 3 slides (wiring + code).
 
 ### Slide 26 — Lab 3B: read and check
-**Words:** `float` — number with decimals. `unsigned long` — large whole number, never negative. `pulseIn(pin, HIGH, 30000)` — measures how long the pin stays HIGH in µs; returns **0** if nothing arrives within 30 ms [16]. `delayMicroseconds(10)` — wait 10 µs.
+**Words:** `float` — number with decimals. `unsigned long` — large whole number, never negative. `pulseIn(pin, HIGH, 30000)` — measures how long the pin stays HIGH in µs; returns **0** if it gets no complete pulse within 30 ms [16]. `delayMicroseconds(10)` — wait 10 µs.
 **Checkpoint:** ruler test, a flat book at 10 cm and 30 cm, readings within about ±1 cm.
 
 ### Slide 27 — The alarm's decision rule
@@ -203,11 +203,11 @@ The 25 minutes cover both Lab 3 slides (wiring + code).
 ### Slide 28 — Choose the correct buzzer circuit
 **The buzzer, decide before class:**
 - *Active buzzer* — has its own oscillator; beeps when given a steady HIGH. *Passive* — needs a changing signal such as `tone()` [24]. Don't judge by the sticker: test it, or check its part number.
-- Check the exact part's datasheet (control voltage and current). The drive-strength setting is not a current limiter, so don't use it as a compatibility rule. If the part needs more current than a GPIO should supply, use a transistor driver designed for that part. *Verify in rehearsal*, then update slide 28 with the verified circuit.
+- Check the exact part's datasheet (control voltage and current). The drive-strength setting is not a current limiter, so don't use it as a compatibility rule. If the part needs more current than a GPIO should supply, use a transistor driver designed for that part. *Verify in rehearsal*: record part number, supply voltage, control voltage and current, then update slide 28. Until the circuit is verified, run Lab 4 with the LED only.
 
 ### Slide 29 — Lab 4: build and test the parking alarm
 **Words:** `else if` = the next check when the previous was false. `map(x, 10, 40, 60, 600)` re-maps 10–40 cm to a 60–600 ms pause, whole numbers only [16]. `readDistanceCm()` returns −1 on timeout, so the first `if (cm < 0)` catches it.
-**Test all four cases** (5 cm, 20 cm, 50 cm, far ceiling). **Challenge for fast teams:** traffic-light LEDs (extra verified GPIOs and their own resistors: ask first).
+**Test all four cases** (5 cm, 20 cm, 50 cm, no complete echo). A far ceiling can still return a valid echo, which is correctly "quiet"; for a sure error, power off and unplug the ECHO wire. **Challenge for fast teams:** traffic-light LEDs (extra verified GPIOs and their own resistors: ask first).
 
 ### Slide 30 — When would learning help?
 **Say:** "Our rule works because the pattern is simple. For a gesture, a voice or a face, the numbers change from person to person. Handwritten rules become hard to design and maintain. Machine learning can help when we have representative examples, and we must still test it. That's Day 2."
@@ -254,7 +254,7 @@ Golden rule: change **one** thing at a time, then test.
 
 ## 5. Rehearsal (at home, about 1 hour)
 
-1. Fresh setup: Arduino IDE 2 + esp32 core 2.0.17 + CH343 driver. Note the exact versions that work.
+1. Fresh setup: Arduino IDE 2 + esp32 core 3.3.8 + CH343 driver. Note the exact versions that work.
 2. Upload `01_blink` through the **UART** port (CDC Disabled), then through the **USB** port (CDC Enabled). Record which works best; update slide 18 if needed.
 3. Confirm the on-board LED on GPIO 2 blinks with the external LED.
 4. Confirm GPIO 1, 14, 21, 47 are on the headers (Freenove pinout).
